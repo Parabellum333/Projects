@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/public/css/thank-you.css">
+</head>
+<body class="thank-you-page">
+  <div class="container">
+    <!-- Header cu titlu -->
+    <header class="page-header">
+      <div class="success-icon">✓</div>
+      <h1><%= title %></h1>
+      <p class="subtitle"><%= subtitle %></p>
+    </header>
+
+    <!-- Informații comandă -->
+    <section class="order-info">
+      <div class="order-details">
+        <span class="label">Comanda:</span>
+        <span class="value"><%= orderName %></span>
+      </div>
+      <div class="order-details">
+        <span class="label">Total:</span>
+        <span class="value"><%= currency %> <%= totalPrice %></span>
+      </div>
+    </section>
+
+    <!-- Timer de urgență -->
+    <section class="urgency-timer">
+      <div class="timer-box">
+        <div class="timer-label">⏰ Ofertă valabilă încă:</div>
+        <div class="timer-display" id="timer">
+          <span class="minutes" id="minutes">00</span>:
+          <span class="seconds" id="seconds">00</span>
+        </div>
+        <div class="timer-message">Adaugă produsele recomandate înainte ca oferta să expire!</div>
+      </div>
+    </section>
+
+    <!-- Produse recomandate -->
+    <section class="recommended-products">
+      <h2>🎁 Produse Recomandate pentru Tine</h2>
+      
+      <% if (products && products.length > 0) { %>
+        <div class="products-grid">
+          <% products.forEach(product => { %>
+            <div class="product-card" data-product-id="<%= product.id %>" data-variant-id="<%= product.variantId %>">
+              <div class="product-image">
+                <% if (product.image) { %>
+                  <img src="<%= product.image %>" alt="<%= product.title %>">
+                <% } else { %>
+                  <div class="no-image">Fără imagine</div>
+                <% } %>
+              </div>
+              
+              <div class="product-info">
+                <h3 class="product-title"><%= product.title %></h3>
+                <p class="product-price">
+                  <span class="original-price">$<%= product.price %></span>
+                  <span class="discount-badge">Ofertă Specială</span>
+                </p>
+                
+                <% if (product.available) { %>
+                  <button 
+                    class="btn-add-to-order" 
+                    onclick="addToOrder(<%= product.id %>, <%= product.variantId %>)"
+                    data-product-id="<%= product.id %>"
+                    data-variant-id="<%= product.variantId %>"
+                  >
+                    ✓ Adaugă la Comandă
+                  </button>
+                <% } else { %>
+                  <button class="btn-disabled" disabled>Stoc Epuizat</button>
+                <% } %>
+              </div>
+            </div>
+          <% }) %>
+        </div>
+      <% } else { %>
+        <div class="no-products">
+          <p>Nu există produse recomandate în acest moment.</p>
+        </div>
+      <% } %>
+    </section>
+
+    <!-- Footer -->
+    <footer class="page-footer">
+      <p>Întrebări? Contactează-ne la support@magazinul-tau.ro</p>
+      <p>&copy; <%= new Date().getFullYear() %> Toate drepturile rezervate.</p>
+    </footer>
+  </div>
+
+  <!-- Modal pentru confirmare -->
+  <div id="modal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="modal-title">Produs adăugat!</h3>
+      </div>
+      <div class="modal-body">
+        <p id="modal-message">Produsul a fost adăugat cu succes la comanda ta.</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-modal" onclick="closeModal()">Închide</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Configurare din server
+    const SHOP = '<%= shop %>';
+    const ACCESS_TOKEN = '<%= accessToken || "" %>';
+    
+    // Inițializare timer
+    const timerMinutes = <%= timerMinutes %> || 5;
+    let totalSeconds = timerMinutes * 60;
+    
+    function updateTimer() {
+      const minutes = Math.floor(totalSeconds / 60);
+      const seconds = totalSeconds % 60;
+      
+      document.getElementById('minutes').textContent = String(minutes).padStart(2, '0');
+      document.getElementById('seconds').textContent = String(seconds).padStart(2, '0');
+      
+      if (totalSeconds > 0) {
+        totalSeconds--;
+      } else {
+        // Timer expirat
+        document.querySelectorAll('.btn-add-to-order').forEach(btn => {
+          btn.disabled = true;
+          btn.textContent = 'Ofertă Expirată';
+          btn.classList.add('btn-expired');
+        });
+        document.querySelector('.timer-message').textContent = 'Oferta a expirat!';
+      }
+    }
+    
+    // Actualizăm timer-ul la fiecare secundă
+    setInterval(updateTimer, 1000);
+    updateTimer(); // Apel inițial
+    
+    // Funcție pentru adăugarea produsului la comandă
+    async function addToOrder(productId, variantId) {
+      const btn = event.target;
+      const originalText = btn.textContent;
+      
+      // Dezactivăm butonul temporar
+      btn.disabled = true;
+      btn.textContent = 'Se adaugă...';
+      
+      try {
+        // Obținem order_id din URL params
+        const urlParams = new URLSearchParams(window.location.search);
+        const orderId = urlParams.get('order_id');
+        
+        if (!orderId) {
+          throw new Error('Order ID nu a fost găsit');
+        }
+        
+        // Facem request către API-ul nostru
+        const response = await fetch('/api/add-to-order', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            orderId: orderId,
+            productId: productId,
+            variantId: variantId,
+            quantity: 1
+          })
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+          showModal(
+            '✅ Produs adăugat!',
+            `Ai adăugat "${result.data.productName}" la comanda ta.<br/>
+             Total: $${result.data.total}<br/><br/>
+             Vei primi un email cu link-ul pentru plata produsului adițional.`
+          );
+          
+          // Marcăm produsul ca adăugat
+          btn.textContent = '✓ Adăugat';
+          btn.classList.add('btn-added');
+        } else {
+          throw new Error(result.error || 'Eroare necunoscută');
+        }
+      } catch (error) {
+        console.error('Eroare:', error);
+        showModal(
+          '❌ Eroare',
+          `Nu am putut adăuga produsul la comandă.<br/>Te rugăm să contactezi suportul.<br/><br/>Detalii: ${error.message}`
+        );
+        btn.disabled = false;
+        btn.textContent = originalText;
+      }
+    }
+    
+    // Funcții modal
+    function showModal(title, message) {
+      document.getElementById('modal-title').innerHTML = title;
+      document.getElementById('modal-message').innerHTML = message;
+      document.getElementById('modal').classList.add('modal-active');
+    }
+    
+    function closeModal() {
+      document.getElementById('modal').classList.remove('modal-active');
+    }
+    
+    // Închidem modal-ul la click outside
+    window.onclick = function(event) {
+      const modal = document.getElementById('modal');
+      if (event.target === modal) {
+        closeModal();
+      }
+    };
+  </script>
+</body>
+</html>
