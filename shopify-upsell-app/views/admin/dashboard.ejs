@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %> - Shopify Upsell</title>
+  <link rel="stylesheet" href="/public/css/style.css">
+</head>
+<body class="admin-body">
+  <nav class="navbar">
+    <div class="nav-brand">🛍️ Shopify Upsell</div>
+    <div class="nav-links">
+      <a href="/admin" class="active">Dashboard</a>
+      <a href="/auth/logout" class="btn-logout">Deconectare</a>
+    </div>
+  </nav>
+
+  <main class="admin-container">
+    <header class="page-header">
+      <h1>Dashboard Admin</h1>
+      <p class="shop-info">Magazin: <%= shop %></p>
+    </header>
+
+    <!-- Secțiunea de statistici -->
+    <section class="stats-section">
+      <h2>📊 Statistici Upsell</h2>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon">💰</div>
+          <div class="stat-info">
+            <h3>Total Venituri</h3>
+            <p class="stat-value">$<%= stats.total.value.toFixed(2) %></p>
+            <small><%= stats.total.count %> upsell-uri</small>
+          </div>
+        </div>
+        
+        <div class="stat-card">
+          <div class="stat-icon">📅</div>
+          <div class="stat-info">
+            <h3>Ultimele 7 Zile</h3>
+            <p class="stat-value">$<%= stats.last7Days.value.toFixed(2) %></p>
+            <small><%= stats.last7Days.count %> upsell-uri</small>
+          </div>
+        </div>
+        
+        <div class="stat-card">
+          <div class="stat-icon">📈</div>
+          <div class="stat-info">
+            <h3>Ultimele 30 Zile</h3>
+            <p class="stat-value">$<%= stats.last30Days.value.toFixed(2) %></p>
+            <small><%= stats.last30Days.count %> upsell-uri</small>
+          </div>
+        </div>
+      </div>
+      
+      <% if (stats.topProducts && stats.topProducts.length > 0) { %>
+        <div class="top-products">
+          <h3>🏆 Top Produse Vândute</h3>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Produs ID</th>
+                <th>Vânzări</th>
+                <th>Venit Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% stats.topProducts.forEach(product => { %>
+                <tr>
+                  <td>#<%= product.productId %></td>
+                  <td><%= product.timesSold %></td>
+                  <td>$<%= product.revenue.toFixed(2) %></td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      <% } %>
+    </section>
+
+    <!-- Secțiunea de configurare -->
+    <section class="config-section">
+      <h2>⚙️ Configurare Pagină Mulțumire</h2>
+      
+      <form id="configForm" class="config-form">
+        <div class="form-group">
+          <label for="title">Titlu Pagină</label>
+          <input 
+            type="text" 
+            id="title" 
+            name="title" 
+            value="<%= config.title %>"
+            placeholder="ex: Mulțumim pentru comandă!"
+            required
+          >
+        </div>
+        
+        <div class="form-group">
+          <label for="subtitle">Subtitlu</label>
+          <input 
+            type="text" 
+            id="subtitle" 
+            name="subtitle" 
+            value="<%= config.subtitle %>"
+            placeholder="ex: Profitați de această ofertă specială"
+            required
+          >
+        </div>
+        
+        <div class="form-group">
+          <label for="timerMinutes">Timer Urgență (minute)</label>
+          <input 
+            type="number" 
+            id="timerMinutes" 
+            name="timerMinutes" 
+            value="<%= config.timerMinutes %>"
+            min="1"
+            max="60"
+            required
+          >
+          <small>Timpul afișat pe pagina de mulțumire pentru oferta limitată</small>
+        </div>
+        
+        <div class="form-group">
+          <label>Produse Recomandate (maxim 3)</label>
+          <div class="product-selector">
+            <% if (products && products.length > 0) { %>
+              <select id="productIds" name="productIds" multiple size="5">
+                <% products.forEach(product => { %>
+                  <option 
+                    value="<%= product.id %>" 
+                    <%= config.products.includes(product.id) ? 'selected' : '' %>
+                  >
+                    <%= product.title %> - $<%= product.variants?.[0]?.price || '0.00' %>
+                  </option>
+                <% }) %>
+              </select>
+              <small>Ține apăsat Ctrl/Cmd pentru a selecta mai multe produse (maxim 3)</small>
+            <% } else { %>
+              <p class="no-products">Nu există produse disponibile în magazin.</p>
+            <% } %>
+          </div>
+        </div>
+        
+        <div class="form-actions">
+          <button type="submit" class="btn-primary">Salvează Configurația</button>
+          <button type="button" class="btn-secondary" onclick="resetStats()">Resetează Statisticile</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Instrucțiuni pentru Shopify -->
+    <section class="instructions-section">
+      <h2>📋 Instrucțiuni de Configurare Shopify</h2>
+      <div class="instruction-card">
+        <h3>Pentru a activa pagina de mulțumire personalizată:</h3>
+        <ol>
+          <li>Mergi în <strong>Shopify Admin → Settings → Checkout</strong></li>
+          <li>Derulează până la secțiunea <strong>Order processing</strong></li>
+          <li>La "Additional scripts", adaugă următorul cod:
+            <pre><code>&lt;script&gt;
+// Redirecționare către pagina de upsell după comandă
+window.addEventListener('load', function() {
+  if (window.location.pathname.includes('/thank_you')) {
+    // Obține order details din Liquid
+    var orderId = '{{ order.id }}';
+    var orderName = '{{ order.name }}';
+    var totalPrice = '{{ total_price | money_without_currency }}';
+    var currency = '{{ currency }}';
+    
+    // Redirecționează către pagina ta de upsell
+    setTimeout(function() {
+      window.location.href = 'https://YOUR_APP_URL/thank-you?order_id=' + orderId + '&order_name=' + orderName + '&total_price=' + totalPrice + '&currency=' + currency + '&shop={{ shop.domain }}';
+    }, 1000);
+  }
+});
+&lt;/script&gt;</code></pre>
+          </li>
+          <li>Înlocuiește <code>YOUR_APP_URL</code> cu URL-ul aplicației tale</li>
+          <li>Salvează setările</li>
+        </ol>
+      </div>
+    </section>
+  </main>
+
+  <script src="/public/js/admin.js"></script>
+</body>
+</html>

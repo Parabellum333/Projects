@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %> - Shopify Upsell App</title>
+  <link rel="stylesheet" href="/public/css/style.css">
+</head>
+<body>
+  <div class="login-container">
+    <div class="login-card">
+      <h1>🛍️ Shopify Upsell App</h1>
+      <p class="subtitle">Autentifică-te cu magazinul tău Shopify</p>
+      
+      <% if (error) { %>
+        <div class="error-message"><%= error %></div>
+      <% } %>
+      
+      <form action="/auth/login" method="POST">
+        <div class="form-group">
+          <label for="shop">Numele magazinului tău</label>
+          <input 
+            type="text" 
+            id="shop" 
+            name="shop" 
+            placeholder="exemplu.myshopify.com" 
+            required
+            autocomplete="off"
+          >
+          <small>Introdu numele fără "https://" sau "/admin"</small>
+        </div>
+        
+        <button type="submit" class="btn-primary">
+          Conectează-te cu Shopify
+        </button>
+      </form>
+      
+      <div class="info-box">
+        <h3>Ce face această aplicație?</h3>
+        <ul>
+          <li>✅ Pagină de mulțumire personalizabilă după comandă</li>
+          <li>✅ Produse recomandate pentru upsell</li>
+          <li>✅ Timer de urgență pentru oferte limitate</li>
+          <li>✅ Statistici detaliate despre vânzări</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
