@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Settings - Reviews App</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f5f7fa; }
+    
+    .sidebar {
+      position: fixed; left: 0; top: 0; width: 250px; height: 100vh;
+      background: #1a1a2e; color: white; padding: 20px;
+    }
+    .sidebar h2 { margin-bottom: 30px; font-size: 20px; }
+    .sidebar nav a {
+      display: block; color: #a0a0a0; text-decoration: none;
+      padding: 12px 16px; margin-bottom: 8px; border-radius: 8px;
+    }
+    .sidebar nav a:hover, .sidebar nav a.active { background: #667eea; color: white; }
+    
+    .main-content { margin-left: 250px; padding: 30px; max-width: 900px; }
+    .header { margin-bottom: 30px; }
+    
+    .settings-form {
+      background: white;
+      border-radius: 12px;
+      padding: 30px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+    
+    .form-section { margin-bottom: 30px; padding-bottom: 30px; border-bottom: 1px solid #eee; }
+    .form-section:last-child { border-bottom: none; margin-bottom: 0; }
+    .form-section h3 { margin-bottom: 20px; color: #1a1a1a; }
+    
+    .form-group { margin-bottom: 20px; }
+    .form-group label { display: block; margin-bottom: 8px; font-weight: 500; color: #333; }
+    .form-group input[type="text"],
+    .form-group input[type="number"],
+    .form-group input[type="email"],
+    .form-group select {
+      width: 100%;
+      padding: 12px;
+      border: 2px solid #e1e1e1;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+    .form-group input[type="color"] {
+      width: 100px;
+      height: 44px;
+      border: 2px solid #e1e1e1;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .form-group input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      margin-right: 10px;
+    }
+    
+    .checkbox-group {
+      display: flex;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    
+    .btn-save {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 14px 30px;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      width: 100%;
+    }
+    
+    .alert {
+      padding: 16px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+    }
+    .alert-success { background: #dcfce7; color: #166534; }
+    .alert-error { background: #fee2e2; color: #991b1b; }
+    
+    .color-picker-group { display: flex; gap: 20px; }
+  </style>
+</head>
+<body>
+  <div class="sidebar">
+    <h2>⭐ Reviews App</h2>
+    <nav>
+      <a href="/admin?shop=<%= shop.shop_domain %>">Dashboard</a>
+      <a href="/admin/reviews?shop=<%= shop.shop_domain %>">All Reviews</a>
+      <a href="/admin/settings?shop=<%= shop.shop_domain %>" class="active">Settings</a>
+      <a href="/admin/install-script?shop=<%= shop.shop_domain %>">Install Widget</a>
+      <a href="/auth?shop=<%= shop.shop_domain %>">Logout</a>
+    </nav>
+  </div>
+  
+  <div class="main-content">
+    <div class="header">
+      <h1>App Settings</h1>
+      <p style="color: #666;">Configure your reviews widget and email settings</p>
+    </div>
+    
+    <% if (message) { %>
+      <div class="alert alert-success"><%= message %></div>
+    <% } %>
+    
+    <form class="settings-form" method="POST" action="/admin/settings?shop=<%= shop.shop_domain %>">
+      <div class="form-section">
+        <h3>Widget Appearance</h3>
+        
+        <div class="form-group">
+          <label>Primary Color</label>
+          <div class="color-picker-group">
+            <input type="color" name="widget_color_primary" value="<%= settings.widget_color_primary %>">
+            <input type="text" value="<%= settings.widget_color_primary %>" onchange="this.previousElementSibling.value = this.value">
+          </div>
+        </div>
+        
+        <div class="form-group">
+          <label>Secondary Color</label>
+          <div class="color-picker-group">
+            <input type="color" name="widget_color_secondary" value="<%= settings.widget_color_secondary %>">
+            <input type="text" value="<%= settings.widget_color_secondary %>" onchange="this.previousElementSibling.value = this.value">
+          </div>
+        </div>
+        
+        <div class="form-group">
+          <label>Widget Position</label>
+          <select name="widget_position">
+            <option value="below_description" <%= settings.widget_position === 'below_description' ? 'selected' : '' %>>Below Product Description</option>
+            <option value="below_images" <%= settings.widget_position === 'below_images' ? 'selected' : '' %>>Below Product Images</option>
+            <option value="tab" <%= settings.widget_position === 'tab' ? 'selected' : '' %>>In Tab</option>
+          </select>
+        </div>
+        
+        <div class="checkbox-group">
+          <input type="checkbox" id="show_photos" name="show_photos" <%= settings.show_photos ? 'checked' : '' %>>
+          <label for="show_photos">Show Photos in Reviews</label>
+        </div>
+        
+        <div class="checkbox-group">
+          <input type="checkbox" id="show_videos" name="show_videos" <%= settings.show_videos ? 'checked' : '' %>>
+          <label for="show_videos">Show Videos in Reviews</label>
+        </div>
+      </div>
+      
+      <div class="form-section">
+        <h3>Moderation Settings</h3>
+        
+        <div class="checkbox-group">
+          <input type="checkbox" id="require_approval" name="require_approval" <%= settings.require_approval ? 'checked' : '' %>>
+          <label for="require_approval">Require Manual Approval Before Publishing</label>
+        </div>
+        
+        <div class="checkbox-group">
+          <input type="checkbox" id="auto_approve_verified" name="auto_approve_verified" <%= settings.auto_approve_verified ? 'checked' : '' %>>
+          <label for="auto_approve_verified">Auto-Approve Verified Purchase Reviews</label>
+        </div>
+      </div>
+      
+      <div class="form-section">
+        <h3>Loyalty Points (Optional)</h3>
+        
+        <div class="checkbox-group">
+          <input type="checkbox" id="enable_loyalty_points" name="enable_loyalty_points" <%= settings.enable_loyalty_points ? 'checked' : '' %>>
+          <label for="enable_loyalty_points">Enable Loyalty Points for Reviews</label>
+        </div>
+        
+        <div class="form-group">
+          <label>Points per Review</label>
+          <input type="number" name="loyalty_points_review" value="<%= settings.loyalty_points_review %>" min="0">
+        </div>
+        
+        <div class="form-group">
+          <label>Additional Points for Photo</label>
+          <input type="number" name="loyalty_points_photo" value="<%= settings.loyalty_points_photo %>" min="0">
+        </div>
+        
+        <div class="form-group">
+          <label>Additional Points for Video</label>
+          <input type="number" name="loyalty_points_video" value="<%= settings.loyalty_points_video %>" min="0">
+        </div>
+      </div>
+      
+      <div class="form-section">
+        <h3>Email Settings</h3>
+        
+        <div class="form-group">
+          <label>Email Subject</label>
+          <input type="text" name="email_subject" value="<%= settings.email_subject %>">
+        </div>
+        
+        <div class="form-group">
+          <label>Days After Delivery to Send Email</label>
+          <input type="number" name="email_delay_days" value="<%= settings.email_delay_days %>" min="1" max="30">
+        </div>
+      </div>
+      
+      <button type="submit" class="btn-save">Save Settings</button>
+    </form>
+  </div>
+</body>
+</html>

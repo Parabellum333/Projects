@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>All Reviews - Reviews App</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f5f7fa; }
+    
+    .sidebar {
+      position: fixed; left: 0; top: 0; width: 250px; height: 100vh;
+      background: #1a1a2e; color: white; padding: 20px;
+    }
+    .sidebar h2 { margin-bottom: 30px; font-size: 20px; }
+    .sidebar nav a {
+      display: block; color: #a0a0a0; text-decoration: none;
+      padding: 12px 16px; margin-bottom: 8px; border-radius: 8px;
+    }
+    .sidebar nav a:hover, .sidebar nav a.active { background: #667eea; color: white; }
+    
+    .main-content { margin-left: 250px; padding: 30px; }
+    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+    
+    .filter-tabs { display: flex; gap: 10px; margin-bottom: 20px; }
+    .filter-tab {
+      padding: 10px 20px; border: none; border-radius: 8px;
+      background: white; cursor: pointer; text-decoration: none; color: #333;
+    }
+    .filter-tab.active { background: #667eea; color: white; }
+    
+    .reviews-list { background: white; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+    .review-item { padding: 20px; border-bottom: 1px solid #eee; }
+    .review-item:last-child { border-bottom: none; }
+    
+    .review-header { display: flex; justify-content: space-between; margin-bottom: 10px; }
+    .stars { color: #fbbf24; }
+    .status-badge { padding: 4px 12px; border-radius: 20px; font-size: 12px; }
+    .status-pending { background: #fef3c7; color: #92400e; }
+    .status-approved { background: #dcfce7; color: #166534; }
+    .status-rejected { background: #fee2e2; color: #991b1b; }
+    
+    .media-preview { display: flex; gap: 10px; margin-top: 10px; }
+    .media-preview img, .media-preview video { width: 80px; height: 80px; object-fit: cover; border-radius: 6px; }
+    
+    .action-btn { padding: 6px 12px; border: none; border-radius: 6px; cursor: pointer; margin-right: 8px; }
+    .btn-approve { background: #dcfce7; color: #166534; }
+    .btn-reject { background: #fee2e2; color: #991b1b; }
+    .btn-delete { background: #fee2e2; color: #991b1b; }
+  </style>
+</head>
+<body>
+  <div class="sidebar">
+    <h2>⭐ Reviews App</h2>
+    <nav>
+      <a href="/admin?shop=<%= shop.shop_domain %>">Dashboard</a>
+      <a href="/admin/reviews?shop=<%= shop.shop_domain %>" class="active">All Reviews</a>
+      <a href="/admin/settings?shop=<%= shop.shop_domain %>">Settings</a>
+      <a href="/admin/install-script?shop=<%= shop.shop_domain %>">Install Widget</a>
+      <a href="/auth?shop=<%= shop.shop_domain %>">Logout</a>
+    </nav>
+  </div>
+  
+  <div class="main-content">
+    <div class="header">
+      <h1>All Reviews</h1>
+      <span>Store: <%= shop.shop_domain %></span>
+    </div>
+    
+    <div class="filter-tabs">
+      <a href="/admin/reviews?shop=<%= shop.shop_domain %>" class="filter-tab <%= currentFilter === 'all' ? 'active' : '' %>">All</a>
+      <a href="/admin/reviews?shop=<%= shop.shop_domain %>&status=pending" class="filter-tab <%= currentFilter === 'pending' ? 'active' : '' %>">Pending</a>
+      <a href="/admin/reviews?shop=<%= shop.shop_domain %>&status=approved" class="filter-tab <%= currentFilter === 'approved' ? 'active' : '' %>">Approved</a>
+      <a href="/admin/reviews?shop=<%= shop.shop_domain %>&status=rejected" class="filter-tab <%= currentFilter === 'rejected' ? 'active' : '' %>">Rejected</a>
+    </div>
+    
+    <div class="reviews-list">
+      <% if (reviews.length === 0) { %>
+        <p style="padding: 40px; text-align: center; color: #666;">No reviews found.</p>
+      <% } else { %>
+        <% reviews.forEach(review => { %>
+          <div class="review-item">
+            <div class="review-header">
+              <div>
+                <strong><%= review.customer_name || 'Anonymous' %></strong>
+                <span style="color: #666; margin-left: 10px;"><%= review.customer_email %></span>
+              </div>
+              <span class="status-badge status-<%= review.status %>"><%= review.status %></span>
+            </div>
+            <div class="stars"><%= '⭐'.repeat(review.rating) %></div>
+            <% if (review.title) { %><h4 style="margin: 10px 0;"><%= review.title %></h4><% } %>
+            <p style="color: #666; margin: 10px 0;"><%= review.body %></p>
+            
+            <% if (review.photos || review.videos) { %>
+              <div class="media-preview">
+                <% if (review.photos) { JSON.parse(review.photos).forEach(photo => { %>
+                  <img src="<%= photo %>" alt="Review photo">
+                <% })} %>
+                <% if (review.videos) { JSON.parse(review.videos).forEach(video => { %>
+                  <video src="<%= video %>"></video>
+                <% })} %>
+              </div>
+            <% } %>
+            
+            <div style="margin-top: 15px;">
+              <% if (review.status === 'pending') { %>
+                <button class="action-btn btn-approve" onclick="updateStatus(<%= review.id %>, 'approved')">Approve</button>
+                <button class="action-btn btn-reject" onclick="updateStatus(<%= review.id %>, 'rejected')">Reject</button>
+              <% } %>
+              <button class="action-btn btn-delete" onclick="deleteReview(<%= review.id %>)">Delete</button>
+            </div>
+          </div>
+        <% }) %>
+      <% } %>
+    </div>
+  </div>
+  
+  <script>
+    async function updateStatus(id, status) {
+      const endpoint = status === 'approved' ? 'approve' : 'reject';
+      const response = await fetch(`/admin/reviews/${id}/${endpoint}?shop=<%= shop.shop_domain %>`, { method: 'POST' });
+      if (response.ok) location.reload();
+    }
+    
+    async function deleteReview(id) {
+      if (!confirm('Are you sure you want to delete this review?')) return;
+      const response = await fetch(`/admin/reviews/${id}?shop=<%= shop.shop_domain %>`, { method: 'DELETE' });
+      if (response.ok) location.reload();
+    }
+  </script>
+</body>
+</html>

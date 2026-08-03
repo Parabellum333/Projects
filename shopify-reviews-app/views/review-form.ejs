@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Write a Review - Reviews App</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 40px 20px;
+    }
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+      background: white;
+      padding: 40px;
+      border-radius: 12px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    }
+    h1 {
+      color: #1a1a1a;
+      margin-bottom: 10px;
+      font-size: 28px;
+      text-align: center;
+    }
+    .subtitle {
+      color: #666;
+      text-align: center;
+      margin-bottom: 30px;
+    }
+    .form-group {
+      margin-bottom: 20px;
+    }
+    label {
+      display: block;
+      margin-bottom: 8px;
+      color: #333;
+      font-weight: 500;
+    }
+    input[type="text"],
+    input[type="email"],
+    textarea {
+      width: 100%;
+      padding: 12px 16px;
+      border: 2px solid #e1e1e1;
+      border-radius: 8px;
+      font-size: 16px;
+      transition: border-color 0.2s;
+    }
+    input[type="text"]:focus,
+    input[type="email"]:focus,
+    textarea:focus {
+      outline: none;
+      border-color: #667eea;
+    }
+    textarea {
+      resize: vertical;
+      min-height: 120px;
+    }
+    .rating-input {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      margin: 20px 0;
+    }
+    .star-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 0;
+    }
+    .star-btn svg {
+      width: 40px;
+      height: 40px;
+      fill: #e5e7eb;
+      transition: fill 0.2s, transform 0.2s;
+    }
+    .star-btn:hover svg,
+    .star-btn.active svg {
+      fill: #fbbf24;
+      transform: scale(1.1);
+    }
+    .file-upload {
+      border: 2px dashed #e1e1e1;
+      border-radius: 8px;
+      padding: 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.2s;
+    }
+    .file-upload:hover {
+      border-color: #667eea;
+    }
+    .file-upload input {
+      display: none;
+    }
+    button[type="submit"] {
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    button[type="submit"]:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+    }
+    button[type="submit"]:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+    .success-message {
+      background: #dcfce7;
+      color: #166534;
+      padding: 16px;
+      border-radius: 8px;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .error-message {
+      background: #fee2e2;
+      color: #991b1b;
+      padding: 16px;
+      border-radius: 8px;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .product-info {
+      background: #f8f9fa;
+      padding: 16px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>⭐ Write a Review</h1>
+    <p class="subtitle">Share your experience with other customers</p>
+    
+    <div id="message-container"></div>
+    
+    <div class="product-info">
+      <strong>Product ID:</strong> <%= product_id %><br>
+      <strong>Store:</strong> <%= shop %>
+    </div>
+    
+    <form id="review-form" enctype="multipart/form-data">
+      <input type="hidden" name="shop" value="<%= shop %>">
+      <input type="hidden" name="product_id" value="<%= product_id %>">
+      <input type="hidden" name="order_id" value="<%= order_id || '' %>">
+      
+      <div class="form-group">
+        <label>Your Rating *</label>
+        <div class="rating-input" id="rating-input">
+          <% [1,2,3,4,5].forEach(i => { %>
+            <button type="button" class="star-btn" data-value="<%= i %>">
+              <svg viewBox="0 0 24 24">
+                <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+              </svg>
+            </button>
+          <% }) %>
+        </div>
+        <input type="hidden" name="rating" id="rating-value" required>
+      </div>
+      
+      <div class="form-group">
+        <label>Title (optional)</label>
+        <input type="text" name="title" placeholder="Summarize your experience">
+      </div>
+      
+      <div class="form-group">
+        <label>Your Review *</label>
+        <textarea name="body" placeholder="Tell us what you liked or didn't like..." required></textarea>
+      </div>
+      
+      <div class="form-group">
+        <label>Your Name *</label>
+        <input type="text" name="customer_name" required>
+      </div>
+      
+      <div class="form-group">
+        <label>Email *</label>
+        <input type="email" name="customer_email" value="<%= customer_email %>" required>
+      </div>
+      
+      <div class="form-group">
+        <label>Add Photos (optional)</label>
+        <div class="file-upload" onclick="this.querySelector('input').click()">
+          <p>📷 Click to upload photos</p>
+          <p style="font-size: 12px; color: #666;">Max 5 photos, 5MB each</p>
+          <input type="file" name="photos" accept="image/*" multiple onchange="updateFileLabel(this)">
+        </div>
+      </div>
+      
+      <div class="form-group">
+        <label>Add Video (optional)</label>
+        <div class="file-upload" onclick="this.querySelector('input').click()">
+          <p>🎥 Click to upload video</p>
+          <p style="font-size: 12px; color: #666;">Max 2 videos, 50MB each</p>
+          <input type="file" name="videos" accept="video/*" multiple onchange="updateFileLabel(this)">
+        </div>
+      </div>
+      
+      <button type="submit" id="submit-btn">Submit Review</button>
+    </form>
+  </div>
+  
+  <script>
+    let selectedRating = 0;
+    
+    // Setup rating stars
+    const stars = document.querySelectorAll('.star-btn');
+    const ratingInput = document.getElementById('rating-value');
+    
+    stars.forEach(star => {
+      star.addEventListener('click', () => {
+        selectedRating = parseInt(star.dataset.value);
+        ratingInput.value = selectedRating;
+        updateStars();
+      });
+      
+      star.addEventListener('mouseenter', () => {
+        const value = parseInt(star.dataset.value);
+        stars.forEach(s => {
+          s.classList.toggle('active', parseInt(s.dataset.value) <= value);
+        });
+      });
+    });
+    
+    document.getElementById('rating-input').addEventListener('mouseleave', () => {
+      updateStars();
+    });
+    
+    function updateStars() {
+      stars.forEach(s => {
+        s.classList.toggle('active', parseInt(s.dataset.value) <= selectedRating);
+      });
+    }
+    
+    function updateFileLabel(input) {
+      const files = input.files;
+      if (files.length > 0) {
+        const names = Array.from(files).map(f => f.name).join(', ');
+        input.parentElement.querySelector('p:first-child').textContent = 
+          files.length === 1 ? `📁 ${files[0].name}` : `📁 ${files.length} files selected`;
+      }
+    }
+    
+    // Form submission
+    document.getElementById('review-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      if (!selectedRating) {
+        showMessage('Please select a rating', 'error');
+        return;
+      }
+      
+      const formData = new FormData(e.target);
+      const submitBtn = document.getElementById('submit-btn');
+      
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Submitting...';
+      
+      try {
+        const response = await fetch('/api/reviews', {
+          method: 'POST',
+          body: formData,
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+          showMessage(result.message, 'success');
+          e.target.reset();
+          selectedRating = 0;
+          ratingInput.value = '';
+          updateStars();
+          document.querySelectorAll('.file-upload p:first-child').forEach(p => {
+            p.textContent = p.parentElement.querySelector('input').accept.includes('image') 
+              ? '📷 Click to upload photos' 
+              : '🎥 Click to upload video';
+          });
+        } else {
+          showMessage(result.error || 'Error submitting review', 'error');
+        }
+      } catch (error) {
+        console.error('Submit error:', error);
+        showMessage('Error submitting review. Please try again.', 'error');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Submit Review';
+      }
+    });
+    
+    function showMessage(text, type) {
+      const container = document.getElementById('message-container');
+      container.innerHTML = `<div class="${type}-message">${text}</div>`;
+      setTimeout(() => container.innerHTML = '', 5000);
+    }
+  </script>
+</body>
+</html>
