@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>404 - Pagina nu a fost găsită</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+    }
+    .container { text-align: center; padding: 2rem; }
+    h1 { font-size: 8rem; font-weight: bold; opacity: 0.3; }
+    h2 { font-size: 2rem; margin-bottom: 1rem; }
+    p { font-size: 1.2rem; opacity: 0.8; margin-bottom: 2rem; }
+    a {
+      display: inline-block;
+      padding: 1rem 2rem;
+      background: white;
+      color: #667eea;
+      text-decoration: none;
+      border-radius: 8px;
+      font-weight: 600;
+      transition: transform 0.2s;
+    }
+    a:hover { transform: translateY(-2px); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>404</h1>
+    <h2>Oops! Pagina nu a fost găsită</h2>
+    <p><%= message || 'Se pare că pagina pe care o cauți nu există.' %></p>
+    <a href="/">← Înapoi acasă</a>
+  </div>
+</body>
+</html>
