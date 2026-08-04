@@ -1,0 +1,164 @@
+<div class="page-header">
+  <h1><%= title %></h1>
+  <p class="subtitle">Manage abandoned carts for <%= shop.shop_domain %></p>
+</div>
+
+<div class="filters">
+  <a href="/admin/carts?shop=<%= shop.shop_domain %>&status=all" class="btn <%= currentStatus === 'all' ? 'btn-primary' : 'btn-secondary' %>">All</a>
+  <a href="/admin/carts?shop=<%= shop.shop_domain %>&status=abandoned" class="btn <%= currentStatus === 'abandoned' ? 'btn-primary' : 'btn-secondary' %>">Abandoned</a>
+  <a href="/admin/carts?shop=<%= shop.shop_domain %>&status=recovered" class="btn <%= currentStatus === 'recovered' ? 'btn-primary' : 'btn-secondary' %>">Recovered</a>
+</div>
+
+<% if (carts && carts.length > 0) { %>
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Customer</th>
+        <th>Email</th>
+        <th>Phone</th>
+        <th>Items</th>
+        <th>Total</th>
+        <th>Status</th>
+        <th>Created</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% carts.forEach(cart => { %>
+        <tr>
+          <td><%= cart.cart_id.substring(0, 8) %>...</td>
+          <td><%= cart.customer_name || 'Anonymous' %></td>
+          <td><%= cart.customer_email || '-' %></td>
+          <td><%= cart.customer_phone || '-' %></td>
+          <td>
+            <% if (cart.cart_data && cart.cart_data.line_items) { %>
+              <ul class="items-list">
+                <% cart.cart_data.line_items.slice(0, 3).forEach(item => { %>
+                  <li><%= item.title %> x<%= item.quantity %></li>
+                <% }) %>
+                <% if (cart.cart_data.line_items.length > 3) { %>
+                  <li class="more">+<%= cart.cart_data.line_items.length - 3 %> more</li>
+                <% } %>
+              </ul>
+            <% } else { %>
+              -
+            <% } %>
+          </td>
+          <td>$<%= (cart.total_price || 0).toFixed(2) %> <%= cart.currency %></td>
+          <td>
+            <span class="badge badge-<%= cart.status %>"><%= cart.status %></span>
+          </td>
+          <td><%= new Date(cart.created_at).toLocaleString() %></td>
+          <td>
+            <% if (cart.status === 'abandoned') { %>
+              <button 
+                class="btn btn-sm btn-success" 
+                onclick="markAsRecovered(<%= cart.id %>)"
+              >
+                Mark Recovered
+              </button>
+            <% } %>
+            <button class="btn btn-sm btn-secondary" onclick="viewCartDetails(<%= cart.id %>)">
+              View Details
+            </button>
+          </td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+
+  <% if (totalPages > 1) { %>
+    <div class="pagination">
+      <% if (currentPage > 1) { %>
+        <a href="/admin/carts?shop=<%= shop.shop_domain %>&status=<%= currentStatus %>&page=<%= currentPage - 1 %>" class="btn btn-sm">Previous</a>
+      <% } %>
+      
+      <span class="page-info">Page <%= currentPage %> of <%= totalPages %></span>
+      
+      <% if (currentPage < totalPages) { %>
+        <a href="/admin/carts?shop=<%= shop.shop_domain %>&status=<%= currentStatus %>&page=<%= currentPage + 1 %>" class="btn btn-sm">Next</a>
+      <% } %>
+    </div>
+  <% } %>
+<% } else { %>
+  <div class="empty-state">
+    <p>No carts found.</p>
+  </div>
+<% } %>
+
+<!-- Cart Details Modal -->
+<div id="cartModal" class="modal" style="display: none;">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2>Cart Details</h2>
+      <button class="close-btn" onclick="closeModal()">&times;</button>
+    </div>
+    <div id="modalBody" class="modal-body">
+      <!-- Cart details will be loaded here -->
+    </div>
+  </div>
+</div>
+
+<script>
+function markAsRecovered(cartId) {
+  if (confirm('Mark this cart as recovered?')) {
+    fetch('/admin/carts/' + cartId + '/recover', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' }
+    })
+    .then(res => res.json())
+    .then(data => {
+      if (data.success) {
+        location.reload();
+      } else {
+        alert('Error: ' + data.error);
+      }
+    });
+  }
+}
+
+function viewCartDetails(cartId) {
+  // Fetch and display cart details
+  fetch('/admin/carts/' + cartId + '.json')
+    .then(res => res.json())
+    .then(cart => {
+      const modal = document.getElementById('cartModal');
+      const modalBody = document.getElementById('modalBody');
+      
+      let itemsHtml = '';
+      if (cart.cart_data && cart.cart_data.line_items) {
+        itemsHtml = '<ul>';
+        cart.cart_data.line_items.forEach(item => {
+          itemsHtml += `<li>${item.title} x${item.quantity} - $${item.price}</li>`;
+        });
+        itemsHtml += '</ul>';
+      }
+      
+      modalBody.innerHTML = `
+        <p><strong>Customer:</strong> ${cart.customer_name || 'Anonymous'}</p>
+        <p><strong>Email:</strong> ${cart.customer_email || '-'}</p>
+        <p><strong>Phone:</strong> ${cart.customer_phone || '-'}</p>
+        <p><strong>Total:</strong> $${cart.total_price} ${cart.currency}</p>
+        <p><strong>Status:</strong> ${cart.status}</p>
+        <p><strong>Recovery URL:</strong> <a href="${cart.recovery_url}" target="_blank">${cart.recovery_url}</a></p>
+        <h3>Items:</h3>
+        ${itemsHtml}
+      `;
+      
+      modal.style.display = 'block';
+    });
+}
+
+function closeModal() {
+  document.getElementById('cartModal').style.display = 'none';
+}
+
+// Close modal when clicking outside
+window.onclick = function(event) {
+  const modal = document.getElementById('cartModal');
+  if (event.target === modal) {
+    closeModal();
+  }
+}
+</script>

@@ -1,0 +1,88 @@
+<div class="dashboard-page">
+  <h1>Dashboard</h1>
+  
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-icon">🛒</div>
+      <div class="stat-content">
+        <h3>Total Coșuri</h3>
+        <p class="stat-value"><%= stats.total_carts || 0 %></p>
+      </div>
+    </div>
+    
+    <div class="stat-card highlight">
+      <div class="stat-icon">✅</div>
+      <div class="stat-content">
+        <h3>Coșuri Recuperate</h3>
+        <p class="stat-value"><%= stats.recovered_carts || 0 %></p>
+        <% if (stats.total_carts > 0) { %>
+          <p class="stat-percentage">
+            <%= ((stats.recovered_carts / stats.total_carts) * 100).toFixed(1) %>% rată
+          </p>
+        <% } %>
+      </div>
+    </div>
+    
+    <div class="stat-card">
+      <div class="stat-icon">💰</div>
+      <div class="stat-content">
+        <h3>Valoare Recuperată</h3>
+        <p class="stat-value"><%= (stats.recovered_value || 0).toFixed(2) %> <%= stats.currency || 'RON' %></p>
+      </div>
+    </div>
+    
+    <div class="stat-card">
+      <div class="stat-icon">📊</div>
+      <div class="stat-content">
+        <h3>Valoare Totală Coșuri</h3>
+        <p class="stat-value"><%= (stats.total_value || 0).toFixed(2) %> <%= stats.currency || 'RON' %></p>
+      </div>
+    </div>
+  </div>
+  
+  <div class="dashboard-info">
+    <h2>Cum Funcționează Recuperarea</h2>
+    <div class="recovery-timeline">
+      <div class="timeline-item">
+        <div class="timeline-marker">1h</div>
+        <div class="timeline-content">
+          <h4>Primul Email</h4>
+          <p>Memento prietenos despre produsele din coș</p>
+        </div>
+      </div>
+      
+      <div class="timeline-item">
+        <div class="timeline-marker">24h</div>
+        <div class="timeline-content">
+          <h4>Al Doilea Email</h4>
+          <p>Urgență moderată cu accent pe popularitatea produselor</p>
+        </div>
+      </div>
+      
+      <div class="timeline-item">
+        <div class="timeline-marker">2h</div>
+        <div class="timeline-content">
+          <h4>SMS (Opțional)</h4>
+          <p>Mesaj scurt direct pe telefonul clientului</p>
+        </div>
+      </div>
+      
+      <div class="timeline-item">
+        <div class="timeline-marker">72h</div>
+        <div class="timeline-content">
+          <h4>Ultimul Email</h4>
+          <p>Ofertă specială pentru a converti clientul</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <div class="quick-actions">
+    <h2>Acțiuni Rapide</h2>
+    <div class="action-buttons">
+      <a href="/admin/carts" class="btn btn-primary">Vezi Toate Coșurile</a>
+      <a href="/admin/email-templates" class="btn btn-outline">Editează Template-uri Email</a>
+      <a href="/admin/sms-templates" class="btn btn-outline">Editează Template-uri SMS</a>
+    </div>
+  </div>
+</div>

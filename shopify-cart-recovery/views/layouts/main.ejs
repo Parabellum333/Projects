@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %> - Cart Recovery App</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-brand">
+      <a href="/admin/dashboard?shop=<%= shop.shop_domain %>">🛒 Cart Recovery</a>
+    </div>
+    <ul class="nav-menu">
+      <li><a href="/admin/dashboard?shop=<%= shop.shop_domain %>">Dashboard</a></li>
+      <li><a href="/admin/carts?shop=<%= shop.shop_domain %>">Carts</a></li>
+      <li><a href="/admin/email-templates?shop=<%= shop.shop_domain %>">Email Templates</a></li>
+      <li><a href="/admin/sms-templates?shop=<%= shop.shop_domain %>">SMS Templates</a></li>
+      <li><a href="/admin/settings?shop=<%= shop.shop_domain %>">Settings</a></li>
+    </ul>
+    <div class="nav-shop">
+      <span><%= shop.shop_domain %></span>
+    </div>
+  </nav>
+
+  <main class="container">
+    <%- body %>
+  </main>
+
+  <footer class="footer">
+    <p>&copy; <%= new Date().getFullYear() %> Cart Recovery App. All rights reserved.</p>
+  </footer>
+
+  <script src="/js/app.js"></script>
+</body>
+</html>

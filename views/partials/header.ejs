@@ -1,0 +1,20 @@
+<header class="header">
+  <div class="header-content">
+    <h1 class="logo">🛒 Cart Recovery</h1>
+    
+    <% if (typeof shop !== 'undefined' && shop) { %>
+      <nav class="nav">
+        <a href="/admin/dashboard" class="nav-link <%= typeof activeTab !== 'undefined' && activeTab === 'dashboard' ? 'active' : '' %>">Dashboard</a>
+        <a href="/admin/carts" class="nav-link <%= typeof activeTab !== 'undefined' && activeTab === 'carts' ? 'active' : '' %>">Coșuri</a>
+        <a href="/admin/email-templates" class="nav-link <%= typeof activeTab !== 'undefined' && activeTab === 'email-templates' ? 'active' : '' %>">Email Templates</a>
+        <a href="/admin/sms-templates" class="nav-link <%= typeof activeTab !== 'undefined' && activeTab === 'sms-templates' ? 'active' : '' %>">SMS Templates</a>
+        <a href="/admin/settings" class="nav-link <%= typeof activeTab !== 'undefined' && activeTab === 'settings' ? 'active' : '' %>">Setări</a>
+      </nav>
+      
+      <div class="shop-info">
+        <span class="shop-domain"><%= shop.shop_domain %></span>
+        <a href="/auth/logout" class="btn btn-outline">Deconectare</a>
+      </div>
+    <% } %>
+  </div>
+</header>

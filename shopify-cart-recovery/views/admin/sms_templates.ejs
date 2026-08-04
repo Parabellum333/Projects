@@ -1,0 +1,157 @@
+<div class="page-header">
+  <h1><%= title %></h1>
+  <p class="subtitle">Configure SMS templates for <%= shop.shop_domain %></p>
+</div>
+
+<div class="info-box">
+  <p>📱 SMS templates are sent automatically based on the delay time. SMS messages should be short (under 160 characters recommended). Use placeholders like <code>{{customer_name}}</code> and <code>{{recovery_url}}</code> to personalize your messages.</p>
+  <p><strong>Note:</strong> SMS requires Twilio configuration in settings.</p>
+</div>
+
+<% if (templates && templates.length > 0) { %>
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Message</th>
+        <th>Delay (hours)</th>
+        <th>Status</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% templates.forEach(template => { %>
+        <tr>
+          <td>
+            <strong><%= template.template_type.replace(/_/g, ' ').toUpperCase() %></strong>
+          </td>
+          <td class="message-preview"><%= template.message.substring(0, 80) %><%= template.message.length > 80 ? '...' : '' %></td>
+          <td><%= template.delay_hours %>h</td>
+          <td>
+            <span class="badge badge-<%= template.is_active ? 'active' : 'inactive' %>">
+              <%= template.is_active ? 'Active' : 'Inactive' %>
+            </span>
+          </td>
+          <td>
+            <button class="btn btn-sm btn-secondary" onclick="editSMSTemplate(<%= template.id %>, '<%= template.message %>', <%= template.delay_hours %>, <%= template.is_active %>)">Edit</button>
+          </td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+<% } else { %>
+  <div class="empty-state">
+    <p>No SMS templates yet. Default templates are created when you install the app.</p>
+  </div>
+<% } %>
+
+<!-- Edit Modal -->
+<div id="editModal" class="modal" style="display: none;">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2>Edit SMS Template</h2>
+      <button class="close-btn" onclick="closeModal()">&times;</button>
+    </div>
+    <form id="editForm" method="POST" class="modal-body">
+      <input type="hidden" id="editTemplateId" name="template_id">
+      
+      <div class="form-group">
+        <label for="editMessage">SMS Message *</label>
+        <textarea 
+          id="editMessage" 
+          name="message" 
+          rows="4" 
+          required
+          maxlength="160"
+          placeholder="Hi {{customer_name}}, complete your purchase: {{recovery_url}}"
+        ></textarea>
+        <small><span id="charCount">0</span>/160 characters</small>
+      </div>
+
+      <div class="form-group">
+        <label for="editDelayHours">Delay (hours) *</label>
+        <input 
+          type="number" 
+          id="editDelayHours" 
+          name="delay_hours" 
+          required
+          min="0"
+          max="720"
+        >
+      </div>
+
+      <div class="form-group checkbox-group">
+        <label>
+          <input type="checkbox" id="editIsActive" name="is_active">
+          Active (send automatically)
+        </label>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Update</button>
+        <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="template-preview-section">
+  <h2>Available Placeholders</h2>
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Placeholder</th>
+        <th>Description</th>
+        <th>Example Output</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>{{customer_name}}</code></td>
+        <td>Customer's first name</td>
+        <td>John</td>
+      </tr>
+      <tr>
+        <td><code>{{recovery_url}}</code></td>
+        <td>Direct link to restore cart</td>
+        <td>https://store.myshopify.com/cart/...</td>
+      </tr>
+      <tr>
+        <td><code>{{shop_domain}}</code></td>
+        <td>Your store domain</td>
+        <td>mystore.myshopify.com</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<script>
+function editSMSTemplate(id, message, delayHours, isActive) {
+  document.getElementById('editTemplateId').value = id;
+  document.getElementById('editMessage').value = message;
+  document.getElementById('editDelayHours').value = delayHours;
+  document.getElementById('editIsActive').checked = isActive === 1;
+  document.getElementById('charCount').textContent = message.length;
+  
+  document.getElementById('editForm').action = '/admin/sms-templates/' + id + '?shop=<%= shop.shop_domain %>';
+  
+  document.getElementById('editModal').style.display = 'block';
+}
+
+function closeModal() {
+  document.getElementById('editModal').style.display = 'none';
+}
+
+// Character counter
+document.getElementById('editMessage').addEventListener('input', function() {
+  document.getElementById('charCount').textContent = this.value.length;
+});
+
+// Close modal when clicking outside
+window.onclick = function(event) {
+  const modal = document.getElementById('editModal');
+  if (event.target === modal) {
+    closeModal();
+  }
+}
+</script>

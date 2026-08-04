@@ -1,0 +1,35 @@
+<div class="install-page">
+  <div class="install-card">
+    <h1>Instalează Cart Recovery</h1>
+    <p class="subtitle">Conectează-ți magazinul Shopify pentru a începe recuperarea coșurilor abandonate</p>
+    
+    <% if (typeof shopDomain !== 'undefined' && shopDomain) { %>
+      <div class="shop-domain-display">
+        <p>Magazin: <strong><%= shopDomain %></strong></p>
+      </div>
+      
+      <a href="/auth/shopify?shop=<%= shopDomain %>" class="btn btn-primary btn-large">
+        Autorizează Aplicația
+      </a>
+    <% } else { %>
+      <form action="/auth/shopify" method="GET" class="install-form">
+        <div class="form-group">
+          <label for="shop">Domeniu Shopify</label>
+          <input type="text" id="shop" name="shop" placeholder="nume-magazin.myshopify.com" required>
+        </div>
+        <button type="submit" class="btn btn-primary btn-large">
+          Continuă cu Instalarea
+        </button>
+      </form>
+    <% } %>
+    
+    <div class="permissions-info">
+      <h3>Permisiuni Necesare</h3>
+      <ul>
+        <li>📦 Citire și scriere comenzi</li>
+        <li>👥 Citire și scriere clienți</li>
+        <li>🛒 Monitorizare coșuri</li>
+      </ul>
+    </div>
+  </div>
+</div>

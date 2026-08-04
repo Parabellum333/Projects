@@ -1,0 +1,95 @@
+<div class="page-header">
+  <h1><%= title %></h1>
+  <p class="subtitle">Configure email templates for <%= shop.shop_domain %></p>
+</div>
+
+<div class="info-box">
+  <p>📧 Email templates are sent automatically based on the delay time. Use placeholders like <code>{{customer_name}}</code>, <code>{{cart_items}}</code>, <code>{{total_price}}</code>, <code>{{recovery_url}}</code> to personalize your emails.</p>
+</div>
+
+<a href="/admin/email-templates/new?shop=<%= shop.shop_domain %>" class="btn btn-primary">New Template</a>
+
+<% if (templates && templates.length > 0) { %>
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Type</th>
+        <th>Subject</th>
+        <th>Delay (hours)</th>
+        <th>Status</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% templates.forEach(template => { %>
+        <tr>
+          <td>
+            <strong><%= template.template_type.replace(/_/g, ' ').toUpperCase() %></strong>
+          </td>
+          <td><%= template.subject %></td>
+          <td><%= template.delay_hours %>h</td>
+          <td>
+            <span class="badge badge-<%= template.is_active ? 'active' : 'inactive' %>">
+              <%= template.is_active ? 'Active' : 'Inactive' %>
+            </span>
+          </td>
+          <td>
+            <a href="/admin/email-templates/<%= template.id %>/edit?shop=<%= shop.shop_domain %>" class="btn btn-sm btn-secondary">Edit</a>
+            <form action="/admin/email-templates/<%= template.id %>/delete?shop=<%= shop.shop_domain %>" method="POST" style="display: inline;" onsubmit="return confirm('Delete this template?')">
+              <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+            </form>
+          </td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+<% } else { %>
+  <div class="empty-state">
+    <p>No email templates yet. Create your first template to start recovering abandoned carts!</p>
+  </div>
+<% } %>
+
+<div class="template-preview-section">
+  <h2>Available Placeholders</h2>
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Placeholder</th>
+        <th>Description</th>
+        <th>Example Output</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>{{customer_name}}</code></td>
+        <td>Customer's first name or "there"</td>
+        <td>John</td>
+      </tr>
+      <tr>
+        <td><code>{{cart_items}}</code></td>
+        <td>List of items in cart</td>
+        <td>- T-Shirt x2 - $25.00<br>- Jeans x1 - $50.00</td>
+      </tr>
+      <tr>
+        <td><code>{{total_price}}</code></td>
+        <td>Total cart value</td>
+        <td>100.00</td>
+      </tr>
+      <tr>
+        <td><code>{{currency}}</code></td>
+        <td>Currency code</td>
+        <td>USD</td>
+      </tr>
+      <tr>
+        <td><code>{{recovery_url}}</code></td>
+        <td>Direct link to restore cart</td>
+        <td>https://store.myshopify.com/cart/...</td>
+      </tr>
+      <tr>
+        <td><code>{{shop_domain}}</code></td>
+        <td>Your store domain</td>
+        <td>mystore.myshopify.com</td>
+      </tr>
+    </tbody>
+  </table>
+</div>

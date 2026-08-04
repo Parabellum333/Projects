@@ -1,0 +1,87 @@
+<div class="page-header">
+  <h1><%= title %></h1>
+  <p class="subtitle"><%= template ? 'Edit' : 'Create new' %> email template for <%= shop.shop_domain %></p>
+</div>
+
+<form action="<%= template ? '/admin/email-templates/' + template.id : '/admin/email-templates' %>?shop=<%= shop.shop_domain %>" method="POST" class="form-card">
+  <div class="form-group">
+    <label for="template_type">Template Type *</label>
+    <select id="template_type" name="template_type" required <%= template ? 'disabled' : '' %>>
+      <option value="first_reminder" <%= template && template.template_type === 'first_reminder' ? 'selected' : '' %>>First Reminder (1 hour)</option>
+      <option value="second_reminder" <%= template && template.template_type === 'second_reminder' ? 'selected' : '' %>>Second Reminder (24 hours)</option>
+      <option value="final_reminder" <%= template && template.template_type === 'final_reminder' ? 'selected' : '' %>>Final Reminder (72 hours)</option>
+      <option value="custom" <%= template && template.template_type === 'custom' ? 'selected' : '' %>>Custom</option>
+    </select>
+    <% if (template) { %>
+      <input type="hidden" name="template_type" value="<%= template.template_type %>">
+    <% } %>
+    <small>Choose when this email should be sent after cart abandonment</small>
+  </div>
+
+  <div class="form-group">
+    <label for="subject">Email Subject *</label>
+    <input 
+      type="text" 
+      id="subject" 
+      name="subject" 
+      value="<%= template ? template.subject : '' %>" 
+      required
+      placeholder="You left something in your cart!"
+    >
+  </div>
+
+  <div class="form-group">
+    <label for="body">Email Body *</label>
+    <textarea 
+      id="body" 
+      name="body" 
+      rows="10" 
+      required
+      placeholder="Hi {{customer_name}},&#10;&#10;We noticed you left some items in your cart...&#10;&#10;{{cart_items}}&#10;&#10;Total: {{total_price}} {{currency}}&#10;&#10;[Complete Your Purchase]({{recovery_url}})"
+    ><%= template ? template.body : '' %></textarea>
+    <small>Use placeholders: {{customer_name}}, {{cart_items}}, {{total_price}}, {{currency}}, {{recovery_url}}, {{shop_domain}}</small>
+  </div>
+
+  <div class="form-group">
+    <label for="delay_hours">Delay (hours) *</label>
+    <input 
+      type="number" 
+      id="delay_hours" 
+      name="delay_hours" 
+      value="<%= template ? template.delay_hours : '1' %>" 
+      required
+      min="0"
+      max="720"
+    >
+    <small>Send this email X hours after cart was abandoned</small>
+  </div>
+
+  <div class="form-group checkbox-group">
+    <label>
+      <input 
+        type="checkbox" 
+        name="is_active" 
+        <%= !template || template.is_active ? 'checked' : '' %>
+      >
+      Active (send automatically)
+    </label>
+  </div>
+
+  <div class="form-actions">
+    <button type="submit" class="btn btn-primary">
+      <%= template ? 'Update Template' : 'Create Template' %>
+    </button>
+    <a href="/admin/email-templates?shop=<%= shop.shop_domain %>" class="btn btn-secondary">Cancel</a>
+  </div>
+</form>
+
+<div class="preview-section">
+  <h2>Preview Tips</h2>
+  <ul>
+    <li>Use <strong>{{customer_name}}</strong> to personalize with the customer's name</li>
+    <li>Use <strong>{{cart_items}}</strong> to show the abandoned items</li>
+    <li>Use <strong>{{recovery_url}}</strong> for a direct checkout link</li>
+    <li>Keep subject lines short and compelling (under 50 characters)</li>
+    <li>Include a clear call-to-action button or link</li>
+  </ul>
+</div>
