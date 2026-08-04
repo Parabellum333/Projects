@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Install Cart Recovery App</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="auth-page">
+  <div class="auth-container">
+    <div class="auth-card">
+      <h1>🛒 Cart Recovery App</h1>
+      <p class="subtitle">Recover abandoned carts and boost your sales</p>
+      
+      <% if (error) { %>
+        <div class="alert alert-error"><%= error %></div>
+      <% } %>
+
+      <form action="/auth/install" method="GET" class="auth-form">
+        <div class="form-group">
+          <label for="shop">Enter your Shopify store domain</label>
+          <input 
+            type="text" 
+            id="shop" 
+            name="shop" 
+            placeholder="your-store.myshopify.com" 
+            required
+            pattern="[a-zA-Z0-9\-]+\.myshopify\.com"
+          >
+          <small>Example: my-store.myshopify.com</small>
+        </div>
+        
+        <button type="submit" class="btn btn-primary btn-block">
+          Install App
+        </button>
+      </form>
+
+      <div class="features">
+        <div class="feature">
+          <span class="feature-icon">📧</span>
+          <h3>Email Recovery</h3>
+          <p>Automated email sequences to recover abandoned carts</p>
+        </div>
+        <div class="feature">
+          <span class="feature-icon">📱</span>
+          <h3>SMS Recovery</h3>
+          <p>Send SMS reminders to customers with phone numbers</p>
+        </div>
+        <div class="feature">
+          <span class="feature-icon">📊</span>
+          <h3>Analytics</h3>
+          <p>Track recovery rates and revenue recovered</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

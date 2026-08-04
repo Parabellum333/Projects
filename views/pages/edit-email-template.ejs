@@ -1,0 +1,64 @@
+<div class="edit-template-page">
+  <h1>Editează Template Email</h1>
+  
+  <form action="/admin/email-templates/<%= template.id %>" method="POST" class="template-form">
+    <div class="form-group">
+      <label for="template_name">Nume Template</label>
+      <input type="text" id="template_name" value="<%= template.template_name %>" disabled>
+      <small>Acest câmp nu poate fi modificat</small>
+    </div>
+    
+    <div class="form-group">
+      <label for="subject">Subiect Email</label>
+      <input type="text" id="subject" name="subject" value="<%= template.subject %>" required>
+    </div>
+    
+    <div class="form-group">
+      <label for="body">Conținut Email (HTML)</label>
+      <textarea id="body" name="body" rows="20" required><%= template.body %></textarea>
+      <small>Folosește variabilele disponibile pentru personalizare</small>
+    </div>
+    
+    <div class="form-group checkbox-group">
+      <label>
+        <input type="checkbox" name="enabled" <%= template.enabled ? 'checked' : '' %>>
+        Activat
+      </label>
+    </div>
+    
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Salvează Modificările</button>
+      <a href="/admin/email-templates" class="btn btn-outline">Anulează</a>
+    </div>
+  </form>
+  
+  <div class="template-variables-info">
+    <h3>Variabile Disponibile</h3>
+    <div class="variables-grid">
+      <div class="variable-item">
+        <code>{{customer_name}}</code>
+        <p>Numele clientului</p>
+      </div>
+      <div class="variable-item">
+        <code>{{cart_items}}</code>
+        <p>Lista produselor din coș (HTML formatatat)</p>
+      </div>
+      <div class="variable-item">
+        <code>{{total_price}}</code>
+        <p>Prețul total al coșului</p>
+      </div>
+      <div class="variable-item">
+        <code>{{currency}}</code>
+        <p>Moneda (RON, USD, EUR, etc.)</p>
+      </div>
+      <div class="variable-item">
+        <code>{{recovery_url}}</code>
+        <p>Link direct către coșul clientului</p>
+      </div>
+      <div class="variable-item">
+        <code>{{shop_name}}</code>
+        <p>Numele magazinului</p>
+      </div>
+    </div>
+  </div>
+</div>

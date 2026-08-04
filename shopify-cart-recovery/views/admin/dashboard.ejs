@@ -1,0 +1,111 @@
+<div class="page-header">
+  <h1><%= title %></h1>
+  <p class="subtitle">Welcome back, <%= shop.shop_domain %></p>
+</div>
+
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-icon">🛒</div>
+    <div class="stat-content">
+      <h3>Total Carts</h3>
+      <p class="stat-value"><%= stats.total_carts || 0 %></p>
+    </div>
+  </div>
+  
+  <div class="stat-card">
+    <div class="stat-icon">✅</div>
+    <div class="stat-content">
+      <h3>Recovered</h3>
+      <p class="stat-value"><%= stats.recovered_carts || 0 %></p>
+      <small class="stat-percent"><%= stats.total_carts > 0 ? ((stats.recovered_carts / stats.total_carts) * 100).toFixed(1) : 0 %>% recovery rate</small>
+    </div>
+  </div>
+  
+  <div class="stat-card highlight">
+    <div class="stat-icon">💰</div>
+    <div class="stat-content">
+      <h3>Revenue Recovered</h3>
+      <p class="stat-value">$<%= (stats.recovered_value || 0).toFixed(2) %></p>
+    </div>
+  </div>
+  
+  <div class="stat-card">
+    <div class="stat-icon">📈</div>
+    <div class="stat-content">
+      <h3>Potential Revenue</h3>
+      <p class="stat-value">$<%= (stats.total_potential_value || 0).toFixed(2) %></p>
+    </div>
+  </div>
+</div>
+
+<div class="dashboard-section">
+  <div class="section-header">
+    <h2>Recent Abandoned Carts</h2>
+    <a href="/admin/carts?shop=<%= shop.shop_domain %>" class="btn btn-secondary">View All</a>
+  </div>
+  
+  <% if (recentCarts && recentCarts.length > 0) { %>
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Customer</th>
+          <th>Email</th>
+          <th>Items</th>
+          <th>Total</th>
+          <th>Status</th>
+          <th>Date</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% recentCarts.forEach(cart => { %>
+          <tr>
+            <td><%= cart.customer_name || 'Anonymous' %></td>
+            <td><%= cart.customer_email || '-' %></td>
+            <td>
+              <% if (cart.cart_data && cart.cart_data.line_items) { %>
+                <%= cart.cart_data.line_items.length %> item(s)
+              <% } else { %>
+                -
+              <% } %>
+            </td>
+            <td>$<%= (cart.total_price || 0).toFixed(2) %> <%= cart.currency %></td>
+            <td>
+              <span class="badge badge-<%= cart.status %>"><%= cart.status %></span>
+            </td>
+            <td><%= new Date(cart.created_at).toLocaleDateString() %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  <% } else { %>
+    <div class="empty-state">
+      <p>No abandoned carts yet. Once customers start abandoning carts, they'll appear here.</p>
+    </div>
+  <% } %>
+</div>
+
+<div class="dashboard-section">
+  <div class="section-header">
+    <h2>Quick Actions</h2>
+  </div>
+  
+  <div class="quick-actions">
+    <a href="/admin/email-templates?shop=<%= shop.shop_domain %>" class="action-card">
+      <span class="action-icon">📧</span>
+      <h3>Configure Emails</h3>
+      <p>Customize your email templates</p>
+    </a>
+    
+    <a href="/admin/sms-templates?shop=<%= shop.shop_domain %>" class="action-card">
+      <span class="action-icon">📱</span>
+      <h3>Configure SMS</h3>
+      <p>Set up SMS reminders</p>
+    </a>
+    
+    <a href="/admin/settings?shop=<%= shop.shop_domain %>" class="action-card">
+      <span class="action-icon">⚙️</span>
+      <h3>Settings</h3>
+      <p>Manage app settings</p>
+    </a>
+  </div>
+</div>

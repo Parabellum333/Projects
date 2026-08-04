@@ -1,0 +1,17 @@
+<div class="error-page">
+  <div class="error-content">
+    <h1>⚠️ Eroare</h1>
+    <p class="error-message"><%= message || 'A apărut o eroare neașteptată' %></p>
+    
+    <% if (typeof error !== 'undefined' && error) { %>
+      <div class="error-details">
+        <code><%= error %></code>
+      </div>
+    <% } %>
+    
+    <div class="error-actions">
+      <a href="/admin/dashboard" class="btn btn-primary">Înapoi la Dashboard</a>
+      <a href="/" class="btn btn-outline">Pagina Principală</a>
+    </div>
+  </div>
+</div>
