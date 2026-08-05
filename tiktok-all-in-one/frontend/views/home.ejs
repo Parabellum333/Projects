@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #69C9D0 0%, #EE7752 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .container {
+      text-align: center;
+      color: white;
+      padding: 40px;
+    }
+    h1 { font-size: 48px; margin-bottom: 20px; }
+    p { font-size: 20px; margin-bottom: 40px; opacity: 0.9; }
+    .features {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+      margin: 40px 0;
+      max-width: 1000px;
+    }
+    .feature {
+      background: rgba(255,255,255,0.1);
+      padding: 20px;
+      border-radius: 12px;
+      backdrop-filter: blur(10px);
+    }
+    .feature-icon { font-size: 32px; margin-bottom: 10px; }
+    .btn {
+      display: inline-block;
+      padding: 15px 40px;
+      background: white;
+      color: #EE7752;
+      text-decoration: none;
+      border-radius: 30px;
+      font-weight: bold;
+      font-size: 18px;
+      transition: transform 0.3s;
+    }
+    .btn:hover { transform: scale(1.05); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🎵 TikTok All-in-One Platform</h1>
+    <p>10 funcționalități puternice într-o singură aplicație</p>
+    
+    <div class="features">
+      <div class="feature">
+        <div class="feature-icon">🛍️</div>
+        <h3>Shop Research</h3>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">🤖</div>
+        <h3>Auto Bot</h3>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">🎬</div>
+        <h3>Video Editor</h3>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">📺</div>
+        <h3>Live Tools</h3>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">🔍</div>
+        <h3>Ad Spy</h3>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">📅</div>
+        <h3>Scheduler</h3>
+      </div>
+    </div>
+    
+    <a href="/auth/tiktok" class="btn">Connect with TikTok →</a>
+  </div>
+</body>
+</html>

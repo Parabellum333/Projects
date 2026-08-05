@@ -7,6 +7,11 @@ node_modules/
 .env.local
 .env.*
 
+# Build outputs
+dist/
+build/
+target/
+
 # Logs
 *.log
 
@@ -15,44 +20,33 @@ node_modules/
 *.swp
 *.swo
 
-# Build outputs
-dist/
-build/
-target/
+# IDE specific
+.vscode/
+.idea/
 
-# Python
+# Python specific (if any Python files exist in project)
 __pycache__/
 *.pyc
 *.pyo
 *.pyd
-.Python
-env/
-venv/
-.venv/
-.ENV
-.python-version
-
-# Database
-*.sqlite
-*.sqlite3
-*.db
 
 # OS generated files
 .DS_Store
 Thumbs.db
 
-# IDE
-.vscode/
-.idea/
-*.swp
-*.swo
-
-# Coverage
+# Coverage reports
 coverage/
 htmlcov/
 .coverage
 
-# Compressed files
+# Cache directories
+.cache/
+.mypy_cache/
+.pytest_cache/
+.nyc_output/
+coverage/
+
+# Compression artifacts
 *.zip
 *.gz
 *.tar
@@ -71,4 +65,8 @@ htmlcov/
 *.Z
 *.lz
 *.lzo
+*.tar.gz
+*.tar.bz2
+*.tar.xz
+*.tar.zst
 ```
