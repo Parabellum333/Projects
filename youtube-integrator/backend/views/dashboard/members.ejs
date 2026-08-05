@@ -1,0 +1,77 @@
+<div class="card">
+  <h2>💎 Channel Membership Manager</h2>
+  <p>Manage and view your channel members.</p>
+</div>
+
+<div class="card">
+  <h3>View Members</h3>
+  <form id="membersForm" style="margin-top: 1rem;">
+    <input type="text" id="channelId" placeholder="Enter Channel ID" style="width: 100%; padding: 0.75rem; margin-bottom: 1rem; border: 1px solid #ddd; border-radius: 4px;" required>
+    <button type="submit" class="btn">Get Members</button>
+  </form>
+  <div id="results" style="margin-top: 2rem;"></div>
+</div>
+
+<script>
+document.getElementById('membersForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const channelId = document.getElementById('channelId').value;
+  const resultsDiv = document.getElementById('results');
+  
+  resultsDiv.innerHTML = '<p>Loading members...</p>';
+  
+  try {
+    // First get stats
+    const statsResponse = await fetch(`/api/members/stats/${channelId}`, {
+      credentials: 'include'
+    });
+    const statsData = await statsResponse.json();
+    
+    // Then get members
+    const membersResponse = await fetch(`/api/members/channel/${channelId}`, {
+      credentials: 'include'
+    });
+    const membersData = await membersResponse.json();
+    
+    if (membersResponse.ok) {
+      resultsDiv.innerHTML = `
+        <h4>Channel Statistics</h4>
+        <p>Total Members: ${statsData.stats.total_members}</p>
+        <p>Active Members: ${statsData.stats.active_members}</p>
+        <br>
+        <h4>Members List</h4>
+        ${membersData.members.length > 0 ? `
+          <table style="width: 100%; margin-top: 1rem; border-collapse: collapse;">
+            <thead>
+              <tr style="background: #f0f0f0;">
+                <th style="padding: 0.5rem; text-align: left;">Name</th>
+                <th style="padding: 0.5rem;">Level</th>
+                <th style="padding: 0.5rem;">Joined</th>
+                <th style="padding: 0.5rem;">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${membersData.members.map(member => `
+                <tr style="border-bottom: 1px solid #eee;">
+                  <td style="padding: 0.5rem;">${member.member_name || 'Anonymous'}</td>
+                  <td style="padding: 0.5rem;">${member.membership_level || 'Member'}</td>
+                  <td style="padding: 0.5rem;">${new Date(member.joined_at).toLocaleDateString()}</td>
+                  <td style="padding: 0.5rem;">
+                    <span style="color: ${member.status === 'active' ? 'green' : 'red'};">
+                      ${member.status}
+                    </span>
+                  </td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        ` : '<p>No members found.</p>'}
+      `;
+    } else {
+      resultsDiv.innerHTML = `<p style="color: red;">Error: ${membersData.error}</p>`;
+    }
+  } catch (error) {
+    resultsDiv.innerHTML = `<p style="color: red;">Error: ${error.message}</p>`;
+  }
+});
+</script>

@@ -1,0 +1,52 @@
+<div class="card">
+  <h2>📊 SEO & Analytics</h2>
+  <p>Analyze YouTube videos and get optimization suggestions.</p>
+</div>
+
+<div class="card">
+  <h3>Analyze Video</h3>
+  <form id="seoForm" style="margin-top: 1rem;">
+    <input type="text" id="videoId" placeholder="Enter YouTube Video ID" style="width: 100%; padding: 0.75rem; margin-bottom: 1rem; border: 1px solid #ddd; border-radius: 4px;" required>
+    <button type="submit" class="btn">Analyze</button>
+  </form>
+  <div id="results" style="margin-top: 2rem;"></div>
+</div>
+
+<script>
+document.getElementById('seoForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const videoId = document.getElementById('videoId').value;
+  const resultsDiv = document.getElementById('results');
+  
+  resultsDiv.innerHTML = '<p>Analyzing...</p>';
+  
+  try {
+    const response = await fetch('/api/seo/analyze', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include'
+    });
+    
+    const data = await response.json();
+    
+    if (response.ok) {
+      resultsDiv.innerHTML = `
+        <h4>Analysis Results for: ${data.title}</h4>
+        <p><strong>Views:</strong> ${parseInt(data.statistics.viewCount).toLocaleString()}</p>
+        <p><strong>Likes:</strong> ${parseInt(data.statistics.likeCount).toLocaleString()}</p>
+        <p><strong>SEO Score:</strong> ${data.seoAnalysis.seoScore}/100</p>
+        <p><strong>Optimized Title:</strong> ${data.seoAnalysis.optimizedTitle}</p>
+        <p><strong>Suggested Tags:</strong> ${data.seoAnalysis.suggestedTags.slice(0, 5).join(', ')}...</p>
+        <h4>Recommendations:</h4>
+        <ul>
+          ${data.seoAnalysis.recommendations.map(r => `<li>${r}</li>`).join('')}
+        </ul>
+      `;
+    } else {
+      resultsDiv.innerHTML = `<p style="color: red;">Error: ${data.error}</p>`;
+    }
+  } catch (error) {
+    resultsDiv.innerHTML = `<p style="color: red;">Error: ${error.message}</p>`;
+  }
+});
+</script>

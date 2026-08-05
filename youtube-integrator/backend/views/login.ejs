@@ -1,0 +1,9 @@
+<div class="card">
+  <h2>Login to YouTube Integrator</h2>
+  <p>Sign in with your Google account to access all features.</p>
+  <% if (error) { %>
+    <p style="color: red; margin-top: 1rem;">Error: <%= error %></p>
+  <% } %>
+  <br>
+  <a href="/auth/google" class="btn">Login with Google</a>
+</div>
