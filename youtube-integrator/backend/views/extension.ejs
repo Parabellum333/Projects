@@ -1,0 +1,40 @@
+<div class="card">
+  <h2>📥 Download Chrome Extension</h2>
+  <p>Install the YouTube Integrator Chrome extension to get all 10 features directly in your browser.</p>
+</div>
+
+<div class="card">
+  <h3>Installation Instructions</h3>
+  <ol style="margin-top: 1rem; line-height: 2;">
+    <li>Download the extension folder from this project</li>
+    <li>Open Chrome and go to <code>chrome://extensions/</code></li>
+    <li>Enable "Developer mode" in the top right</li>
+    <li>Click "Load unpacked"</li>
+    <li>Select the <code>extension</code> folder from this project</li>
+    <li>The extension icon should appear in your toolbar</li>
+  </ol>
+</div>
+
+<div class="card">
+  <h3>Features Included</h3>
+  <ul style="margin-top: 1rem; line-height: 2;">
+    <li>✅ SEO & Analytics (TubeBuddy-style)</li>
+    <li>✅ AI Video Summaries (Eightify-style)</li>
+    <li>✅ SponsorBlock Integration</li>
+    <li>✅ DeArrow (Anti-Clickbait)</li>
+    <li>✅ Shorts Killer</li>
+    <li>✅ AutoScroll for Shorts</li>
+    <li>✅ OtherTube Recommendations</li>
+    <li>✅ Enhancer (Advanced Controls)</li>
+    <li>✅ DF Tube (Distraction Free)</li>
+    <li>✅ Channel Membership Manager</li>
+  </ul>
+</div>
+
+<% if (!authenticated) { %>
+<div class="card">
+  <h3>Get Started</h3>
+  <p>Login to sync your settings across devices.</p>
+  <a href="/auth/google" class="btn">Login with Google</a>
+</div>
+<% } %>

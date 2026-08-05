@@ -1,0 +1,36 @@
+{
+  "name": "youtube-integrator",
+  "version": "1.0.0",
+  "description": "YouTube integrator with 10 powerful features",
+  "main": "backend/server.js",
+  "scripts": {
+    "start": "node backend/server.js",
+    "dev": "nodemon backend/server.js"
+  },
+  "keywords": [
+    "youtube",
+    "chrome-extension",
+    "analytics",
+    "ai-summary",
+    "sponsorblock"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.18.2",
+    "ejs": "^3.1.9",
+    "better-sqlite3": "^9.2.2",
+    "dotenv": "^16.3.1",
+    "axios": "^1.6.2",
+    "googleapis": "^129.0.0",
+    "openai": "^4.20.1",
+    "express-session": "^1.17.3",
+    "passport": "^0.7.0",
+    "passport-google-oauth20": "^2.0.0",
+    "cors": "^2.8.5",
+    "helmet": "^7.1.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.2"
+  }
+}

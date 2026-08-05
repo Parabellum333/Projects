@@ -1,0 +1,118 @@
+<div class="card">
+  <h2>⚙️ Settings</h2>
+  <p>Configure your preferences for the YouTube Integrator extension.</p>
+</div>
+
+<div class="card">
+  <h3>Extension Settings</h3>
+  <form id="settingsForm" style="margin-top: 1rem;">
+    <div style="margin-bottom: 1rem;">
+      <label style="display: flex; align-items: center; gap: 0.5rem;">
+        <input type="checkbox" id="enableSponsorBlock" checked>
+        Enable SponsorBlock
+      </label>
+    </div>
+    <div style="margin-bottom: 1rem;">
+      <label style="display: flex; align-items: center; gap: 0.5rem;">
+        <input type="checkbox" id="enableDeArrow">
+        Enable DeArrow (Replace Clickbait Titles)
+      </label>
+    </div>
+    <div style="margin-bottom: 1rem;">
+      <label style="display: flex; align-items: center; gap: 0.5rem;">
+        <input type="checkbox" id="enableShortsKiller">
+        Enable Shorts Killer (Block all Shorts)
+      </label>
+    </div>
+    <div style="margin-bottom: 1rem;">
+      <label style="display: flex; align-items: center; gap: 0.5rem;">
+        <input type="checkbox" id="enableAutoScroll">
+        Enable AutoScroll for Shorts
+      </label>
+    </div>
+    <div style="margin-bottom: 1rem;">
+      <label style="display: flex; align-items: center; gap: 0.5rem;">
+        <input type="checkbox" id="enableDFTube">
+        Enable DF Tube (Distraction Free)
+      </label>
+    </div>
+    <div style="margin-bottom: 1rem;">
+      <label>
+        AutoScroll Interval (seconds):
+        <input type="number" id="autoScrollInterval" value="5" min="1" max="60" style="margin-left: 0.5rem; padding: 0.25rem;">
+      </label>
+    </div>
+    <div style="margin-bottom: 1rem;">
+      <label>
+        Playback Speed:
+        <select id="playbackSpeed" style="margin-left: 0.5rem; padding: 0.25rem;">
+          <option value="0.5">0.5x</option>
+          <option value="1" selected>1x (Normal)</option>
+          <option value="1.25">1.25x</option>
+          <option value="1.5">1.5x</option>
+          <option value="2">2x</option>
+        </select>
+      </label>
+    </div>
+    <button type="submit" class="btn">Save Settings</button>
+  </form>
+  <div id="message" style="margin-top: 1rem;"></div>
+</div>
+
+<script>
+// Load current settings
+async function loadSettings() {
+  try {
+    const response = await fetch('/api/preferences/settings', { credentials: 'include' });
+    if (response.ok) {
+      const settings = await response.json();
+      
+      document.getElementById('enableSponsorBlock').checked = settings.enableSponsorBlock !== false;
+      document.getElementById('enableDeArrow').checked = settings.enableDeArrow || false;
+      document.getElementById('enableShortsKiller').checked = settings.enableShortsKiller || false;
+      document.getElementById('enableAutoScroll').checked = settings.enableAutoScroll || false;
+      document.getElementById('enableDFTube').checked = settings.enableDFTube || false;
+      document.getElementById('autoScrollInterval').value = settings.autoScrollInterval || 5;
+      document.getElementById('playbackSpeed').value = settings.playbackSpeed || 1;
+    }
+  } catch (error) {
+    console.error('Error loading settings:', error);
+  }
+}
+
+document.getElementById('settingsForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  
+  const settings = {
+    enableSponsorBlock: document.getElementById('enableSponsorBlock').checked,
+    enableDeArrow: document.getElementById('enableDeArrow').checked,
+    enableShortsKiller: document.getElementById('enableShortsKiller').checked,
+    enableAutoScroll: document.getElementById('enableAutoScroll').checked,
+    enableDFTube: document.getElementById('enableDFTube').checked,
+    autoScrollInterval: parseInt(document.getElementById('autoScrollInterval').value),
+    playbackSpeed: parseFloat(document.getElementById('playbackSpeed').value)
+  };
+  
+  try {
+    const response = await fetch('/api/preferences/settings', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify(settings)
+    });
+    
+    const data = await response.json();
+    
+    if (response.ok) {
+      document.getElementById('message').innerHTML = '<p style="color: green;">✓ Settings saved successfully!</p>';
+    } else {
+      document.getElementById('message').innerHTML = `<p style="color: red;">Error: ${data.error}</p>`;
+    }
+  } catch (error) {
+    document.getElementById('message').innerHTML = `<p style="color: red;">Error: ${error.message}</p>`;
+  }
+});
+
+// Load settings on page load
+loadSettings();
+</script>
