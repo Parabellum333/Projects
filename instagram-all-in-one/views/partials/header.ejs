@@ -1,0 +1,34 @@
+<header class="navbar navbar-dark sticky-top bg-primary flex-md-nowrap p-0 shadow">
+  <a class="navbar-brand col-md-3 col-lg-2 me-0 px-3 fs-6" href="/">
+    <i class="fab fa-instagram"></i> InstaAutomation
+  </a>
+  <button class="navbar-toggler position-absolute d-md-none collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#sidebarMenu">
+    <span class="navbar-toggler-icon"></span>
+  </button>
+  <% if (typeof user !== 'undefined' && user) { %>
+    <div class="w-100"></div>
+    <div class="navbar-nav">
+      <div class="nav-item text-nowrap dropdown">
+        <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown">
+          <img src="<%= user.profile_picture_url || 'https://via.placeholder.com/32' %>" alt="<%= user.username %>" class="rounded-circle" width="32" height="32">
+          <%= user.username %>
+        </a>
+        <ul class="dropdown-menu dropdown-menu-end">
+          <li><a class="dropdown-item" href="/dashboard"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+          <li><a class="dropdown-item" href="/settings"><i class="fas fa-cog"></i> Settings</a></li>
+          <li><hr class="dropdown-divider"></li>
+          <li><a class="dropdown-item" href="/auth/logout"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+        </ul>
+      </div>
+    </div>
+  <% } else { %>
+    <div class="w-100"></div>
+    <div class="navbar-nav">
+      <div class="nav-item text-nowrap">
+        <a class="nav-link" href="/auth/instagram">
+          <i class="fab fa-instagram"></i> Connect Instagram
+        </a>
+      </div>
+    </div>
+  <% } %>
+</header>
