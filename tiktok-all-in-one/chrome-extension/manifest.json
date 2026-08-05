@@ -1,0 +1,45 @@
+{
+  "manifest_version": 3,
+  "name": "TikTok Ad Spy & Trend Alerts",
+  "version": "1.0.0",
+  "description": "Collect TikTok ads and monitor trending sounds, hashtags, and effects",
+  "permissions": [
+    "activeTab",
+    "storage",
+    "alarms",
+    "notifications"
+  ],
+  "host_permissions": [
+    "https://www.tiktok.com/*",
+    "https://ads.tiktok.com/*",
+    "http://localhost:3000/*"
+  ],
+  "background": {
+    "service_worker": "src/background/index.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://www.tiktok.com/*"],
+      "js": ["src/content/ad-collector.js"],
+      "run_at": "document_end"
+    },
+    {
+      "matches": ["https://www.tiktok.com/*"],
+      "js": ["src/content/trend-monitor.js"],
+      "run_at": "document_end"
+    }
+  ],
+  "action": {
+    "default_popup": "src/popup/index.html",
+    "default_icon": {
+      "16": "assets/icon16.png",
+      "48": "assets/icon48.png",
+      "128": "assets/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "assets/icon16.png",
+    "48": "assets/icon48.png",
+    "128": "assets/icon128.png"
+  }
+}

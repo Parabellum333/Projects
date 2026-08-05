@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TikTok Ad Spy</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      width: 350px;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #69C9D0 0%, #EE7752 100%);
+      padding: 20px;
+      color: #333;
+    }
+    .header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .header h1 {
+      font-size: 20px;
+      color: white;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    }
+    .stats-container {
+      background: white;
+      border-radius: 12px;
+      padding: 15px;
+      margin-bottom: 15px;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    }
+    .stat-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid #eee;
+    }
+    .stat-item:last-child { border-bottom: none; }
+    .stat-label { font-size: 14px; color: #666; }
+    .stat-value { font-size: 18px; font-weight: bold; color: #EE7752; }
+    .status-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-top: 10px;
+    }
+    .status-active { background: #d4edda; color: #155724; }
+    .status-inactive { background: #f8d7da; color: #721c24; }
+    .button {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+      margin-bottom: 10px;
+    }
+    .button-primary {
+      background: #EE7752;
+      color: white;
+    }
+    .button-primary:hover { background: #e06542; }
+    .button-secondary {
+      background: white;
+      color: #EE7752;
+      border: 2px solid #EE7752;
+    }
+    .button-secondary:hover { background: #fff5f3; }
+    .footer {
+      text-align: center;
+      margin-top: 15px;
+      font-size: 12px;
+      color: rgba(255,255,255,0.8);
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>🎵 TikTok Ad Spy</h1>
+    <span id="statusBadge" class="status-badge status-active">Active</span>
+  </div>
+
+  <div class="stats-container">
+    <div class="stat-item">
+      <span class="stat-label">Ads Collected</span>
+      <span id="adsCount" class="stat-value">0</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-label">Trends Detected</span>
+      <span id="trendsCount" class="stat-value">0</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-label">Last Sync</span>
+      <span id="lastSync" class="stat-value">Never</span>
+    </div>
+  </div>
+
+  <button id="openDashboard" class="button button-primary">
+    📊 Open Dashboard
+  </button>
+  <button id="refreshStats" class="button button-secondary">
+    🔄 Refresh Stats
+  </button>
+
+  <div class="footer">
+    v1.0.0 • TikTok All-in-One Platform
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
