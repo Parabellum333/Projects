@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YouTube SEO Optimizer - Optimize Your Video Rankings</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <a href="/" class="logo">🎬 YouTube SEO Optimizer</a>
+            <ul class="nav-links">
+                <li><a href="/">Home</a></li>
+                <% if (typeof user !== 'undefined' && user) { %>
+                    <li><a href="/admin/dashboard">Admin Dashboard</a></li>
+                    <li><span class="user-info">👤 <%= user.profile.displayName %></span></li>
+                    <li><a href="/auth/logout" class="btn-logout">Logout</a></li>
+                <% } else { %>
+                    <li><a href="/auth/youtube" class="btn-login">Login with Google</a></li>
+                <% } %>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        <section class="hero">
+            <h1>Optimize Your YouTube Videos for Better Rankings</h1>
+            <p>AI-powered SEO optimization for titles, descriptions, and tags</p>
+        </section>
+
+        <section class="optimizer-section">
+            <div class="container">
+                <div class="input-card">
+                    <h2>Enter Your YouTube Video URL</h2>
+                    <form id="optimizeForm">
+                        <div class="input-group">
+                            <input 
+                                type="text" 
+                                id="videoUrl" 
+                                placeholder="https://www.youtube.com/watch?v=..." 
+                                required
+                            >
+                            <button type="submit" class="btn-primary" id="optimizeBtn">
+                                <span class="btn-text">Optimize Video</span>
+                                <span class="loading-spinner" style="display: none;">⏳</span>
+                            </button>
+                        </div>
+                    </form>
+                    <p class="hint">Example: https://www.youtube.com/watch?v=dQw4w9WgXcQ</p>
+                </div>
+
+                <div id="results" class="results-container" style="display: none;">
+                    <!-- Results will be populated here -->
+                </div>
+
+                <div id="error" class="error-message" style="display: none;"></div>
+            </div>
+        </section>
+
+        <section class="features-section">
+            <div class="container">
+                <h2>Features</h2>
+                <div class="features-grid">
+                    <div class="feature-card">
+                        <div class="feature-icon">📝</div>
+                        <h3>Optimized Titles</h3>
+                        <p>Get 3 AI-generated title variations optimized for clicks and SEO</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">📄</div>
+                        <h3>Better Descriptions</h3>
+                        <p>2 detailed description variants with proper keyword placement</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">🏷️</div>
+                        <h3>Smart Tags</h3>
+                        <p>20+ relevant tags suggested based on your content and competitors</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">📊</div>
+                        <h3>Competitor Analysis</h3>
+                        <p>Analyze top 3 competing videos in your niche</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="history-section">
+            <div class="container">
+                <h2>Recent Searches</h2>
+                <div id="historyList" class="history-list"></div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2024 YouTube SEO Optimizer. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="/js/main.js"></script>
+</body>
+</html>
