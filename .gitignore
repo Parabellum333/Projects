@@ -2,46 +2,36 @@
 # Dependencies
 node_modules/
 
-# Database
-tiktok-shop-research/backend/data/tiktok_shop.db
+# Logs and temp files
+*.log
+*.tmp
 
 # Environment
 .env
 .env.local
 *.env.*
 
-# Logs
-*.log
-
-# Temporary files
-*.tmp
-*.swp
-
-# IDE/Editor
+# Editors
 .vscode/
 .idea/
 
-# Build outputs
+# Build artifacts
 dist/
 build/
 target/
 
-# Python related (if any Python components)
+# Python
 __pycache__/
 *.pyc
 *.pyo
 *.pyd
-
-# Coverage reports
+.Python
+*.so
+.coverage
 coverage/
 htmlcov/
-*.coverage
 
-# OS generated files
-.DS_Store
-Thumbs.db
-
-# Compressed files
+# Compression
 *.zip
 *.gz
 *.tar
@@ -64,4 +54,8 @@ Thumbs.db
 *.tar.bz2
 *.tar.xz
 *.tar.zst
+
+# System
+.DS_Store
+Thumbs.db
 ```
