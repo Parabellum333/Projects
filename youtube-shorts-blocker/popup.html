@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>YouTube Shorts Blocker</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      width: 300px;
+      padding: 20px;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: #fff;
+    }
+    
+    .container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+    }
+    
+    h1 {
+      font-size: 18px;
+      text-align: center;
+      font-weight: 600;
+    }
+    
+    .icon-container {
+      width: 60px;
+      height: 60px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 30px;
+    }
+    
+    .toggle-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    
+    .toggle-label {
+      font-size: 14px;
+      opacity: 0.9;
+    }
+    
+    /* Toggle Switch */
+    .toggle-switch {
+      position: relative;
+      width: 60px;
+      height: 30px;
+    }
+    
+    .toggle-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+    
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: rgba(255, 255, 255, 0.3);
+      transition: 0.4s;
+      border-radius: 30px;
+    }
+    
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 24px;
+      width: 24px;
+      left: 3px;
+      bottom: 3px;
+      background-color: white;
+      transition: 0.4s;
+      border-radius: 50%;
+    }
+    
+    input:checked + .slider {
+      background-color: #4CAF50;
+    }
+    
+    input:checked + .slider:before {
+      transform: translateX(30px);
+    }
+    
+    .status {
+      font-size: 12px;
+      opacity: 0.8;
+      text-align: center;
+      margin-top: 10px;
+    }
+    
+    .features {
+      font-size: 11px;
+      opacity: 0.7;
+      text-align: left;
+      margin-top: 15px;
+      padding: 10px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 8px;
+      width: 100%;
+    }
+    
+    .features h3 {
+      font-size: 12px;
+      margin-bottom: 8px;
+      opacity: 0.9;
+    }
+    
+    .features ul {
+      list-style: none;
+      padding-left: 5px;
+    }
+    
+    .features li {
+      margin: 4px 0;
+      padding-left: 15px;
+      position: relative;
+    }
+    
+    .features li:before {
+      content: "✓";
+      position: absolute;
+      left: 0;
+      color: #4CAF50;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="icon-container">🚫</div>
+    
+    <h1>YouTube Shorts Blocker</h1>
+    
+    <div class="toggle-container">
+      <span class="toggle-label">Blochează Shorts</span>
+      <label class="toggle-switch">
+        <input type="checkbox" id="toggleShorts" checked>
+        <span class="slider"></span>
+      </label>
+    </div>
+    
+    <p class="status" id="status">Shorts sunt blocate</p>
+    
+    <div class="features">
+      <h3>Funcționalități:</h3>
+      <ul>
+        <li>Ascunde butonul Shorts</li>
+        <li>Redirecționează /shorts/ → /watch</li>
+        <li>Ascunde Shorts din feed</li>
+        <li>Ascunde Shorts din recomandări</li>
+      </ul>
+    </div>
+  </div>
+  
+  <script src="popup.js"></script>
+</body>
+</html>
