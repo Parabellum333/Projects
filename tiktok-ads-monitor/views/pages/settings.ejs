@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %></title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <%- include('../partials/header', { activePage: 'settings' }) %>
+    
+    <main class="main-content">
+        <div class="page-header">
+            <h1>Setări</h1>
+        </div>
+
+        <div class="settings-sections">
+            <div class="settings-card">
+                <h2>🔗 Configurație TikTok API</h2>
+                <form id="api-config-form" class="settings-form">
+                    <div class="form-group">
+                        <label for="tiktok-app-id">TikTok App ID</label>
+                        <input type="text" id="tiktok-app-id" name="tiktok_app_id" placeholder="App ID din TikTok Developer Console">
+                    </div>
+                    <div class="form-group">
+                        <label for="tiktok-app-secret">TikTok App Secret</label>
+                        <input type="password" id="tiktok-app-secret" name="tiktok_app_secret" placeholder="App Secret din TikTok Developer Console">
+                    </div>
+                    <div class="form-group">
+                        <label for="tiktok-access-token">TikTok Access Token</label>
+                        <input type="password" id="tiktok-access-token" name="tiktok_access_token" placeholder="Access Token pentru API">
+                    </div>
+                    <div class="form-group">
+                        <label for="ad-account-id">Ad Account ID Default</label>
+                        <input type="text" id="ad-account-id" name="ad_account_id" placeholder="ID-ul contului de reclame">
+                    </div>
+                    <button type="submit" class="btn btn-primary">Salvează Configurația</button>
+                </form>
+            </div>
+
+            <div class="settings-card">
+                <h2>🔄 Sincronizare Automată</h2>
+                <div class="sync-settings">
+                    <div class="toggle-setting">
+                        <label for="auto-sync">Activează sincronizarea automată</label>
+                        <input type="checkbox" id="auto-sync" name="auto_sync">
+                    </div>
+                    <div class="form-group">
+                        <label for="sync-interval">Interval sincronizare (ore)</label>
+                        <select id="sync-interval" name="sync_interval">
+                            <option value="1">1 oră</option>
+                            <option value="6">6 ore</option>
+                            <option value="12">12 ore</option>
+                            <option value="24" selected>24 ore (zilnic)</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-secondary" onclick="alert('Funcționalitate în dezvoltare')">
+                        Salvează Setările
+                    </button>
+                </div>
+            </div>
+
+            <div class="settings-card">
+                <h2>🗄️ Gestionare Date</h2>
+                <div class="data-actions">
+                    <button class="btn btn-secondary" onclick="alert('Funcționalitate în dezvoltare')">
+                        📦 Backup Bază de Date
+                    </button>
+                    <button class="btn btn-secondary" onclick="alert('Funcționalitate în dezvoltare')">
+                        📥 Import Date
+                    </button>
+                    <button class="btn btn-danger" onclick="confirmClearDatabase()">
+                        ⚠️ Șterge Toate Datele
+                    </button>
+                </div>
+            </div>
+
+            <div class="settings-card">
+                <h2>ℹ️ Despre Aplicație</h2>
+                <div class="about-info">
+                    <p><strong>Versiune:</strong> 1.0.0</p>
+                    <p><strong>Tehnologii:</strong> Node.js, Express, EJS, SQLite</p>
+                    <p><strong>API:</strong> TikTok Ads Manager API v1.3</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="/js/app.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Load saved settings from localStorage
+            loadSettings();
+
+            document.getElementById('api-config-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                saveApiConfig();
+            });
+        });
+
+        function loadSettings() {
+            const settings = {
+                tiktok_app_id: localStorage.getItem('tiktok_app_id') || '',
+                tiktok_app_secret: localStorage.getItem('tiktok_app_secret') || '',
+                tiktok_access_token: localStorage.getItem('tiktok_access_token') || '',
+                ad_account_id: localStorage.getItem('ad_account_id') || ''
+            };
+
+            document.getElementById('tiktok-app-id').value = settings.tiktok_app_id;
+            document.getElementById('tiktok-app-secret').value = settings.tiktok_app_secret;
+            document.getElementById('tiktok-access-token').value = settings.tiktok_access_token;
+            document.getElementById('ad-account-id').value = settings.ad_account_id;
+        }
+
+        function saveApiConfig() {
+            const formData = new FormData(document.getElementById('api-config-form'));
+            
+            localStorage.setItem('tiktok_app_id', formData.get('tiktok_app_id'));
+            localStorage.setItem('tiktok_app_secret', formData.get('tiktok_app_secret'));
+            localStorage.setItem('tiktok_access_token', formData.get('tiktok_access_token'));
+            localStorage.setItem('ad_account_id', formData.get('ad_account_id'));
+
+            alert('Configurația API a fost salvată!');
+        }
+
+        function confirmClearDatabase() {
+            if (confirm('⚠️ Ești sigur că vrei să ștergi TOATE datele din baza de date? Această acțiune nu poate fi anulată!')) {
+                if (confirm('⚠️ Confirmi din nou ștergerea tuturor datelor?')) {
+                    alert('Funcționalitate în dezvoltare - Contactați administratorul');
+                }
+            }
+        }
+    </script>
+</body>
+</html>

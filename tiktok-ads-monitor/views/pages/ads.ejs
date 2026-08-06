@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %></title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <%- include('../partials/header', { activePage: 'ads' }) %>
+    
+    <main class="main-content">
+        <div class="page-header">
+            <h1>Toate Reclamele</h1>
+        </div>
+
+        <div class="filters-section">
+            <form id="ads-filter-form" class="filters-form">
+                <div class="filter-group">
+                    <label for="filter-country">Țară</label>
+                    <select id="filter-country" name="country">
+                        <option value="">Toate țările</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="filter-industry">Industrie</label>
+                    <select id="filter-industry" name="industry">
+                        <option value="">Toate industriile</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="filter-status">Status</label>
+                    <select id="filter-status" name="status">
+                        <option value="">Toate statusurile</option>
+                        <option value="AD_STATUS_ENABLE">Active</option>
+                        <option value="AD_STATUS_DISABLE">Inactive</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="filter-min-budget">Buget Min</label>
+                    <input type="number" id="filter-min-budget" name="minBudget" placeholder="0">
+                </div>
+                <div class="filter-group">
+                    <label for="filter-max-budget">Buget Max</label>
+                    <input type="number" id="filter-max-budget" name="maxBudget" placeholder="Oricare">
+                </div>
+                <button type="submit" class="btn btn-primary">Filtrează</button>
+                <button type="reset" class="btn btn-secondary">Reset</button>
+            </form>
+        </div>
+
+        <div class="ads-table-container">
+            <table class="ads-table">
+                <thead>
+                    <tr>
+                        <th>Creative</th>
+                        <th>Headline</th>
+                        <th>CTA</th>
+                        <th>Țară</th>
+                        <th>Industrie</th>
+                        <th>Buget</th>
+                        <th>Spend Estimat</th>
+                        <th>CTR</th>
+                        <th>Status</th>
+                        <th>Acțiuni</th>
+                    </tr>
+                </thead>
+                <tbody id="ads-body">
+                    <tr>
+                        <td colspan="10" class="loading">Se încarcă reclamele...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+    <script src="/js/app.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            loadFilters();
+            loadAds();
+            
+            document.getElementById('ads-filter-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                loadAds();
+            });
+        });
+
+        async function loadFilters() {
+            try {
+                const [countriesRes, industriesRes] = await Promise.all([
+                    fetch('/api/ads').then(r => r.json()),
+                    fetch('/api/ads').then(r => r.json())
+                ]);
+
+                // Extract unique countries and industries from ads
+                // In production, you'd have dedicated endpoints for this
+            } catch (error) {
+                console.error('Error loading filters:', error);
+            }
+        }
+
+        async function loadAds() {
+            const formData = new FormData(document.getElementById('ads-filter-form'));
+            const params = new URLSearchParams(formData);
+            
+            try {
+                const response = await fetch(`/api/ads?${params}`);
+                const result = await response.json();
+                
+                if (result.success) {
+                    renderAds(result.data);
+                }
+            } catch (error) {
+                console.error('Error loading ads:', error);
+            }
+        }
+
+        function renderAds(ads) {
+            const tbody = document.getElementById('ads-body');
+            
+            if (ads.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="10">Nu există reclame disponibile</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = ads.map(ad => `
+                <tr>
+                    <td>
+                        ${ad.image_url ? `<img src="${escapeHtml(ad.image_url)}" alt="Creative" class="ad-thumbnail">` : 
+                          ad.video_url ? '<span class="video-badge">🎬 Video</span>' : 
+                          '<span class="no-media">Fără media</span>'}
+                    </td>
+                    <td>${escapeHtml(ad.headline || 'N/A')}</td>
+                    <td>${escapeHtml(ad.cta || 'N/A')}</td>
+                    <td>${escapeHtml(ad.country || 'N/A')}</td>
+                    <td>${escapeHtml(ad.industry || 'N/A')}</td>
+                    <td>${formatCurrency(ad.budget)}</td>
+                    <td>${formatCurrency(ad.estimated_spend)}</td>
+                    <td>${(ad.ctr * 100).toFixed(2)}%</td>
+                    <td><span class="status-badge ${ad.status === 'AD_STATUS_ENABLE' ? 'active' : 'inactive'}">${ad.status === 'AD_STATUS_ENABLE' ? 'Activ' : 'Inactiv'}</span></td>
+                    <td>
+                        <button class="btn-icon" onclick="viewAd('${ad.ad_id}')" title="Vezi detalii">👁️</button>
+                        <button class="btn-icon" onclick="deleteAd('${ad.ad_id}')" title="Șterge">🗑️</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function viewAd(adId) {
+            alert('Funcționalitate de vizualizare detalii pentru ad ID: ' + adId);
+        }
+
+        async function deleteAd(adId) {
+            if (!confirm('Ești sigur că vrei să ștergi această reclamă?')) return;
+
+            try {
+                const response = await fetch(`/api/ads/${adId}`, {
+                    method: 'DELETE'
+                });
+
+                const result = await response.json();
+                
+                if (result.success) {
+                    alert('Reclamă ștearsă cu succes!');
+                    loadAds();
+                } else {
+                    alert('Eroare la ștergere: ' + result.error);
+                }
+            } catch (error) {
+                alert('Eroare la ștergere: ' + error.message);
+            }
+        }
+    </script>
+</body>
+</html>

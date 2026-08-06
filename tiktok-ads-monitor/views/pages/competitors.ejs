@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %></title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <%- include('../partials/header', { activePage: 'competitors' }) %>
+    
+    <main class="main-content">
+        <div class="page-header">
+            <h1>Analiză Competitori</h1>
+        </div>
+
+        <div class="add-competitor-section">
+            <h2>Adaugă Competitor Nou</h2>
+            <form id="add-competitor-form" class="competitor-form">
+                <div class="form-group">
+                    <label for="brand-name">Nume Brand *</label>
+                    <input type="text" id="brand-name" name="brand_name" required placeholder="Ex: Nike">
+                </div>
+                <div class="form-group">
+                    <label for="tiktok-account-id">TikTok Account ID *</label>
+                    <input type="text" id="tiktok-account-id" name="tiktok_account_id" required placeholder="Ex: 1234567890">
+                </div>
+                <div class="form-group">
+                    <label for="industry">Industrie</label>
+                    <select id="industry" name="industry">
+                        <option value="">Selectează industria</option>
+                        <option value="Fashion">Fashion</option>
+                        <option value="Beauty">Beauty</option>
+                        <option value="Tech">Tech</option>
+                        <option value="Food">Food & Beverage</option>
+                        <option value="Gaming">Gaming</option>
+                        <option value="E-commerce">E-commerce</option>
+                        <option value="Other">Altele</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="country">Țară Principală</label>
+                    <select id="country" name="country">
+                        <option value="">Selectează țara</option>
+                        <option value="US">Statele Unite</option>
+                        <option value="RO">România</option>
+                        <option value="UK">Marea Britanie</option>
+                        <option value="DE">Germania</option>
+                        <option value="FR">Franța</option>
+                        <option value="IT">Italia</option>
+                        <option value="ES">Spania</option>
+                        <option value="Global">Global</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary">Adaugă Competitor</button>
+            </form>
+        </div>
+
+        <div class="competitors-list-section">
+            <h2>Competitori Urmăriți</h2>
+            <div class="competitors-grid" id="competitors-grid">
+                <p class="loading">Se încarcă competitorii...</p>
+            </div>
+        </div>
+    </main>
+
+    <script src="/js/app.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            loadCompetitors();
+            
+            document.getElementById('add-competitor-form').addEventListener('submit', async function(e) {
+                e.preventDefault();
+                await addCompetitor();
+            });
+        });
+
+        async function loadCompetitors() {
+            try {
+                const response = await fetch('/api/competitors');
+                const result = await response.json();
+                
+                if (result.success) {
+                    renderCompetitors(result.data);
+                }
+            } catch (error) {
+                console.error('Error loading competitors:', error);
+            }
+        }
+
+        function renderCompetitors(competitors) {
+            const grid = document.getElementById('competitors-grid');
+            
+            if (competitors.length === 0) {
+                grid.innerHTML = '<p class="empty-state">Nu există competitori adăugați încă.</p>';
+                return;
+            }
+
+            grid.innerHTML = competitors.map(comp => `
+                <div class="competitor-card">
+                    <div class="competitor-header">
+                        <h3>${escapeHtml(comp.brand_name)}</h3>
+                        <span class="status-badge ${comp.is_active ? 'active' : 'inactive'}">
+                            ${comp.is_active ? 'Activ' : 'Inactiv'}
+                        </span>
+                    </div>
+                    <div class="competitor-info">
+                        <p><strong>Account ID:</strong> ${escapeHtml(comp.tiktok_account_id || 'N/A')}</p>
+                        <p><strong>Industrie:</strong> ${escapeHtml(comp.industry || 'N/A')}</p>
+                        <p><strong>Țară:</strong> ${escapeHtml(comp.country || 'N/A')}</p>
+                        <p><strong>Urmărit din:</strong> ${new Date(comp.tracked_since).toLocaleDateString('ro-RO')}</p>
+                    </div>
+                    <div class="competitor-actions">
+                        <a href="/competitors/${encodeURIComponent(comp.brand_name)}" class="btn btn-secondary btn-sm">
+                            👁️ Vezi Reclame
+                        </a>
+                        <button class="btn btn-primary btn-sm" onclick="analyzeCompetitor('${escapeHtml(comp.brand_name)}', '${escapeHtml(comp.tiktok_account_id)}')">
+                            🔄 Analizează
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        async function addCompetitor() {
+            const formData = new FormData(document.getElementById('add-competitor-form'));
+            const data = Object.fromEntries(formData);
+
+            try {
+                const response = await fetch('/api/competitors', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+                
+                if (result.success) {
+                    alert('Competitor adăugat cu succes!');
+                    document.getElementById('add-competitor-form').reset();
+                    loadCompetitors();
+                } else {
+                    alert('Eroare la adăugare: ' + result.error);
+                }
+            } catch (error) {
+                alert('Eroare la adăugare: ' + error.message);
+            }
+        }
+
+        async function analyzeCompetitor(brandName, accountId) {
+            if (!confirm(`Vrei să analizezi reclamele pentru ${brandName}? Aceasta va sincroniza datele de la TikTok.`)) return;
+
+            try {
+                const response = await fetch(`/api/competitors/${encodeURIComponent(brandName)}/analyze`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ tiktok_account_id: accountId })
+                });
+
+                const result = await response.json();
+                
+                if (result.success) {
+                    alert(`Analiză completă! ${result.count} reclame găsite pentru ${brandName}.`);
+                } else {
+                    alert('Eroare la analiză: ' + result.error);
+                }
+            } catch (error) {
+                alert('Eroare la analiză: ' + error.message);
+            }
+        }
+    </script>
+</body>
+</html>
