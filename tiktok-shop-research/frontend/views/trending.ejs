@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container">
+      <a href="/" class="logo">🛍️ TikTok Shop Research</a>
+      <ul class="nav-links">
+        <li><a href="/dashboard" class="<%= typeof currentPage !== 'undefined' && currentPage === 'dashboard' ? 'active' : '' %>">Dashboard</a></li>
+        <li><a href="/search" class="<%= typeof currentPage !== 'undefined' && currentPage === 'search' ? 'active' : '' %>">Search</a></li>
+        <li><a href="/trending" class="<%= typeof currentPage !== 'undefined' && currentPage === 'trending' ? 'active' : '' %>">Trending</a></li>
+        <li><a href="/saved" class="<%= typeof currentPage !== 'undefined' && currentPage === 'saved' ? 'active' : '' %>">Saved</a></li>
+        <li><a href="/history" class="<%= typeof currentPage !== 'undefined' && currentPage === 'history' ? 'active' : '' %>">History</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="container">
+    <h1>🔥 Top 100 Trending Products</h1>
+    
+    <div class="trending-controls">
+      <div class="form-group">
+        <label for="countryFilter">Filter by Country:</label>
+        <select id="countryFilter">
+          <option value="US">United States</option>
+          <option value="UK">United Kingdom</option>
+          <option value="CA">Canada</option>
+          <option value="AU">Australia</option>
+          <option value="DE">Germany</option>
+        </select>
+      </div>
+      <button id="loadTrendingBtn" class="btn btn-primary">Load Trending Products</button>
+      <button id="exportTrendingBtn" class="btn btn-secondary">Export CSV</button>
+    </div>
+
+    <div id="trendingResults" class="results-container">
+      <p class="loading-hint">Click "Load Trending Products" to fetch the top 100 trending products</p>
+      <div id="trendingGrid" class="products-grid"></div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>&copy; 2024 TikTok Shop Research. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="/js/main.js"></script>
+  <script src="/js/trending.js"></script>
+</body>
+</html>
