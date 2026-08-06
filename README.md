@@ -1,204 +1,140 @@
-# AI All-in-One Platform
+# YouTube Shorts Auto Scroller - Chrome Extension
 
-O platformă web completă care integrează 10 funcționalități AI într-un singur proiect.
+O extensie Chrome care derulează automat YouTube Shorts la intervale personalizabile.
 
-## Funcționalități
+## 🎬 Funcționalități
 
-1. **AI Content Repurposer** - Transformă blog post-uri în thread-uri X, scripturi YouTube, postări LinkedIn și Reel-uri Instagram
-2. **AI Lead Generation Agent** - Analizează profiluri LinkedIn, X și site-uri pentru lead-uri calificate
-3. **AI Resume & Cover Letter Builder** - Generează CV-uri optimizate ATS și scrisori de intenție personalizate
-4. **AI Meeting Scheduler** - Coordonează calendare și programează întâlniri automate
-5. **AI Social Media Post Generator** - Creează postări pentru toate platformele cu imagini și hashtag-uri
-6. **AI Translation & Localization** - Traduce și adaptează cultural conținut (RO, RU, EN, FR, DE, ES)
-7. **AI Legal Document Summarizer** - Rezumă contracte și documente legale în limbaj simplu
-8. **AI E-commerce Product Description** - Generează descrieri pentru Shopify, eMAG, OLX
-9. **AI Email Inbox Manager** - Clasifică email-uri și generează răspunsuri automate
-10. **AI Code Assistant** - Completează, debughează și explică cod (JS, Python, Java, C++)
+- **Detectare automată**: Recunoaște URL-urile `/shorts/` de pe YouTube
+- **Auto-scroll**: Derulează la următorul Short la fiecare 5 secunde (implicit)
+- **Buton floating**: Control Pauză/Play direct pe pagina YouTube
+- **Interval personalizat**: Setează interval între 3-10 secunde
+- **Persistență**: Salvează preferințele în `chrome.storage`
+- **Draggable**: Poziționează butonul floating unde dorești
 
-## Tehnologii Utilizate
+## 📁 Structura Extensiei
 
-- **Backend:** Node.js + Express
-- **Frontend:** EJS + CSS (Dashboard Admin)
-- **Baza de date:** SQLite
-- **API AI:** OpenAI GPT-4
-- **Integrări:** Google Calendar API, Microsoft Outlook API, Gmail API
+```
+youtube-shorts-auto-scroller/
+├── manifest.json          # Configurație extensie (Manifest V3)
+├── content.js             # Content script principal
+├── popup.html             # Interfață setări
+├── popup.js               # Logică popup
+├── icons/
+│   ├── icon16.png         # Iconiță 16x16
+│   ├── icon48.png         # Iconiță 48x48
+│   └── icon128.png        # Iconiță 128x128
+└── README.md              # Acest fișier
+```
 
-## Instalare
+## 🚀 Instalare
 
-### Cerințe preliminare
-- Node.js >= 16.x
-- npm sau yarn
-- Cont OpenAI cu API Key
+### Pasul 1: Descarcă sau clonează repository-ul
 
-### Pași de instalare
-
-1. Clonează repository-ul:
 ```bash
 cd /workspace
 ```
 
-2. Instalează dependențele:
-```bash
-npm install
-```
+### Pasul 2: Deschide Chrome și navighează la Extensions
 
-3. Copiază fișierul de configurare:
-```bash
-cp .env.example .env
-```
+1. Deschide Chrome
+2. Navighează la `chrome://extensions/`
+3. Activează **Developer mode** (colțul din dreapta sus)
 
-4. Configurează variabilele de mediu în `.env`:
-```
-OPENAI_API_KEY=sk-your-api-key-here
-PORT=3000
-NODE_ENV=development
-SESSION_SECRET=your-secret-key
-```
+### Pasul 3: Încarcă extensia
 
-5. Pornește serverul:
-```bash
-npm start
-```
+1. Click pe **Load unpacked**
+2. Selectează folderul `/workspace` (sau folderul care conține `manifest.json`)
+3. Extensia va apărea în lista de extensii instalate
 
-Sau pentru development cu auto-reload:
-```bash
-npm run dev
-```
+### Pasul 4: Verifică instalarea
 
-6. Deschide browserul la `http://localhost:3000`
+- Ar trebui să vezi iconița extensiei în bara de extensii Chrome
+- Dacă nu, click pe puzzle-ul din dreapta și fixeaz-o
 
-## Structura Proiectului
+## 📖 Utilizare
 
-```
-/workspace
-├── app.js                 # Fișier principal Express
-├── package.json           # Dependențe și configurații
-├── .env.example          # Exemplu variabile de mediu
-├── README.md             # Documentație
-├── config/
-│   └── database.js       # Configurare SQLite
-├── routes/
-│   ├── index.js          # Ruta dashboard
-│   ├── contentRepurposer.js
-│   ├── leadGen.js
-│   ├── resumeBuilder.js
-│   ├── meetingScheduler.js
-│   ├── socialMedia.js
-│   ├── translation.js
-│   ├── legalDoc.js
-│   ├── ecommerce.js
-│   ├── emailManager.js
-│   └── codeAssistant.js
-├── services/
-│   └── OpenAIService.js  # Serviciu AI centralizat
-├── views/
-│   └── pages/
-│       ├── dashboard.ejs
-│       ├── content-repurposer.ejs
-│       ├── error.ejs
-│       └── ... (alte pagini)
-├── public/
-│   └── css/
-│       └── style.css     # Stiluri globale
-└── data/
-    └── ai_platform.db    # Baza de date SQLite
-```
+### Metoda 1: Buton Floating (Recomandat)
 
-## Endpoint-uri API
+1. Navighează la `https://www.youtube.com/shorts/`
+2. Vei vedea un buton roșu circular în colțul din dreapta-jos
+3. **Click stânga**: Pornește/Oprește auto-scroll
+4. **Click dreapta**: Deschide panoul de setări
+5. **Drag**: Mută butonul în orice poziție
 
-### Content Repurposer
-- `GET /api/content-repurposer` - Pagină interfață
-- `POST /api/content-repurposer/generate` - Generează conținut
-- `GET /api/content-repurposer/projects` - Listează proiecte
+### Metoda 2: Popup Extensie
 
-### Lead Generation
-- `GET /api/lead-gen` - Pagină interfață
-- `POST /api/lead-gen/analyze` - Analizează lead
-- `GET /api/lead-gen/leads` - Listează lead-uri
+1. Click pe iconița extensiei în bara Chrome
+2. Setează intervalul dorit (3-10 secunde)
+3. Click pe **Start Auto-Scroll**
+4. Navighează la orice Short pe YouTube
 
-### Resume Builder
-- `GET /api/resume-builder` - Pagină interfață
-- `POST /api/resume-builder/build` - Generează CV
+## ⚙️ Setări
 
-### Meeting Scheduler
-- `GET /api/meeting-scheduler` - Pagină interfață
-- `POST /api/meeting-scheduler/schedule` - Programează întâlnire
-- `GET /api/meeting-scheduler/meetings` - Listează întâlniri
+| Setare | Valoare implicită | Interval permis |
+|--------|-------------------|-----------------|
+| Interval scroll | 5 secunde | 3-10 secunde |
+| Auto-start | Dezactivat | On/Off |
 
-### Social Media
-- `GET /api/social-media` - Pagină interfață
-- `POST /api/social-media/generate` - Generează postare
-- `GET /api/social-media/posts` - Listează postări
+## 🔧 Tehnologii Folosite
 
-### Translation
-- `GET /api/translation` - Pagină interfață
-- `POST /api/translation/translate` - Traduce text
-- `GET /api/translation/history` - Istoric traduceri
+- **Manifest V3**: Cea mai recentă versiune de manifest Chrome
+- **Content Scripts**: Injectare cod în paginile YouTube
+- **chrome.storage.sync**: Sincronizare setări între dispozitive
+- **MutationObserver**: Detectare navigare SPA (Single Page Application)
+- **Keyboard Events**: Simulare taste pentru scroll natural
 
-### Legal Document
-- `GET /api/legal-doc` - Pagină interfață
-- `POST /api/legal-doc/summarize` - Rezumă document
-- `GET /api/legal-doc/documents` - Listează documente
+## 🎯 Cum Funcționează
 
-### E-commerce
-- `GET /api/ecommerce` - Pagină interfață
-- `POST /api/ecommerce/generate` - Generează descriere
-- `GET /api/ecommerce/products` - Listează produse
+1. **Detectare Shorts**: Verifică dacă URL conține `/shorts/`
+2. **SetInterval**: La fiecare N secunde, execută scroll
+3. **Scroll Methods**:
+   - Trimite eveniment `ArrowDown` (metoda cea mai compatibilă)
+   - Scroll programatic cu `window.scrollBy()`
+4. **Floating Button**: Element DOM injectat în pagină cu evenimente custom
 
-### Email Manager
-- `GET /api/email-manager` - Pagină interfață
-- `POST /api/email-manager/classify` - Clasifică email
-- `GET /api/email-manager/emails` - Listează email-uri
+## 🐛 Depanare
 
-### Code Assistant
-- `GET /api/code-assistant` - Pagină interfață
-- `POST /api/code-assistant/assist` - Asistență cod
-- `GET /api/code-assistant/snippets` - Istoric snippet-uri
+### Extensia nu funcționează
 
-## Limbi Suportate pentru Traduceri
+1. Verifică că ești pe `youtube.com/shorts/`
+2. Reîncarcă pagina (F5)
+3. Verifică consolele pentru erori (`F12` → Console)
 
-- Română (ro)
-- Rusă (ru)
-- Engleză (en)
-- Franceză (fr)
-- Germană (de)
-- Spaniolă (es)
+### Butonul floating nu apare
 
-## Platforme E-commerce Suportate
+1. Șterge cache-ul browserului
+2. Dezactivează și reactivează extensia
+3. Verifică dacă alte extensii nu blochează injectarea
 
-- Shopify
-- eMAG
-- OLX
+### Scroll-ul nu funcționează corect
 
-## Limbaje de Programare Suportate
+1. Asigură-te că video-ul este vizibil în viewport
+2. Încearcă să dai click manual o dată pe pagină
+3. Modifică intervalul la o valoare mai mare
 
-- JavaScript
-- Python
-- Java
-- C++
-- TypeScript
-- Go
-- Rust
+## 📝 Note Importante
 
-## Securitate
+- Extensia funcționează doar pe `https://www.youtube.com/*`
+- Nu necesită permisiuni speciale în afară de `storage`
+- Setările sunt sincronizate automat prin contul Google
+- Compatibil cu YouTube Dark Mode
 
-- Toate cheile API trebuie stocate în `.env`
-- Session secret trebuie schimbat în producție
-- Rate limiting recomandat pentru API calls
-- HTTPS obligatoriu în producție
+## 🔒 Confidențialitate
 
-## Contribuție
+Această extensie:
+- ❌ Nu colectează date personale
+- ❌ Nu track-uiește activitatea utilizatorului
+- ❌ Nu se conectează la servere externe
+- ✅ Stochează local doar preferințele de interval
 
-1. Fork the project
-2. Creează un branch (`git checkout -b feature/new-feature`)
-3. Commit changes (`git commit -am 'Add new feature'`)
-4. Push to branch (`git push origin feature/new-feature`)
-5. Deschide un Pull Request
+## 📄 Licență
 
-## Licență
+MIT License - Libera utilizare și modificare
 
-MIT License - vezi fișierul LICENSE pentru detalii.
+## 🤝 Contribuții
 
-## Contact
+Sugestii și bug reports sunt bine venite!
 
-Pentru suport sau întrebări, deschide un issue în repository.
+---
+
+**Distracție plăcută cu YouTube Shorts!** 🎉
