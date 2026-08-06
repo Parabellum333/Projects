@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rapoarte - Admin</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="navbar navbar-admin">
+    <div class="container">
+      <a href="/admin/dashboard" class="logo">🛡️ Admin Panel</a>
+      <div class="nav-links">
+        <a href="/admin/dashboard">Dashboard</a>
+        <a href="/admin/pending">Pending</a>
+        <a href="/admin/reports">Rapoarte</a>
+        <a href="/admin/all-videos">Videos</a>
+        <a href="/" target="_blank">Site</a>
+        <form method="POST" action="/logout" style="display: inline;">
+          <button type="submit" class="btn btn-logout">Logout</button>
+        </form>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <h1>🚩 Rapoarte (<%= reports.length %>)</h1>
+    
+    <% if (reports && reports.length > 0) { %>
+      <div class="reports-list">
+        <% reports.forEach(report => { %>
+          <div class="report-card">
+            <div class="report-info">
+              <h3><%= report.title %></h3>
+              <p class="video-ref">Video: <%= report.video_id %></p>
+              <p class="report-reason"><strong>Motiv:</strong> <%= report.reason %></p>
+              <p class="meta">
+                Voturi titlu: <%= report.votes %> | 
+                Raportat de: <%= report.reported_by %> | 
+                Data: <%= new Date(report.created_at).toLocaleDateString('ro-RO') %>
+              </p>
+            </div>
+            
+            <div class="report-actions">
+              <button class="btn btn-danger" onclick="resolveReport(<%= report.id %>, 'reject')">
+                ❌ Respinge Titlu
+              </button>
+              <button class="btn btn-secondary" onclick="resolveReport(<%= report.id %>, 'ignore')">
+                ⚠️ Ignoră Raport
+              </button>
+            </div>
+          </div>
+        <% }) %>
+      </div>
+    <% } else { %>
+      <p class="no-content">Nu există rapoarte.</p>
+      <a href="/admin/dashboard" class="btn btn-secondary">Înapoi la Dashboard</a>
+    <% } %>
+  </main>
+
+  <script>
+    async function resolveReport(id, action) {
+      try {
+        const response = await fetch(`/admin/reports/${id}/resolve`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action })
+        });
+        
+        const data = await response.json();
+        
+        if (response.ok) {
+          alert('Raport rezolvat!');
+          location.reload();
+        } else {
+          alert(data.error || 'Eroare');
+        }
+      } catch (error) {
+        alert('Eroare de conexiune');
+      }
+    }
+  </script>
+</body>
+</html>
