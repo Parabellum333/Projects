@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TikTok Clip Generator</title>
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎬 TikTok Clip Generator</h1>
+            <p>Transform long videos into viral TikTok clips with AI</p>
+        </header>
+
+        <main>
+            <!-- Upload Section -->
+            <section class="card upload-section">
+                <h2>1. Add Video</h2>
+                <div class="tabs">
+                    <button class="tab active" data-tab="upload">Upload File</button>
+                    <button class="tab" data-tab="youtube">YouTube URL</button>
+                </div>
+
+                <div class="tab-content active" id="upload-tab">
+                    <form id="upload-form" enctype="multipart/form-data">
+                        <div class="form-group">
+                            <label for="video-file">Select Video File</label>
+                            <input type="file" id="video-file" name="video" accept="video/*" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="video-title">Title (optional)</label>
+                            <input type="text" id="video-title" name="title" placeholder="My Awesome Video">
+                        </div>
+                        <button type="submit" class="btn btn-primary">
+                            <span class="btn-text">Upload Video</span>
+                            <span class="btn-loader hidden">Uploading...</span>
+                        </button>
+                    </form>
+                </div>
+
+                <div class="tab-content" id="youtube-tab">
+                    <form id="youtube-form">
+                        <div class="form-group">
+                            <label for="youtube-url">YouTube URL</label>
+                            <input type="url" id="youtube-url" name="url" placeholder="https://www.youtube.com/watch?v=..." required>
+                        </div>
+                        <div class="form-group">
+                            <label for="youtube-title">Title (optional)</label>
+                            <input type="text" id="youtube-title" name="title" placeholder="Video Title">
+                        </div>
+                        <button type="submit" class="btn btn-primary">
+                            <span class="btn-text">Download Video</span>
+                            <span class="btn-loader hidden">Downloading...</span>
+                        </button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Configuration Section -->
+            <section class="card config-section hidden">
+                <h2>2. Configure Clips</h2>
+                <form id="config-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="clip-count">Number of Clips</label>
+                            <input type="number" id="clip-count" name="clipCount" min="1" max="10" value="5">
+                        </div>
+                        <div class="form-group">
+                            <label for="min-duration">Min Duration (seconds)</label>
+                            <input type="number" id="min-duration" name="minDuration" min="5" max="30" value="15">
+                        </div>
+                        <div class="form-group">
+                            <label for="max-duration">Max Duration (seconds)</label>
+                            <input type="number" id="max-duration" name="maxDuration" min="30" max="120" value="60">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="add-music" name="addMusic" checked>
+                            Add Background Music
+                        </label>
+                    </div>
+
+                    <div class="form-group" id="music-select-group">
+                        <label for="music-track">Select Music Track</label>
+                        <select id="music-track" name="musicTrack">
+                            <option value="">No music</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Effects (optional)</label>
+                        <div class="effects-grid">
+                            <label class="effect-option">
+                                <input type="checkbox" name="effects" value="brightness">
+                                Brightness
+                            </label>
+                            <label class="effect-option">
+                                <input type="checkbox" name="effects" value="contrast">
+                                Contrast
+                            </label>
+                            <label class="effect-option">
+                                <input type="checkbox" name="effects" value="saturation">
+                                Saturation
+                            </label>
+                            <label class="effect-option">
+                                <input type="checkbox" name="effects" value="vignette">
+                                Vignette
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="transition">Transition Type</label>
+                        <select id="transition" name="transition">
+                            <option value="fade">Fade</option>
+                            <option value="wipeleft">Wipe Left</option>
+                            <option value="wiperight">Wipe Right</option>
+                            <option value="slidedown">Slide Down</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="btn btn-success">
+                        <span class="btn-text">Generate Clips</span>
+                        <span class="btn-loader hidden">Generating...</span>
+                    </button>
+                </form>
+            </section>
+
+            <!-- Results Section -->
+            <section class="card results-section hidden">
+                <h2>3. Your Clips</h2>
+                <div id="clips-container" class="clips-grid">
+                    <!-- Clips will be inserted here -->
+                </div>
+            </section>
+
+            <!-- Videos Library -->
+            <section class="card library-section">
+                <h2>Video Library</h2>
+                <div id="videos-list" class="videos-list">
+                    <!-- Videos will be inserted here -->
+                </div>
+            </section>
+        </main>
+
+        <!-- Toast Notifications -->
+        <div id="toast-container" class="toast-container"></div>
+    </div>
+
+    <script src="/js/app.js"></script>
+</body>
+</html>
