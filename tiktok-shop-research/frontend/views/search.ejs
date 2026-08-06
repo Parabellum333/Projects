@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container">
+      <a href="/" class="logo">🛍️ TikTok Shop Research</a>
+      <ul class="nav-links">
+        <li><a href="/dashboard" class="<%= typeof currentPage !== 'undefined' && currentPage === 'dashboard' ? 'active' : '' %>">Dashboard</a></li>
+        <li><a href="/search" class="<%= typeof currentPage !== 'undefined' && currentPage === 'search' ? 'active' : '' %>">Search</a></li>
+        <li><a href="/trending" class="<%= typeof currentPage !== 'undefined' && currentPage === 'trending' ? 'active' : '' %>">Trending</a></li>
+        <li><a href="/saved" class="<%= typeof currentPage !== 'undefined' && currentPage === 'saved' ? 'active' : '' %>">Saved</a></li>
+        <li><a href="/history" class="<%= typeof currentPage !== 'undefined' && currentPage === 'history' ? 'active' : '' %>">History</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="container">
+    <h1>Product Search</h1>
+    
+    <div class="search-filters">
+      <form id="searchForm" class="filter-form">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="keywords">Keywords</label>
+            <input type="text" id="keywords" name="keywords" placeholder="Enter keywords...">
+          </div>
+          
+          <div class="form-group">
+            <label for="category">Category</label>
+            <select id="category" name="category">
+              <option value="">All Categories</option>
+              <option value="Electronics">Electronics</option>
+              <option value="Fashion">Fashion</option>
+              <option value="Beauty">Beauty</option>
+              <option value="Home & Garden">Home & Garden</option>
+              <option value="Sports">Sports</option>
+            </select>
+          </div>
+          
+          <div class="form-group">
+            <label for="country">Country</label>
+            <select id="country" name="country">
+              <option value="">All Countries</option>
+              <option value="US">United States</option>
+              <option value="UK">United Kingdom</option>
+              <option value="CA">Canada</option>
+              <option value="AU">Australia</option>
+              <option value="DE">Germany</option>
+            </select>
+          </div>
+        </div>
+        
+        <div class="form-row">
+          <div class="form-group">
+            <label for="minPrice">Min Price ($)</label>
+            <input type="number" id="minPrice" name="minPrice" min="0" step="0.01">
+          </div>
+          
+          <div class="form-group">
+            <label for="maxPrice">Max Price ($)</label>
+            <input type="number" id="maxPrice" name="maxPrice" min="0" step="0.01">
+          </div>
+          
+          <div class="form-group">
+            <label for="minRating">Min Rating</label>
+            <select id="minRating" name="minRating">
+              <option value="">Any</option>
+              <option value="3">3+ Stars</option>
+              <option value="4">4+ Stars</option>
+              <option value="4.5">4.5+ Stars</option>
+            </select>
+          </div>
+          
+          <div class="form-group">
+            <label for="minSales">Min Sales</label>
+            <select id="minSales" name="minSales">
+              <option value="">Any</option>
+              <option value="100">100+</option>
+              <option value="1000">1,000+</option>
+              <option value="5000">5,000+</option>
+              <option value="10000">10,000+</option>
+            </select>
+          </div>
+        </div>
+        
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Search Products</button>
+          <button type="reset" class="btn btn-secondary">Reset Filters</button>
+        </div>
+      </form>
+    </div>
+
+    <div id="searchResults" class="results-container">
+      <div class="results-header">
+        <p id="resultsCount">No results yet</p>
+        <button id="exportBtn" class="btn btn-small" style="display: none;">Export CSV</button>
+      </div>
+      <div id="productsGrid" class="products-grid"></div>
+      <div id="pagination" class="pagination"></div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>&copy; 2024 TikTok Shop Research. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="/js/main.js"></script>
+  <script src="/js/search.js"></script>
+</body>
+</html>
