@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %></title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <a href="/" class="logo">🎬 TikTok Shop Video Generator</a>
+            <ul class="nav-links">
+                <li><a href="/">Dashboard</a></li>
+                <li><a href="/generate">Generează Nou</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="container">
+        <h1>📊 Dashboard Videoclipuri</h1>
+        
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h3>Total Videoclipuri</h3>
+                <p id="total-videos">0</p>
+            </div>
+            <div class="stat-card">
+                <h3>Completae</h3>
+                <p id="completed-videos">0</p>
+            </div>
+            <div class="stat-card">
+                <h3>În Procesare</h3>
+                <p id="processing-videos">0</p>
+            </div>
+            <div class="stat-card">
+                <h3>Eșuate</h3>
+                <p id="failed-videos">0</p>
+            </div>
+        </div>
+
+        <div class="action-bar">
+            <a href="/generate" class="btn btn-primary">➕ Generează Videoclip Nou</a>
+            <button onclick="loadVideos()" class="btn btn-secondary">🔄 Reîmprospătează</button>
+        </div>
+
+        <div class="videos-table">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Produs</th>
+                        <th>Preț</th>
+                        <th>Status</th>
+                        <th>Data Creării</th>
+                        <th>Acțiuni</th>
+                    </tr>
+                </thead>
+                <tbody id="videos-list">
+                    <!-- Videos will be loaded here -->
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+    <script src="/js/dashboard.js"></script>
+</body>
+</html>
