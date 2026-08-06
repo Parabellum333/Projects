@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container">
+      <a href="/" class="logo">🎵 TikTok Trend Monitor</a>
+      <ul class="nav-links">
+        <li><a href="/">Acasă</a></li>
+        <li><a href="/dashboard">Dashboard</a></li>
+        <li><a href="/alerts">Alerte</a></li>
+        <li><a href="/history">Istoric</a></li>
+        <li><a href="/about">Despre</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <div class="container main-content">
+    <h1>📈 Istoric Trend-uri</h1>
+    <p class="section-description">Analizează evoluția trend-urilor în timp pentru a identifica tipare și oportunități.</p>
+
+    <!-- Selector trend -->
+    <div class="history-selector">
+      <form id="historyForm" class="history-form">
+        <div class="form-group">
+          <label for="trend_id">Selectează Trend:</label>
+          <select id="trend_id" name="trend_id" required>
+            <option value="">-- Alege un trend --</option>
+            <% if (allTrends && allTrends.length > 0) { %>
+              <% allTrends.forEach(t => { %>
+                <option value="<%= t.id %>" <%= selectedTrendId == t.id ? 'selected' : '' %>>
+                  [<%= t.type === 'sound' ? '🎵' : t.type === 'hashtag' ? '#' : '✨' %>] <%= t.name %> - <%= t.country.toUpperCase() %>
+                </option>
+              <% }); %>
+            <% } %>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="days">Perioadă:</label>
+          <select id="days" name="days">
+            <option value="7" <%= days === 7 ? 'selected' : '' %>>Ultima săptămână</option>
+            <option value="14" <%= days === 14 ? 'selected' : '' %>>Ultimele 2 săptămâni</option>
+            <option value="30" <%= days === 30 ? 'selected' : '' %>>Ultima lună</option>
+            <option value="60" <%= days === 60 ? 'selected' : '' %>>Ultimele 2 luni</option>
+            <option value="90" <%= days === 90 ? 'selected' : '' %>>Ultimele 3 luni</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-primary">📊 Vezi Istoric</button>
+      </form>
+    </div>
+
+    <% if (trend) { %>
+      <!-- Detalii trend -->
+      <div class="trend-detail-section">
+        <h2>Detalii Trend</h2>
+        <div class="trend-detail-card">
+          <div class="trend-detail-header">
+            <span class="badge badge-<%= trend.type %>">
+              <%= trend.type === 'sound' ? '🎵 Sunet' : trend.type === 'hashtag' ? '# Hashtag' : '✨ Efect' %>
+            </span>
+            <span class="trend-status <%= trend.is_viral ? 'viral' : 'normal' %>">
+              <%= trend.is_viral ? '🔥 Viral' : 'Normal' %>
+            </span>
+          </div>
+          <h3><%= trend.name %></h3>
+          <div class="trend-info-grid">
+            <div class="info-item">
+              <span class="label">Categorie:</span>
+              <span class="value"><%= trend.category || 'General' %></span>
+            </div>
+            <div class="info-item">
+              <span class="label">Țară:</span>
+              <span class="value"><%= trend.country.toUpperCase() %></span>
+            </div>
+            <div class="info-item">
+              <span class="label">Vizualizări:</span>
+              <span class="value"><%= (trend.views >= 1000000 ? (trend.views / 1000000).toFixed(2) + 'M' : trend.views >= 1000 ? (trend.views / 1000).toFixed(0) + 'K' : trend.views) %></span>
+            </div>
+            <div class="info-item">
+              <span class="label">Like-uri:</span>
+              <span class="value"><%= (trend.likes >= 1000000 ? (trend.likes / 1000000).toFixed(2) + 'M' : trend.likes >= 1000 ? (trend.likes / 1000).toFixed(0) + 'K' : trend.likes) %></span>
+            </div>
+            <div class="info-item">
+              <span class="label">Video-uri:</span>
+              <span class="value"><%= (trend.video_count >= 1000 ? (trend.video_count / 1000).toFixed(0) + 'K' : trend.video_count) %></span>
+            </div>
+            <div class="info-item">
+              <span class="label">Scor Trend:</span>
+              <span class="value"><strong><%= trend.trend_score %></strong>/100</span>
+            </div>
+            <div class="info-item">
+              <span class="label">Creat la:</span>
+              <span class="value"><%= new Date(trend.created_at).toLocaleDateString('ro-RO') %></span>
+            </div>
+            <div class="info-item">
+              <span class="label">Actualizat la:</span>
+              <span class="value"><%= new Date(trend.updated_at).toLocaleDateString('ro-RO') %></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Grafic istoric -->
+      <div class="history-chart-section">
+        <h2>Evoluție în Timp (<%= days %> zile)</h2>
+        <% if (history && history.length > 0) { %>
+          <div class="chart-container">
+            <canvas id="trendChart"></canvas>
+          </div>
+          <div class="history-table-container">
+            <table class="history-table">
+              <thead>
+                <tr>
+                  <th>Data</th>
+                  <th>Vizualizări</th>
+                  <th>Like-uri</th>
+                  <th>Video-uri</th>
+                  <th>Scor</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% history.forEach(h => { %>
+                  <tr>
+                    <td><%= new Date(h.recorded_at).toLocaleDateString('ro-RO') + ' ' + new Date(h.recorded_at).toLocaleTimeString('ro-RO', {hour: '2-digit', minute:'2-digit'}) %></td>
+                    <td><%= h.views.toLocaleString() %></td>
+                    <td><%= h.likes.toLocaleString() %></td>
+                    <td><%= h.video_count.toLocaleString() %></td>
+                    <td><strong><%= h.trend_score %></strong></td>
+                  </tr>
+                <% }); %>
+              </tbody>
+            </table>
+          </div>
+        <% } else { %>
+          <p class="no-data">Nu există date istorice pentru acest trend.</p>
+        <% } %>
+      </div>
+    <% } else { %>
+      <div class="no-selection">
+        <p>👈 Selectează un trend din lista de mai sus pentru a vedea istoricul și evoluția sa.</p>
+      </div>
+    <% } %>
+  </div>
+
+  <footer>
+    <div class="container">
+      <p>&copy; 2024 TikTok Trend Monitor. Toate drepturile rezervate.</p>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="/js/history.js"></script>
+  <% if (history && history.length > 0) { %>
+    <script>
+      window.historyData = <%= JSON.stringify(history) %>;
+    </script>
+  <% } %>
+</body>
+</html>

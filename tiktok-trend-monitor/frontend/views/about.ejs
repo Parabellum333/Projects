@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container">
+      <a href="/" class="logo">🎵 TikTok Trend Monitor</a>
+      <ul class="nav-links">
+        <li><a href="/">Acasă</a></li>
+        <li><a href="/dashboard">Dashboard</a></li>
+        <li><a href="/alerts">Alerte</a></li>
+        <li><a href="/history">Istoric</a></li>
+        <li><a href="/about">Despre</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <div class="container main-content">
+    <h1>ℹ️ Despre TikTok Trend Monitor</h1>
+    
+    <div class="about-section">
+      <h2>Ce Este TikTok Trend Monitor?</h2>
+      <p>TikTok Trend Monitor este o platformă avansată de analiză și monitorizare a trend-urilor TikTok, concepută pentru creatori de conținut, marketeri și branduri care doresc să rămână în topul tendințelor.</p>
+      
+      <h3>Funcționalități Principale</h3>
+      <ul class="features-list">
+        <li><strong>📊 Dashboard în Timp Real:</strong> Vizualizează cele mai populare sunete, hashtag-uri și efecte virale actualizate constant.</li>
+        <li><strong>🔔 Alerte Personalizate:</strong> Configurează notificări pe email când un trend depășește pragurile setate de tine.</li>
+        <li><strong>🎵 Monitorizare Multiplă:</strong> Urmărește trei tipuri de trend-uri: sunete, hashtag-uri și efecte speciale.</li>
+        <li><strong>🌍 Filtre Geografice:</strong> Selectează țările de interes pentru a vedea trend-uri locale sau globale.</li>
+        <li><strong>📈 Istoric și Analiză:</strong> Analizează evoluția trend-urilor în timp cu grafice și tabele detaliate.</li>
+        <li><strong>⚡ Actualizare Automată:</strong> Datele sunt sincronizate automat la fiecare oră prin TikTok API.</li>
+      </ul>
+
+      <h3>Cum Funcționează?</h3>
+      <ol class="steps-list">
+        <li><strong>Conectare la TikTok API:</strong> Platforma se conectează la API-ul oficial TikTok pentru a obține date despre trend-uri.</li>
+        <li><strong>Procesare Date:</strong> Datele sunt procesate și calculate pentru a determina scorul de viralitate al fiecărui trend.</li>
+        <li><strong>Stocare în Baza de Date:</strong> Informațiile sunt salvate în SQLite pentru analiză istorică.</li>
+        <li><strong>Verificare Alerte:</strong> Sistemul verifică periodic dacă trend-urile depășesc pragurile setate de utilizatori.</li>
+        <li><strong>Notificări Email:</strong> Când un trend devine viral, utilizatorii primesc alerte detaliate pe email.</li>
+      </ol>
+
+      <h3>Tehnologii Folosite</h3>
+      <div class="tech-stack">
+        <span class="tech-badge">Node.js</span>
+        <span class="tech-badge">Express</span>
+        <span class="tech-badge">EJS</span>
+        <span class="tech-badge">SQLite</span>
+        <span class="tech-badge">TikTok API</span>
+        <span class="tech-badge">Nodemailer</span>
+        <span class="tech-badge">Chart.js</span>
+        <span class="tech-badge">Node-Cron</span>
+      </div>
+
+      <h3>Configurare TikTok API</h3>
+      <p>Pentru a utiliza date reale de la TikTok, trebuie să:</p>
+      <ol>
+        <li>Îți creezi un cont de developer pe <a href="https://developers.tiktok.com/" target="_blank">TikTok Developer Portal</a></li>
+        <li>Soliciți acces la Research API pentru date despre trend-uri</li>
+        <li>Obții client key și client secret</li>
+        <li>Configurezi variabilele de mediu în fișierul .env</li>
+      </ol>
+
+      <div class="note-box">
+        <strong>Notă:</strong> În versiunea demo, aplicația folosește date simulate pentru a demonstra funcționalitățile. Pentru date reale, este necesară aprobarea TikTok pentru acces la API.
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="container">
+      <p>&copy; 2024 TikTok Trend Monitor. Toate drepturile rezervate.</p>
+    </div>
+  </footer>
+</body>
+</html>
