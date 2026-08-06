@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %></title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <%- include('../partials/header', { activePage: 'competitors' }) %>
+    
+    <main class="main-content">
+        <div class="page-header">
+            <h1><%= brandName %> - Reclame</h1>
+            <a href="/competitors" class="btn btn-secondary">← Înapoi la Competitori</a>
+        </div>
+
+        <div class="competitor-detail-header">
+            <h2>Analiză reclame pentru <%= brandName %></h2>
+        </div>
+
+        <div class="ads-table-container">
+            <table class="ads-table">
+                <thead>
+                    <tr>
+                        <th>Creative</th>
+                        <th>Headline</th>
+                        <th>CTA</th>
+                        <th>Țară</th>
+                        <th>Spend Estimat</th>
+                        <th>Impresii</th>
+                        <th>Click-uri</th>
+                        <th>CTR (%)</th>
+                        <th>Conversii</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="competitor-ads-body">
+                    <tr>
+                        <td colspan="9" class="loading">Se încarcă reclamele...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+    <script src="/js/app.js"></script>
+    <script>
+        const brandName = '<%= brandName %>';
+
+        document.addEventListener('DOMContentLoaded', function() {
+            loadCompetitorAds();
+        });
+
+        async function loadCompetitorAds() {
+            try {
+                const response = await fetch(`/api/competitors/${encodeURIComponent(brandName)}/ads`);
+                const result = await response.json();
+                
+                if (result.success) {
+                    renderCompetitorAds(result.data);
+                }
+            } catch (error) {
+                console.error('Error loading competitor ads:', error);
+            }
+        }
+
+        function renderCompetitorAds(ads) {
+            const tbody = document.getElementById('competitor-ads-body');
+            
+            if (ads.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="9">Nu există reclame disponibile pentru acest competitor</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = ads.map(ad => `
+                <tr>
+                    <td>
+                        ${ad.image_url ? `<img src="${escapeHtml(ad.image_url)}" alt="Creative" class="ad-thumbnail">` : 
+                          ad.video_url ? '<span class="video-badge">🎬 Video</span>' : 
+                          '<span class="no-media">Fără media</span>'}
+                    </td>
+                    <td>${escapeHtml(ad.headline || 'N/A')}</td>
+                    <td>${escapeHtml(ad.cta || 'N/A')}</td>
+                    <td>${escapeHtml(ad.country || 'N/A')}</td>
+                    <td>${formatCurrency(ad.estimated_spend)}</td>
+                    <td>${formatNumber(ad.impressions)}</td>
+                    <td>${formatNumber(ad.clicks)}</td>
+                    <td>${(ad.ctr * 100).toFixed(2)}%</td>
+                    <td>${ad.conversions || 0}</td>
+                    <td><span class="status-badge ${ad.status === 'AD_STATUS_ENABLE' ? 'active' : 'inactive'}">${ad.status === 'AD_STATUS_ENABLE' ? 'Activ' : 'Inactiv'}</span></td>
+                </tr>
+            `).join('');
+        }
+    </script>
+</body>
+</html>
