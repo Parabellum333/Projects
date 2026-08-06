@@ -2,27 +2,32 @@
 # Dependencies
 node_modules/
 
-# Environment variables
+# Database
+database/trends.db
+
+# Environment
 .env
 .env.local
 *.env.*
 
-# IDE and editor files
+# Logs
+*.log
+
+# Temporary files
+*.tmp
+
+# Editor/IDE
 .vscode/
 .idea/
 *.swp
 *.swo
-*.tmp
 
-# Logs
-*.log
-
-# Build outputs
+# Build artifacts
 dist/
 build/
 target/
 
-# Python cache (if any Python files are present)
+# Python (if any Python files are added later)
 __pycache__/
 *.pyc
 *.pyo
@@ -33,11 +38,13 @@ coverage/
 htmlcov/
 .coverage
 
+# MyPy cache
+.mypy_cache/
+
+# Pytest cache
+.pytest_cache/
+
 # OS generated files
 .DS_Store
 Thumbs.db
-
-# Temporary files
-*.tmp
-*.temp
 ```
