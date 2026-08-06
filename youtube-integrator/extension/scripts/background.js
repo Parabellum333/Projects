@@ -1,24 +1,17 @@
-// Background service worker for YouTube Integrator extension
+// Background service worker for YouTube AI Summarizer extension
 
 const API_BASE_URL = 'http://localhost:3000/api';
 
 // Default settings
 const defaultSettings = {
-  enableSponsorBlock: true,
-  enableDeArrow: false,
-  enableShortsKiller: false,
-  enableAutoScroll: false,
-  enableDFTube: false,
-  autoScrollInterval: 5,
-  sponsorCategories: ['sponsor', 'selfpromo', 'interaction'],
-  videoQuality: 'auto',
-  playbackSpeed: 1.0,
-  volumeBoost: false
+  enableSidebar: true,
+  autoSummarize: false,
+  summaryLanguage: 'en'
 };
 
 // Initialize extension
 chrome.runtime.onInstalled.addListener(() => {
-  console.log('YouTube Integrator installed');
+  console.log('YouTube AI Summarizer installed');
   
   // Set default settings
   chrome.storage.sync.set(defaultSettings, () => {
@@ -26,7 +19,7 @@ chrome.runtime.onInstalled.addListener(() => {
   });
 });
 
-// Listen for messages from content script
+// Listen for messages from content script or popup
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
   handleMessage(request, sender, sendResponse);
   return true; // Keep message channel open for async response
@@ -45,29 +38,30 @@ async function handleMessage(request, sender, sendResponse) {
         sendResponse({ success: true });
         break;
         
-      case 'getSponsorSegments':
-        const segments = await getSponsorSegments(request.videoId);
-        sendResponse({ success: true, segments });
-        break;
-        
       case 'getVideoSummary':
         const summary = await getVideoSummary(request.videoId);
         sendResponse({ success: true, summary });
         break;
         
-      case 'analyzeSEO':
-        const analysis = await analyzeSEO(request.videoId);
-        sendResponse({ success: true, analysis });
+      case 'getCurrentVideoId':
+        const tabs = await chrome.tabs.query({ active: true, currentWindow: true });
+        if (tabs[0]?.url) {
+          const urlParams = new URLSearchParams(new URL(tabs[0].url).search);
+          const videoId = urlParams.get('v');
+          sendResponse({ success: true, videoId });
+        } else {
+          sendResponse({ success: false, error: 'No YouTube video found' });
+        }
         break;
         
-      case 'getDeArrowTitle':
-        const title = await getDeArrowTitle(request.videoId);
-        sendResponse({ success: true, title });
+      case 'saveToHistory':
+        const saved = await saveToHistory(request.videoId, request.summary);
+        sendResponse({ success: saved });
         break;
         
-      case 'getRecommendations':
-        const recommendations = await getRecommendations();
-        sendResponse({ success: true, recommendations });
+      case 'getHistory':
+        const history = await getHistory();
+        sendResponse({ success: true, history });
         break;
         
       default:
@@ -87,22 +81,12 @@ async function getSettings() {
   });
 }
 
-async function getSponsorSegments(videoId) {
-  try {
-    const response = await fetch(`${API_BASE_URL}/sponsorblock/segments/${videoId}`);
-    const data = await response.json();
-    return data.segments || [];
-  } catch (error) {
-    console.error('Error fetching sponsor segments:', error);
-    return [];
-  }
-}
-
 async function getVideoSummary(videoId) {
   try {
-    const response = await fetch(`${API_BASE_URL}/summary/${videoId}`, {
+    const response = await fetch(`${API_BASE_URL}/summary/summarize`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
       body: JSON.stringify({ videoId })
     });
     const data = await response.json();
@@ -113,45 +97,50 @@ async function getVideoSummary(videoId) {
   }
 }
 
-async function analyzeSEO(videoId) {
+async function saveToHistory(videoId, summary) {
   try {
-    const response = await fetch(`${API_BASE_URL}/seo/analyze`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ videoId })
+    // Summary is already saved in database when generated
+    // This stores it in Chrome storage for offline access
+    const history = await getHistory();
+    const newEntry = {
+      videoId,
+      summary: summary.summary,
+      keyPoints: summary.keyPoints,
+      timestamp: new Date().toISOString()
+    };
+    
+    // Add to beginning of array, keep max 50 entries
+    history.unshift(newEntry);
+    if (history.length > 50) history.pop();
+    
+    await chrome.storage.local.set({ summaryHistory: history });
+    return true;
+  } catch (error) {
+    console.error('Error saving to history:', error);
+    return false;
+  }
+}
+
+async function getHistory() {
+  return new Promise((resolve) => {
+    chrome.storage.local.get(['summaryHistory'], (result) => {
+      resolve(result.summaryHistory || []);
     });
-    const data = await response.json();
-    return data;
-  } catch (error) {
-    console.error('Error analyzing SEO:', error);
-    return null;
-  }
+  });
 }
 
-async function getDeArrowTitle(videoId) {
-  try {
-    const response = await fetch(`${API_BASE_URL}/dearrow/${videoId}`);
-    const data = await response.json();
-    return data.communityTitle || null;
-  } catch (error) {
-    console.error('Error fetching DeArrow title:', error);
-    return null;
-  }
-}
-
-async function getRecommendations() {
-  try {
-    const response = await fetch(`${API_BASE_URL}/othertube/anonymous`);
-    const data = await response.json();
-    return data.recommendations || [];
-  } catch (error) {
-    console.error('Error fetching recommendations:', error);
-    return [];
-  }
-}
-
-// Periodic tasks
+// Periodic cleanup - remove old history entries older than 30 days
 setInterval(async () => {
-  // Could sync settings or perform other periodic tasks
-  console.log('Background task running');
-}, 3600000); // Every hour
+  const history = await getHistory();
+  const thirtyDaysAgo = new Date();
+  thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+  
+  const filteredHistory = history.filter(entry => 
+    new Date(entry.timestamp) > thirtyDaysAgo
+  );
+  
+  if (filteredHistory.length !== history.length) {
+    await chrome.storage.local.set({ summaryHistory: filteredHistory });
+    console.log('Cleaned up old history entries');
+  }
+}, 86400000); // Run daily

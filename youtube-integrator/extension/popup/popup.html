@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>YouTube Integrator</title>
+  <title>YouTube AI Summarizer</title>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
     body { width: 350px; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; padding: 1rem; background: #fff; }
@@ -19,61 +19,39 @@
     .section { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid #eee; }
     .btn { width: 100%; padding: 0.5rem; background: #ff0000; color: white; border: none; border-radius: 4px; cursor: pointer; margin-top: 0.5rem; }
     .btn:hover { background: #cc0000; }
-    .status { font-size: 0.8rem; color: #666; margin-top: 0.25rem; }
-    #summaryContent, #seoContent { display: none; background: #f9f9f9; padding: 0.5rem; margin-top: 0.5rem; border-radius: 4px; font-size: 0.85rem; max-height: 200px; overflow-y: auto; }
+    .btn:disabled { background: #ccc; cursor: not-allowed; }
+    #summaryContent { display: none; background: #f9f9f9; padding: 0.5rem; margin-top: 0.5rem; border-radius: 4px; font-size: 0.85rem; max-height: 300px; overflow-y: auto; }
+    .history-item { background: #f5f5f5; padding: 0.5rem; margin-bottom: 0.5rem; border-radius: 4px; font-size: 0.8rem; }
+    .history-item strong { color: #ff0000; }
   </style>
 </head>
 <body>
-  <h1>🎬 YouTube Integrator</h1>
+  <h1>🤖 YouTube AI Summarizer</h1>
   
-  <div class="feature" onclick="toggleFeature('sponsorBlock')">
+  <div class="feature" onclick="toggleFeature('sidebar')">
     <div class="feature-header">
-      <span class="feature-title">⏭️ SponsorBlock</span>
-      <div class="toggle active" id="toggle-sponsorBlock"></div>
+      <span class="feature-title">📑 Sidebar</span>
+      <div class="toggle active" id="toggle-sidebar"></div>
     </div>
-    <div class="status">Skip sponsored segments</div>
+    <div class="status">Show summary sidebar on YouTube</div>
   </div>
   
-  <div class="feature" onclick="toggleFeature('deArrow')">
+  <div class="feature" onclick="toggleFeature('autoSummarize')">
     <div class="feature-header">
-      <span class="feature-title">🎯 DeArrow</span>
-      <div class="toggle" id="toggle-deArrow"></div>
+      <span class="feature-title">⚡ Auto Summarize</span>
+      <div class="toggle" id="toggle-autoSummarize"></div>
     </div>
-    <div class="status">Replace clickbait titles</div>
-  </div>
-  
-  <div class="feature" onclick="toggleFeature('shortsKiller')">
-    <div class="feature-header">
-      <span class="feature-title">🚫 Shorts Killer</span>
-      <div class="toggle" id="toggle-shortsKiller"></div>
-    </div>
-    <div class="status">Block all Shorts</div>
-  </div>
-  
-  <div class="feature" onclick="toggleFeature('autoScroll')">
-    <div class="feature-header">
-      <span class="feature-title">🔄 AutoScroll</span>
-      <div class="toggle" id="toggle-autoScroll"></div>
-    </div>
-    <div class="status">Auto-scroll Shorts</div>
-  </div>
-  
-  <div class="feature" onclick="toggleFeature('dfTube')">
-    <div class="feature-header">
-      <span class="feature-title">🧘 DF Tube</span>
-      <div class="toggle" id="toggle-dfTube"></div>
-    </div>
-    <div class="status">Distraction-free mode</div>
+    <div class="status">Automatically generate summaries</div>
   </div>
   
   <div class="section">
-    <button class="btn" onclick="showSummary()">📝 Get Video Summary</button>
+    <button class="btn" id="summarizeBtn" onclick="showSummary()">📝 Generate Video Summary</button>
     <div id="summaryContent"></div>
   </div>
   
   <div class="section">
-    <button class="btn" onclick="showSEO()">📊 Analyze SEO</button>
-    <div id="seoContent"></div>
+    <button class="btn" onclick="showHistory()">📜 View History</button>
+    <div id="historyContent"></div>
   </div>
   
   <div class="section">
