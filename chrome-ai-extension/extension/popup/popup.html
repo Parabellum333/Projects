@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Power Suite</title>
+  <link rel="stylesheet" href="../styles/popup.css">
+</head>
+<body>
+  <div class="popup-container">
+    <header class="popup-header">
+      <h1>AI Power Suite</h1>
+      <p class="subtitle">10 Tools in One Extension</p>
+    </header>
+
+    <nav class="feature-grid">
+      <button class="feature-btn" data-feature="ai-companion">
+        <span class="icon">AI</span>
+        <span>AI Companion</span>
+      </button>
+      <button class="feature-btn" data-feature="meeting-recorder">
+        <span class="icon">REC</span>
+        <span>Meeting Recorder</span>
+      </button>
+      <button class="feature-btn" data-feature="seo-toolbar">
+        <span class="icon">SEO</span>
+        <span>SEO Toolbar</span>
+      </button>
+      <button class="feature-btn" data-feature="writing-assistant">
+        <span class="icon">WR</span>
+        <span>Writing Assistant</span>
+      </button>
+      <button class="feature-btn" data-feature="price-tracker">
+        <span class="icon">$</span>
+        <span>Price Tracker</span>
+      </button>
+      <button class="feature-btn" data-feature="ad-blocker">
+        <span class="icon">BLK</span>
+        <span>Ad Blocker</span>
+      </button>
+      <button class="feature-btn" data-feature="tab-manager">
+        <span class="icon">TAB</span>
+        <span>Tab Manager</span>
+      </button>
+      <button class="feature-btn" data-feature="pdf-chat">
+        <span class="icon">PDF</span>
+        <span>PDF Chat</span>
+      </button>
+      <button class="feature-btn" data-feature="grammar-checker">
+        <span class="icon">ABC</span>
+        <span>Grammar Check</span>
+      </button>
+      <button class="feature-btn" data-feature="dark-mode">
+        <span class="icon">DRK</span>
+        <span>Dark Mode</span>
+      </button>
+    </nav>
+
+    <div class="settings-section">
+      <h3>Quick Settings</h3>
+      <div class="toggle-row">
+        <label class="toggle-label">
+          <span>Dark Mode</span>
+          <input type="checkbox" id="dark-mode-toggle">
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+      <div class="toggle-row">
+        <label class="toggle-label">
+          <span>Ad Blocker</span>
+          <input type="checkbox" id="adblock-toggle" checked>
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+      <div class="toggle-row">
+        <label class="toggle-label">
+          <span>Grammar Check</span>
+          <input type="checkbox" id="grammar-toggle" checked>
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+    </div>
+
+    <footer class="popup-footer">
+      <button id="open-dashboard">Open Dashboard</button>
+      <span class="version">v1.0.0</span>
+    </footer>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
