@@ -1,0 +1,60 @@
+/* Sponsor Skip Notification Styles */
+.sponsor-skip-notification {
+  position: fixed;
+  bottom: 80px;
+  left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: rgba(0, 0, 0, 0.85);
+  color: white;
+  padding: 12px 24px;
+  border-radius: 8px;
+  font-family: Arial, sans-serif;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  opacity: 0;
+  transition: all 0.3s ease;
+  z-index: 9999;
+  pointer-events: none;
+}
+
+.sponsor-skip-notification.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+  pointer-events: auto;
+}
+
+.sponsor-skip-notification button {
+  background: transparent;
+  border: none;
+  color: white;
+  font-size: 18px;
+  cursor: pointer;
+  padding: 0;
+  line-height: 1;
+}
+
+.sponsor-skip-notification button:hover {
+  color: #ff4444;
+}
+
+/* Segment marker on progress bar (optional enhancement) */
+.sponsor-segment-marker {
+  position: absolute;
+  height: 100%;
+  background: rgba(255, 193, 7, 0.4);
+  pointer-events: none;
+}
+
+.sponsor-segment-marker.intro {
+  background: rgba(23, 162, 184, 0.4);
+}
+
+.sponsor-segment-marker.outro {
+  background: rgba(108, 117, 125, 0.4);
+}
+
+.sponsor-segment-marker.self-promo {
+  background: rgba(232, 62, 140, 0.4);
+}

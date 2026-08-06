@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sponsor Skip</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { 
+      width: 350px; 
+      font-family: Arial, sans-serif;
+      padding: 16px;
+      background: #f9f9f9;
+    }
+    h1 { 
+      font-size: 18px; 
+      color: #333; 
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .status { 
+      padding: 12px; 
+      background: #e7f3ff; 
+      border-radius: 6px;
+      margin-bottom: 16px;
+      font-size: 13px;
+      color: #0066cc;
+    }
+    .status.error { background: #ffe7e7; color: #cc0000; }
+    .status.success { background: #e7ffe7; color: #00aa00; }
+    
+    h2 { font-size: 14px; color: #666; margin: 16px 0 8px; }
+    
+    .form-group { margin-bottom: 12px; }
+    .form-group label { 
+      display: block; 
+      font-size: 12px; 
+      color: #666; 
+      margin-bottom: 4px;
+    }
+    .form-group input, .form-group select { 
+      width: 100%; 
+      padding: 8px; 
+      border: 1px solid #ddd; 
+      border-radius: 4px;
+      font-size: 13px;
+    }
+    .form-row { display: flex; gap: 8px; }
+    .form-row .form-group { flex: 1; }
+    
+    button { 
+      width: 100%; 
+      padding: 10px; 
+      background: #007bff; 
+      color: white; 
+      border: none; 
+      border-radius: 4px; 
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: bold;
+    }
+    button:hover { background: #0056b3; }
+    button.secondary { background: #6c757d; }
+    button.secondary:hover { background: #545b62; }
+    button.danger { background: #dc3545; }
+    button.danger:hover { background: #c82333; }
+    
+    .segments-list { 
+      max-height: 200px; 
+      overflow-y: auto;
+      margin-top: 12px;
+    }
+    .segment-item {
+      padding: 8px;
+      background: white;
+      border: 1px solid #eee;
+      border-radius: 4px;
+      margin-bottom: 8px;
+      font-size: 12px;
+    }
+    .segment-item .category {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 3px;
+      font-size: 10px;
+      font-weight: bold;
+      margin-bottom: 4px;
+    }
+    .segment-item .category.sponsor { background: #ffc107; color: #000; }
+    .segment-item .category.intro { background: #17a2b8; color: white; }
+    .segment-item .category.outro { background: #6c757d; color: white; }
+    .segment-item .category.self-promo { background: #e83e8c; color: white; }
+    
+    .segment-item .time { color: #666; }
+    .segment-item .votes { float: right; }
+    .segment-item .vote-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 0 4px;
+      font-size: 14px;
+    }
+    .segment-item .vote-btn:hover { color: #007bff; }
+    
+    .hidden { display: none; }
+    .loading { text-align: center; padding: 20px; color: #666; }
+  </style>
+</head>
+<body>
+  <h1>🎬 Sponsor Skip</h1>
+  
+  <div id="status" class="status hidden"></div>
+  
+  <div id="videoInfo" class="hidden">
+    <h2>Submit Segment</h2>
+    <form id="submitForm">
+      <div class="form-row">
+        <div class="form-group">
+          <label for="startTime">Start (seconds)</label>
+          <input type="number" id="startTime" step="0.1" min="0" required>
+        </div>
+        <div class="form-group">
+          <label for="endTime">End (seconds)</label>
+          <input type="number" id="endTime" step="0.1" min="0" required>
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="category">Category</label>
+        <select id="category" required>
+          <option value="sponsor">Sponsor</option>
+          <option value="intro">Intro</option>
+          <option value="outro">Outro</option>
+          <option value="self-promo">Self Promotion</option>
+        </select>
+      </div>
+      <button type="submit">Submit Segment</button>
+    </form>
+    
+    <h2>Existing Segments</h2>
+    <div id="segmentsList" class="segments-list">
+      <div class="loading">Loading...</div>
+    </div>
+  </div>
+  
+  <div id="noVideo" class="hidden">
+    <p style="color: #666; font-size: 13px;">Navigate to a YouTube video to use Sponsor Skip.</p>
+  </div>
+
+  <script src="scripts/popup.js"></script>
+</body>
+</html>
