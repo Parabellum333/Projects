@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Optimizations - Admin Dashboard</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <a href="/" class="logo">🎬 YouTube SEO Optimizer</a>
+            <ul class="nav-links">
+                <li><a href="/">Home</a></li>
+                <% if (typeof user !== 'undefined' && user) { %>
+                    <li><a href="/admin/dashboard">Dashboard</a></li>
+                    <li><span class="user-info">👤 <%= user.profile.displayName %></span></li>
+                    <li><a href="/auth/logout" class="btn-logout">Logout</a></li>
+                <% } else { %>
+                    <li><a href="/auth/youtube" class="btn-login">Login with Google</a></li>
+                <% } %>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="admin-page">
+        <div class="container">
+            <h1>✨ Optimization History</h1>
+            <a href="/admin/dashboard" class="btn-secondary">← Back to Dashboard</a>
+            
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Video ID</th>
+                        <th>Original Title</th>
+                        <th>Tags Count</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% if (optimizations && optimizations.length > 0) { %>
+                        <% optimizations.forEach(opt => { %>
+                            <tr>
+                                <td><code><%= opt.video_id %></code></td>
+                                <td><%= opt.original_title ? opt.original_title.substring(0, 50) + '...' : 'N/A' %></td>
+                                <td>
+                                    <% try { 
+                                        const tags = JSON.parse(opt.suggested_tags);
+                                    %> <%= tags.length %> <% } catch(e) { %> 0 <% } %>
+                                </td>
+                                <td><%= new Date(opt.created_at).toLocaleString() %></td>
+                            </tr>
+                        <% }); %>
+                    <% } else { %>
+                        <tr>
+                            <td colspan="4">No optimizations found</td>
+                        </tr>
+                    <% } %>
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2024 YouTube SEO Optimizer. All rights reserved.</p>
+        </div>
+    </footer>
+</body>
+</html>

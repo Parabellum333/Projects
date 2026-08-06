@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Users - Admin Dashboard</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <a href="/" class="logo">🎬 YouTube SEO Optimizer</a>
+            <ul class="nav-links">
+                <li><a href="/">Home</a></li>
+                <% if (typeof user !== 'undefined' && user) { %>
+                    <li><a href="/admin/dashboard">Dashboard</a></li>
+                    <li><span class="user-info">👤 <%= user.profile.displayName %></span></li>
+                    <li><a href="/auth/logout" class="btn-logout">Logout</a></li>
+                <% } else { %>
+                    <li><a href="/auth/youtube" class="btn-login">Login with Google</a></li>
+                <% } %>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="admin-page">
+        <div class="container">
+            <h1>👥 All Users</h1>
+            <a href="/admin/dashboard" class="btn-secondary">← Back to Dashboard</a>
+            
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Google ID</th>
+                        <th>Joined Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% if (users && users.length > 0) { %>
+                        <% users.forEach(u => { %>
+                            <tr>
+                                <td><%= u.name || 'N/A' %></td>
+                                <td><%= u.email || 'N/A' %></td>
+                                <td><code><%= u.google_id %></code></td>
+                                <td><%= new Date(u.created_at).toLocaleDateString() %></td>
+                            </tr>
+                        <% }); %>
+                    <% } else { %>
+                        <tr>
+                            <td colspan="4">No users found</td>
+                        </tr>
+                    <% } %>
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2024 YouTube SEO Optimizer. All rights reserved.</p>
+        </div>
+    </footer>
+</body>
+</html>
