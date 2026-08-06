@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mesaje Programate - YouTube Members Manager</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <%- include('../partials/header') %>
+  
+  <main class="container">
+    <div class="page-header">
+      <h1>Mesaje Programate</h1>
+      <a href="/messages/logs" class="btn btn-secondary">Vezi Istoric</a>
+    </div>
+
+    <% if (typeof error !== 'undefined' && error) { %>
+      <div class="alert alert-error"><%= error %></div>
+    <% } %>
+
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Membru</th>
+          <th>Tip Mesaj</th>
+          <th>Conținut</th>
+          <th>Programat Pentru</th>
+          <th>Acțiuni</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (messages && messages.length > 0) { %>
+          <% messages.forEach(message => { %>
+            <tr>
+              <td><%= message.member_id %></td>
+              <td><%= message.message_type %></td>
+              <td><%= message.message_content.substring(0, 50) %><%= message.message_content.length > 50 ? '...' : '' %></td>
+              <td><%= new Date(message.scheduled_for).toLocaleString('ro-RO') %></td>
+              <td class="actions">
+                <button onclick="cancelMessage('<%= message.id %>')" class="btn btn-sm btn-danger">Anulează</button>
+              </td>
+            </tr>
+          <% }) %>
+        <% } else { %>
+          <tr>
+            <td colspan="5">Nu există mesaje programate</td>
+          </tr>
+        <% } %>
+      </tbody>
+    </table>
+  </main>
+
+  <script>
+    async function cancelMessage(messageId) {
+      if (confirm('Ești sigur că vrei să anulezi acest mesaj?')) {
+        try {
+          await fetch(`/messages/${messageId}`, {
+            method: 'DELETE'
+          });
+          location.reload();
+        } catch (error) {
+          alert('Eroare la anulare: ' + error.message);
+        }
+      }
+    }
+  </script>
+</body>
+</html>
