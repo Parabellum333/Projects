@@ -1,0 +1,155 @@
+/**
+ * YouTube Advanced Controls - Styles
+ * Interfață minimalistă integrată în player
+ */
+
+/* Container principal */
+.yac-controls-container {
+  position: absolute;
+  bottom: 60px;
+  right: 120px;
+  z-index: 1000;
+  font-family: 'Roboto', Arial, sans-serif;
+  pointer-events: auto;
+}
+
+.yac-controls-wrapper {
+  display: flex;
+  gap: 8px;
+  background: rgba(0, 0, 0, 0.7);
+  padding: 6px 10px;
+  border-radius: 4px;
+  backdrop-filter: blur(4px);
+  transition: opacity 0.3s ease;
+}
+
+/* Ascunde controalele când mouse-ul nu e peste player */
+.html5-video-player:not(.ytp-user-hover):not(.ytp-playing) .yac-controls-wrapper {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.html5-video-player.ytp-user-hover .yac-controls-wrapper,
+.html5-video-player.ytp-playing .yac-controls-wrapper {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Butoane */
+.yac-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 60px;
+  height: 32px;
+  padding: 0 12px;
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 3px;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  user-select: none;
+}
+
+.yac-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.6);
+}
+
+.yac-btn:active {
+  background: rgba(255, 255, 255, 0.2);
+  transform: scale(0.98);
+}
+
+/* Buton viteză */
+.yac-speed-btn {
+  font-family: 'Roboto Mono', monospace;
+  min-width: 70px;
+}
+
+/* Buton calitate */
+.yac-quality-btn {
+  min-width: 60px;
+}
+
+/* Buton volum boost */
+.yac-volume-btn {
+  min-width: 40px;
+  padding: 0 8px;
+}
+
+.yac-volume-btn.active {
+  background: rgba(255, 100, 100, 0.3);
+  border-color: rgba(255, 100, 100, 0.8);
+  color: #ff6b6b;
+}
+
+.yac-volume-btn.active:hover {
+  background: rgba(255, 100, 100, 0.4);
+}
+
+.yac-volume-btn svg {
+  fill: currentColor;
+}
+
+/* Tooltip-uri custom */
+.yac-btn[title]:hover::after {
+  content: attr(title);
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  margin-bottom: 8px;
+  padding: 6px 10px;
+  background: rgba(0, 0, 0, 0.9);
+  color: #fff;
+  font-size: 11px;
+  border-radius: 3px;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 1001;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .yac-controls-container {
+    bottom: 50px;
+    right: 10px;
+    left: 10px;
+  }
+
+  .yac-controls-wrapper {
+    justify-content: flex-end;
+  }
+
+  .yac-btn {
+    min-width: 50px;
+    height: 28px;
+    padding: 0 8px;
+    font-size: 11px;
+  }
+}
+
+/* Dark mode support automat */
+@media (prefers-color-scheme: dark) {
+  .yac-controls-wrapper {
+    background: rgba(0, 0, 0, 0.8);
+  }
+}
+
+/* Animații */
+@keyframes yac-pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.7;
+  }
+}
+
+.yac-volume-btn.active svg {
+  animation: yac-pulse 2s infinite;
+}
