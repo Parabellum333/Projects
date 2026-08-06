@@ -1,0 +1,45 @@
+{
+  "name": "marketing-ads-platform",
+  "version": "1.0.0",
+  "description": "Platformă completă de Marketing & Ads cu 10 funcționalități AI",
+  "main": "backend/app.js",
+  "scripts": {
+    "start": "node backend/app.js",
+    "dev": "nodemon backend/app.js",
+    "init-db": "node database/init-db.js"
+  },
+  "keywords": [
+    "marketing",
+    "ads",
+    "google-ads",
+    "meta-ads",
+    "tiktok",
+    "ai",
+    "automation"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.18.2",
+    "ejs": "^3.1.9",
+    "sqlite3": "^5.1.6",
+    "better-sqlite3": "^9.2.2",
+    "dotenv": "^16.3.1",
+    "axios": "^1.6.2",
+    "openai": "^4.20.1",
+    "pdfkit": "^0.14.0",
+    "node-cron": "^3.0.3",
+    "bcryptjs": "^2.4.3",
+    "jsonwebtoken": "^9.0.2",
+    "express-session": "^1.17.3",
+    "connect-sqlite3": "^0.9.13",
+    "multer": "^1.4.5-lts.1",
+    "cors": "^2.8.5",
+    "helmet": "^7.1.0",
+    "morgan": "^1.10.0",
+    "express-validator": "^7.0.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.2"
+  }
+}

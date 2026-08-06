@@ -1,0 +1,352 @@
+<div class="dashboard-overview">
+  <!-- Stats Cards -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-icon" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+        <i class="fas fa-shield-alt"></i>
+      </div>
+      <div class="stat-info">
+        <h3><%= stats.totalBrands || 0 %></h3>
+        <p>Branduri</p>
+      </div>
+    </div>
+    
+    <div class="stat-card">
+      <div class="stat-icon" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+        <i class="fas fa-bullhorn"></i>
+      </div>
+      <div class="stat-info">
+        <h3><%= stats.totalCampaigns || 0 %></h3>
+        <p>Campaigns</p>
+      </div>
+    </div>
+    
+    <div class="stat-card">
+      <div class="stat-icon" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+        <i class="fas fa-play-circle"></i>
+      </div>
+      <div class="stat-info">
+        <h3><%= stats.activeCampaigns || 0 %></h3>
+        <p>Active</p>
+      </div>
+    </div>
+    
+    <div class="stat-card">
+      <div class="stat-icon" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);">
+        <i class="fas fa-users"></i>
+      </div>
+      <div class="stat-info">
+        <h3><%= stats.totalInfluencers || 0 %></h3>
+        <p>Influenceri</p>
+      </div>
+    </div>
+    
+    <div class="stat-card">
+      <div class="stat-icon" style="background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);">
+        <i class="fas fa-calendar-check"></i>
+      </div>
+      <div class="stat-info">
+        <h3><%= stats.scheduledPosts || 0 %></h3>
+        <p>Postări Programate</p>
+      </div>
+    </div>
+    
+    <div class="stat-card">
+      <div class="stat-icon" style="background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);">
+        <i class="fas fa-coins"></i>
+      </div>
+      <div class="stat-info">
+        <h3>$<%= (stats.totalBudget || 0).toLocaleString() %></h3>
+        <p>Buget Total</p>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Quick Actions -->
+  <div class="quick-actions">
+    <h3>Acțiuni Rapide</h3>
+    <div class="action-buttons">
+      <a href="/dashboard/campaigns/new" class="action-btn">
+        <i class="fas fa-plus"></i>
+        <span>Campaign Nou</span>
+      </a>
+      <a href="/dashboard/ad-copy" class="action-btn">
+        <i class="fas fa-pen-fancy"></i>
+        <span>Generează Ad Copy</span>
+      </a>
+      <a href="/dashboard/budget" class="action-btn">
+        <i class="fas fa-chart-pie"></i>
+        <span>Optimizează Buget</span>
+      </a>
+      <a href="/dashboard/agent" class="action-btn">
+        <i class="fas fa-robot"></i>
+        <span>AI Agent</span>
+      </a>
+    </div>
+  </div>
+  
+  <!-- Recent Campaigns -->
+  <div class="content-section">
+    <div class="section-header">
+      <h3>Campaigns Recente</h3>
+      <a href="/dashboard/campaigns" class="view-all">Vezi toate</a>
+    </div>
+    
+    <% if (recentCampaigns && recentCampaigns.length > 0) { %>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Nume</th>
+            <th>Platformă</th>
+            <th>Status</th>
+            <th>Buget</th>
+            <th>Data Creării</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% recentCampaigns.forEach(campaign => { %>
+            <tr>
+              <td><strong><%= campaign.name %></strong></td>
+              <td>
+                <span class="platform-badge platform-<%= campaign.platform.toLowerCase() %>">
+                  <%= campaign.platform %>
+                </span>
+              </td>
+              <td>
+                <span class="status-badge status-<%= campaign.status %>">
+                  <%= campaign.status %>
+                </span>
+              </td>
+              <td>$<%= campaign.budget ? campaign.budget.toLocaleString() : '0' %></td>
+              <td><%= new Date(campaign.created_at).toLocaleDateString('ro-RO') %></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    <% } else { %>
+      <div class="empty-state">
+        <i class="fas fa-bullhorn"></i>
+        <p>Nu există campaigns încă. Creează primul tău campaign!</p>
+        <a href="/dashboard/campaigns/new" class="btn-primary">Creează Campaign</a>
+      </div>
+    <% } %>
+  </div>
+  
+  <!-- Upcoming Posts -->
+  <div class="content-section">
+    <div class="section-header">
+      <h3>Postări Viitoare</h3>
+      <a href="/dashboard/content" class="view-all">Vezi toate</a>
+    </div>
+    
+    <% if (upcomingPosts && upcomingPosts.length > 0) { %>
+      <div class="posts-list">
+        <% upcomingPosts.forEach(post => { %>
+          <div class="post-card">
+            <div class="post-platform">
+              <i class="fab fa-<%= post.platform === 'facebook' ? 'facebook' : post.platform === 'instagram' ? 'instagram' : post.platform === 'twitter' ? 'twitter' : post.platform === 'linkedin' ? 'linkedin' : 'share-alt' %>"></i>
+            </div>
+            <div class="post-content">
+              <p class="post-text"><%= post.content.substring(0, 100) %><%= post.content.length > 100 ? '...' : '' %></p>
+              <div class="post-meta">
+                <span class="post-time">
+                  <i class="far fa-clock"></i>
+                  <%= new Date(post.scheduled_time).toLocaleString('ro-RO') %>
+                </span>
+                <span class="post-type"><%= post.content_type %></span>
+              </div>
+            </div>
+          </div>
+        <% }) %>
+      </div>
+    <% } else { %>
+      <div class="empty-state">
+        <i class="fas fa-calendar-plus"></i>
+        <p>Nu există postări programate. Programează prima ta postare!</p>
+        <a href="/dashboard/content/schedule" class="btn-primary">Programează Postare</a>
+      </div>
+    <% } %>
+  </div>
+</div>
+
+<style>
+.dashboard-overview {
+  padding: 20px;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 20px;
+  margin-bottom: 30px;
+}
+
+.stat-card {
+  background: white;
+  border-radius: 12px;
+  padding: 20px;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+}
+
+.stat-icon {
+  width: 50px;
+  height: 50px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 20px;
+}
+
+.stat-info h3 {
+  font-size: 24px;
+  color: #333;
+  margin: 0;
+}
+
+.stat-info p {
+  color: #666;
+  margin: 0;
+  font-size: 14px;
+}
+
+.quick-actions {
+  background: white;
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 30px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+}
+
+.action-buttons {
+  display: flex;
+  gap: 15px;
+  flex-wrap: wrap;
+  margin-top: 15px;
+}
+
+.action-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 20px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  text-decoration: none;
+  border-radius: 8px;
+  font-weight: 500;
+  transition: transform 0.2s;
+}
+
+.action-btn:hover {
+  transform: translateY(-2px);
+}
+
+.content-section {
+  background: white;
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 30px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.view-all {
+  color: #667eea;
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.data-table th,
+.data-table td {
+  padding: 12px;
+  text-align: left;
+  border-bottom: 1px solid #eee;
+}
+
+.data-table th {
+  color: #666;
+  font-weight: 500;
+  font-size: 14px;
+}
+
+.platform-badge {
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.platform-google { background: #e8f5e9; color: #2e7d32; }
+.platform-meta, .platform-facebook { background: #e3f2fd; color: #1976d2; }
+.platform-tiktok { background: #fce4ec; color: #c2185b; }
+
+.status-badge {
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.status-active { background: #e8f5e9; color: #2e7d32; }
+.status-draft { background: #fff3e0; color: #f57c00; }
+.status-paused { background: #ffebee; color: #c62828; }
+
+.empty-state {
+  text-align: center;
+  padding: 40px;
+  color: #666;
+}
+
+.empty-state i {
+  font-size: 48px;
+  color: #ddd;
+  margin-bottom: 15px;
+}
+
+.posts-list {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.post-card {
+  display: flex;
+  gap: 15px;
+  padding: 15px;
+  border: 1px solid #eee;
+  border-radius: 8px;
+}
+
+.post-platform {
+  font-size: 24px;
+  color: #667eea;
+}
+
+.post-text {
+  margin: 0 0 10px 0;
+  color: #333;
+}
+
+.post-meta {
+  display: flex;
+  gap: 15px;
+  font-size: 12px;
+  color: #666;
+}
+</style>

@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= typeof title !== 'undefined' ? title + ' - ' : '' %>Marketing & Ads Platform</title>
+  <link rel="stylesheet" href="/public/css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+  <% if (typeof user !== 'undefined' && user) { %>
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <h1><i class="fas fa-rocket"></i> MarketingAI</h1>
+      </div>
+      
+      <nav class="sidebar-nav">
+        <a href="/dashboard" class="nav-item <%= typeof currentPage === 'undefined' || currentPage === 'dashboard' ? 'active' : '' %>">
+          <i class="fas fa-chart-line"></i>
+          <span>Dashboard</span>
+        </a>
+        
+        <a href="/dashboard/brands" class="nav-item <%= currentPage === 'brands' ? 'active' : '' %>">
+          <i class="fas fa-shield-alt"></i>
+          <span>Branduri</span>
+        </a>
+        
+        <a href="/dashboard/campaigns" class="nav-item <%= currentPage === 'campaigns' ? 'active' : '' %>">
+          <i class="fas fa-bullhorn"></i>
+          <span>Campaigns</span>
+        </a>
+        
+        <a href="/dashboard/ad-copy" class="nav-item <%= currentPage === 'adcopy' ? 'active' : '' %>">
+          <i class="fas fa-pen-fancy"></i>
+          <span>Ad Copy AI</span>
+        </a>
+        
+        <a href="/dashboard/influencers" class="nav-item <%= currentPage === 'influencers' ? 'active' : '' %>">
+          <i class="fas fa-users"></i>
+          <span>Influenceri</span>
+        </a>
+        
+        <a href="/dashboard/budget" class="nav-item <%= currentPage === 'budget' ? 'active' : '' %>">
+          <i class="fas fa-coins"></i>
+          <span>Buget AI</span>
+        </a>
+        
+        <a href="/dashboard/content" class="nav-item <%= currentPage === 'content' ? 'active' : '' %>">
+          <i class="fas fa-calendar-alt"></i>
+          <span>Content Scheduler</span>
+        </a>
+        
+        <a href="/dashboard/audit" class="nav-item <%= currentPage === 'audit' ? 'active' : '' %>">
+          <i class="fas fa-clipboard-check"></i>
+          <span>Audit</span>
+        </a>
+        
+        <a href="/dashboard/agent" class="nav-item <%= currentPage === 'agent' ? 'active' : '' %>">
+          <i class="fas fa-robot"></i>
+          <span>AI Agent</span>
+        </a>
+        
+        <a href="/dashboard/traffic" class="nav-item <%= currentPage === 'traffic' ? 'active' : '' %>">
+          <i class="fas fa-filter"></i>
+          <span>Traffic Filter</span>
+        </a>
+      </nav>
+      
+      <div class="sidebar-footer">
+        <div class="user-info">
+          <span class="user-email"><%= user.email %></span>
+        </div>
+        <a href="/logout" class="logout-btn">
+          <i class="fas fa-sign-out-alt"></i>
+          <span>Logout</span>
+        </a>
+      </div>
+    </aside>
+    
+    <!-- Main Content -->
+    <main class="main-content">
+      <header class="top-bar">
+        <h2><%= typeof pageTitle !== 'undefined' ? pageTitle : 'Dashboard' %></h2>
+        <div class="top-bar-actions">
+          <button class="btn-icon" title="Notifications">
+            <i class="fas fa-bell"></i>
+          </button>
+          <button class="btn-icon" title="Settings">
+            <i class="fas fa-cog"></i>
+          </button>
+        </div>
+      </header>
+      
+      <div class="content-area">
+        <%- body %>
+      </div>
+    </main>
+  <% } else { %>
+    <%- body %>
+  <% } %>
+  
+  <script src="/public/js/main.js"></script>
+  <%- typeof scripts !== 'undefined' ? scripts : '' %>
+</body>
+</html>
