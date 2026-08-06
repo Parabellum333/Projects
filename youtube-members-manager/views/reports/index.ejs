@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rapoarte - YouTube Members Manager</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <%- include('../partials/header') %>
+  
+  <main class="container">
+    <div class="page-header">
+      <h1>Rapoarte Lunare</h1>
+      <button onclick="generateReport()" class="btn btn-primary">Generează Raport Nou</button>
+    </div>
+
+    <% if (typeof error !== 'undefined' && error) { %>
+      <div class="alert alert-error"><%= error %></div>
+    <% } %>
+
+    <div class="reports-list">
+      <% if (reports && reports.length > 0) { %>
+        <% reports.forEach(report => { %>
+          <div class="report-card">
+            <h3><%= report.name.replace('monthly_report_', '').replace('.pdf', '').replace('_', '/') %></h3>
+            <p>Generat: <%= new Date(report.created).toLocaleString('ro-RO') %></p>
+            <a href="<%= report.path %>" class="btn btn-secondary" download>Descarcă PDF</a>
+          </div>
+        <% }) %>
+      <% } else { %>
+        <p>Nu există rapoarte generate încă.</p>
+      <% } %>
+    </div>
+
+    <div class="report-form">
+      <h2>Generează Raport Personalizat</h2>
+      <form action="/reports/monthly" method="GET" class="form-inline">
+        <div class="form-group">
+          <label for="year">An:</label>
+          <input type="number" id="year" name="year" min="2020" max="2030" value="<%= new Date().getFullYear() %>">
+        </div>
+        <div class="form-group">
+          <label for="month">Lună:</label>
+          <select id="month" name="month">
+            <option value="1">Ianuarie</option>
+            <option value="2">Februarie</option>
+            <option value="3">Martie</option>
+            <option value="4">Aprilie</option>
+            <option value="5">Mai</option>
+            <option value="6">Iunie</option>
+            <option value="7">Iulie</option>
+            <option value="8">August</option>
+            <option value="9">Septembrie</option>
+            <option value="10">Octombrie</option>
+            <option value="11">Noiembrie</option>
+            <option value="12">Decembrie</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-primary">Generează</button>
+      </form>
+    </div>
+  </main>
+
+  <script>
+    function generateReport() {
+      const year = document.getElementById('year').value;
+      const month = document.getElementById('month').value;
+      window.location.href = `/reports/monthly?year=${year}&month=${month}`;
+    }
+  </script>
+</body>
+</html>
