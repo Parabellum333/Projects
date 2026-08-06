@@ -1,7 +1,7 @@
 {
-  "name": "shopify-cart-recovery",
+  "name": "ai-all-in-one-platform",
   "version": "1.0.0",
-  "description": "Shopify abandoned cart recovery app with email and SMS",
+  "description": "AI All-in-One Platform with 10 integrated AI functionalities",
   "main": "app.js",
   "scripts": {
     "start": "node app.js",
@@ -13,14 +13,15 @@
     "sqlite3": "^5.1.6",
     "dotenv": "^16.3.1",
     "axios": "^1.6.0",
-    "nodemailer": "^6.9.7",
-    "twilio": "^4.19.0",
-    "node-cron": "^3.0.3",
-    "crypto": "^1.0.1",
-    "querystring": "^0.2.1",
+    "openai": "^4.20.0",
     "body-parser": "^1.20.2",
     "express-session": "^1.17.3",
-    "cookie-parser": "^1.4.6"
+    "cookie-parser": "^1.4.6",
+    "multer": "^1.4.5-lts.1",
+    "googleapis": "^128.0.0",
+    "microsoft-graph": "^2.0.0",
+    "node-cron": "^3.0.3",
+    "marked": "^9.1.0"
   },
   "devDependencies": {
     "nodemon": "^3.0.1"

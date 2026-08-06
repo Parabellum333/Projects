@@ -1,17 +1,29 @@
-<div class="error-page">
-  <div class="error-content">
-    <h1>⚠️ Eroare</h1>
-    <p class="error-message"><%= message || 'A apărut o eroare neașteptată' %></p>
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Eroare</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="dashboard">
+    <a href="/" class="back-link">← Înapoi la Dashboard</a>
     
-    <% if (typeof error !== 'undefined' && error) { %>
-      <div class="error-details">
-        <code><%= error %></code>
+    <header>
+      <h1>⚠️ Eroare</h1>
+    </header>
+
+    <main class="form-container">
+      <div class="error" style="display: block;">
+        <h3><%= message %></h3>
+        <p><%= error %></p>
       </div>
-    <% } %>
-    
-    <div class="error-actions">
-      <a href="/admin/dashboard" class="btn btn-primary">Înapoi la Dashboard</a>
-      <a href="/" class="btn btn-outline">Pagina Principală</a>
-    </div>
+    </main>
+
+    <footer>
+      <p>&copy; 2024 AI All-in-One Platform</p>
+    </footer>
   </div>
-</div>
+</body>
+</html>

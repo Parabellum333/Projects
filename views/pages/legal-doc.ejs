@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="dashboard">
+    <a href="/" class="back-link">← Înapoi la Dashboard</a>
+    <header><h1>⚖️ Legal Document Summarizer</h1><p>Rezumat documente legale în limbaj simplu</p></header>
+    <main class="form-container">
+      <div class="form-group">
+        <label for="documentName">Nume Document:</label>
+        <input type="text" id="documentName" placeholder="Ex: Contract de Muncă">
+      </div>
+      <div class="form-group">
+        <label for="documentText">Conținut Document:</label>
+        <textarea id="documentText" placeholder="Introdu textul documentului..."></textarea>
+      </div>
+      <button class="btn" onclick="summarize()">Rezumat</button>
+      <div id="result" class="result-container" style="display: none;">
+        <h3>Rezumat:</h3>
+        <div id="resultContent" class="result-content"></div>
+      </div>
+      <div id="loading" class="loading" style="display: none;">Se analizează...</div>
+      <div id="error" class="error" style="display: none;"></div>
+    </main>
+  </div>
+  <script>
+    async function summarize() {
+      const documentText = document.getElementById('documentText').value;
+      if (!documentText) { alert('Introdu conținutul'); return; }
+      document.getElementById('loading').style.display = 'block';
+      try {
+        const res = await fetch('/api/legal-doc/summarize', {
+          method: 'POST', headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({documentText, documentName: document.getElementById('documentName').value})
+        });
+        const data = await res.json();
+        if (data.success) {
+          document.getElementById('resultContent').textContent = data.summary;
+          document.getElementById('result').style.display = 'block';
+        } else {
+          document.getElementById('error').textContent = data.error;
+          document.getElementById('error').style.display = 'block';
+        }
+      } catch(e) { document.getElementById('error').textContent = e.message; document.getElementById('error').style.display = 'block'; }
+      document.getElementById('loading').style.display = 'none';
+    }
+  </script>
+</body>
+</html>

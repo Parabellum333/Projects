@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="dashboard">
+    <a href="/" class="back-link">← Înapoi la Dashboard</a>
+    <header><h1>📄 Resume & Cover Letter Builder</h1><p>Generează CV și scrisoare de intenție optimizate</p></header>
+    <main class="form-container">
+      <div class="form-group">
+        <label for="userData">Datele Tale (Experiență, Skills, Educație):</label>
+        <textarea id="userData" placeholder="Descrie experiența ta profesională..."></textarea>
+      </div>
+      <div class="form-group">
+        <label for="jobDescription">Descrierea Jobului (opțional):</label>
+        <textarea id="jobDescription" placeholder="Descrierea postului țintă..."></textarea>
+      </div>
+      <button class="btn" onclick="buildResume()">Generează CV</button>
+      <div id="result" class="result-container" style="display: none;">
+        <h3>CV Generat:</h3>
+        <div id="cvContent" class="result-content"></div>
+        <h3 style="margin-top:20px;">Scrisoare de Intenție:</h3>
+        <div id="coverLetterContent" class="result-content"></div>
+      </div>
+      <div id="loading" class="loading" style="display: none;">Se generează...</div>
+      <div id="error" class="error" style="display: none;"></div>
+    </main>
+  </div>
+  <script>
+    async function buildResume() {
+      const userData = document.getElementById('userData').value;
+      if (!userData) { alert('Introdu datele tale'); return; }
+      document.getElementById('loading').style.display = 'block';
+      try {
+        const res = await fetch('/api/resume-builder/build', {
+          method: 'POST', headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({userData, jobDescription: document.getElementById('jobDescription').value})
+        });
+        const data = await res.json();
+        if (data.success) {
+          document.getElementById('cvContent').textContent = data.cv;
+          document.getElementById('coverLetterContent').textContent = data.coverLetter;
+          document.getElementById('result').style.display = 'block';
+        } else {
+          document.getElementById('error').textContent = data.error;
+          document.getElementById('error').style.display = 'block';
+        }
+      } catch(e) { document.getElementById('error').textContent = e.message; document.getElementById('error').style.display = 'block'; }
+      document.getElementById('loading').style.display = 'none';
+    }
+  </script>
+</body>
+</html>
