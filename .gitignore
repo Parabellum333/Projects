@@ -2,38 +2,36 @@
 # Dependencies
 node_modules/
 
-# Logs
-*.log
-
 # Environment variables
 .env
 .env.local
-*.env.*
+.env.*
 
 # IDE files
 .vscode/
 .idea/
+
+# Logs
+*.log
+
+# Temporary files
+*.tmp
 *.swp
-*.swo
 
 # Build artifacts
 dist/
 build/
 target/
 
-# Python cache
+# Python specific (if any Python files exist in project)
 __pycache__/
 *.pyc
 *.pyo
 *.pyd
-
-# Temporary files
-*.tmp
-*.temp
-
-# OS files
-.DS_Store
-Thumbs.db
+.Python
+env/
+venv/
+.venv/
 
 # Coverage reports
 coverage/
@@ -45,6 +43,7 @@ htmlcov/
 *.sqlite
 *.sqlite3
 
-# Uploads directory (if it contains dynamic content)
-tiktok-scheduler/data/uploads/
+# OS generated files
+.DS_Store
+Thumbs.db
 ```
