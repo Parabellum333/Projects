@@ -1,0 +1,33 @@
+{
+  "name": "tiktok-comment-to-dm",
+  "version": "1.0.0",
+  "description": "TikTok bot that converts comments to DMs with lead tracking and dashboard",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js",
+    "dev": "nodemon app.js"
+  },
+  "keywords": [
+    "tiktok",
+    "bot",
+    "automation",
+    "comments",
+    "dm",
+    "leads"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.18.2",
+    "better-sqlite3": "^9.2.2",
+    "dotenv": "^16.3.1",
+    "axios": "^1.6.2",
+    "ejs": "^3.1.9",
+    "cors": "^2.8.5",
+    "helmet": "^7.1.0",
+    "express-rate-limit": "^7.1.5"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.2"
+  }
+}

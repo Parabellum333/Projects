@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %></title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h1>🎵 TikTok Bot</h1>
+                <p>Comment to DM</p>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="/" class="nav-item <%= currentPage === 'dashboard' ? 'active' : '' %>">
+                    <span class="nav-icon">📊</span>
+                    <span>Dashboard</span>
+                </a>
+                <a href="/leads" class="nav-item <%= currentPage === 'leads' ? 'active' : '' %>">
+                    <span class="nav-icon">👥</span>
+                    <span>Leads</span>
+                </a>
+                <a href="/comments" class="nav-item <%= currentPage === 'comments' ? 'active' : '' %>">
+                    <span class="nav-icon">💬</span>
+                    <span>Comments</span>
+                </a>
+                <a href="/settings" class="nav-item <%= currentPage === 'settings' ? 'active' : '' %>">
+                    <span class="nav-icon">⚙️</span>
+                    <span>Settings</span>
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <div id="bot-status" class="status-indicator">
+                    <span class="status-dot"></span>
+                    <span class="status-text">Offline</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="top-bar">
+                <h2><%= title.split(' - ')[0] %></h2>
+            </header>
+
+            <div class="content-wrapper">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Configurare Bot</h3>
+                    </div>
+                    <div class="card-body">
+                        <form id="settings-form" class="settings-form">
+                            <div class="form-group">
+                                <label for="video-id">Video ID (TikTok)</label>
+                                <input type="text" id="video-id" name="videoId" placeholder="Introdu ID-ul videoclipului">
+                                <small>ID-ul videoclipului pe care să monitorizezi comentariile</small>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="keywords">Keyword-uri (separate prin virgulă)</label>
+                                <input type="text" id="keywords" name="keywords" placeholder="vrei, preț, interesat, mai multe">
+                                <small>Cuvinte cheie pentru filtrarea comentariilor</small>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="dm-message">Mesaj DM</label>
+                                <textarea id="dm-message" name="dmMessage" rows="4" placeholder="Salut {username}! Mulțumim pentru interes..."></textarea>
+                                <small>Folosește {'{username}'} și {'{link}'} ca variabile</small>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="dm-link">Link Ofertă</label>
+                                <input type="url" id="dm-link" name="dmLink" placeholder="https://example.com/oferta">
+                                <small>Link-ul pe care îl vei trimite în DM</small>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="rate-limit">Rate Limit (DM-uri/oră)</label>
+                                <input type="number" id="rate-limit" name="rateLimit" min="1" max="50" value="5">
+                                <small>Numărul maxim de DM-uri pe oră</small>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="check-interval">Interval Verificare (secunde)</label>
+                                <input type="number" id="check-interval" name="checkInterval" min="30" value="60">
+                                <small>Cât de des să verifice comentarii noi</small>
+                            </div>
+
+                            <div class="form-actions">
+                                <button type="submit" class="btn btn-primary">💾 Salvează Configurația</button>
+                            </div>
+                        </form>
+
+                        <div class="info-box">
+                            <h4>ℹ️ Informații Importante</h4>
+                            <ul>
+                                <li>Pentru a obține Video ID, mergi la videoclipul TikTok și copiază ID-ul din URL</li>
+                                <li>Trebuie să ai un TikTok Developer Account și API credentials configurate în .env</li>
+                                <li>DM functionality necesită aprobare specială de la TikTok</li>
+                                <li>În modul development, DM-urile sunt simulate</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3>API Credentials</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="info-box warning">
+                            <p>Configurează variabilele de mediu în fișierul <code>.env</code>:</p>
+                            <pre><code>TIKTOK_CLIENT_KEY=your_client_key
+TIKTOK_CLIENT_SECRET=your_client_secret
+TIKTOK_ACCESS_TOKEN=your_access_token</code></pre>
+                            <p>Vezi <a href="https://developers.tiktok.com/" target="_blank">TikTok Developer Portal</a> pentru mai multe informații.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="/js/settings.js"></script>
+</body>
+</html>
