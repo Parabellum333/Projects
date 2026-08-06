@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Titluri Pending - Admin</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="navbar navbar-admin">
+    <div class="container">
+      <a href="/admin/dashboard" class="logo">🛡️ Admin Panel</a>
+      <div class="nav-links">
+        <a href="/admin/dashboard">Dashboard</a>
+        <a href="/admin/pending">Pending</a>
+        <a href="/admin/reports">Rapoarte</a>
+        <a href="/admin/all-videos">Videos</a>
+        <a href="/" target="_blank">Site</a>
+        <form method="POST" action="/logout" style="display: inline;">
+          <button type="submit" class="btn btn-logout">Logout</button>
+        </form>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <h1>⏳ Titluri în Așteptare (<%= titles.length %>)</h1>
+    
+    <% if (titles && titles.length > 0) { %>
+      <div class="pending-list">
+        <% titles.forEach(title => { %>
+          <div class="pending-card">
+            <div class="pending-info">
+              <h3><%= title.title %></h3>
+              <p class="video-ref">Video: <%= title.video_id %></p>
+              <p class="original-title">Original: <%= title.original_title || 'N/A' %></p>
+              <p class="meta">
+                Submit de: <%= title.submitted_by %> | 
+                Voturi: <%= title.votes %> | 
+                Data: <%= new Date(title.created_at).toLocaleDateString('ro-RO') %>
+              </p>
+            </div>
+            
+            <div class="pending-actions">
+              <button class="btn btn-success" onclick="approveTitle(<%= title.id %>)">
+                ✅ Aprobă
+              </button>
+              <button class="btn btn-danger" onclick="rejectTitle(<%= title.id %>)">
+                ❌ Respinge
+              </button>
+            </div>
+          </div>
+        <% }) %>
+      </div>
+    <% } else { %>
+      <p class="no-content">Nu există titluri în așteptare.</p>
+      <a href="/admin/dashboard" class="btn btn-secondary">Înapoi la Dashboard</a>
+    <% } %>
+  </main>
+
+  <script>
+    async function approveTitle(id) {
+      try {
+        const response = await fetch(`/admin/videos/${id}/approve`, {
+          method: 'POST'
+        });
+        
+        const data = await response.json();
+        
+        if (response.ok) {
+          alert('Titlu aprobat!');
+          location.reload();
+        } else {
+          alert(data.error || 'Eroare');
+        }
+      } catch (error) {
+        alert('Eroare de conexiune');
+      }
+    }
+
+    async function rejectTitle(id) {
+      try {
+        const response = await fetch(`/admin/videos/${id}/reject`, {
+          method: 'POST'
+        });
+        
+        const data = await response.json();
+        
+        if (response.ok) {
+          alert('Titlu respins!');
+          location.reload();
+        } else {
+          alert(data.error || 'Eroare');
+        }
+      } catch (error) {
+        alert('Eroare de conexiune');
+      }
+    }
+  </script>
+</body>
+</html>

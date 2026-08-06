@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Clickbait Replacer - Homepage</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container">
+      <a href="/" class="logo">🎯 Clickbait Replacer</a>
+      <div class="nav-links">
+        <a href="/">Home</a>
+        <a href="/submit">Submit Titlu</a>
+        <a href="/login">Admin Login</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <h1>📺 Videoclipuri Populare</h1>
+    
+    <% if (videos && videos.length > 0) { %>
+      <div class="video-grid">
+        <% videos.forEach(video => { %>
+          <div class="video-card">
+            <div class="video-thumbnail">
+              <img src="<%= video.original_thumbnail || 'https://img.youtube.com/vi/' + video.video_id + '/maxresdefault.jpg' %>" alt="<%= video.original_title %>">
+            </div>
+            <div class="video-info">
+              <h3><%= video.original_title || 'Video ' + video.video_id %></h3>
+              <p class="video-id">ID: <%= video.video_id %></p>
+              <p class="stats">
+                👁️ <%= video.views_count %> vizualizări | 
+                💡 <%= video.alt_count %> titluri alternative
+              </p>
+              <a href="/video/<%= video.video_id %>" class="btn btn-primary">Vezi Titluri</a>
+            </div>
+          </div>
+        <% }) %>
+      </div>
+    <% } else { %>
+      <p class="no-content">Nu există videoclipuri încă.</p>
+    <% } %>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>&copy; 2024 Clickbait Replacer. Toate drepturile rezervate.</p>
+    </div>
+  </footer>
+</body>
+</html>
