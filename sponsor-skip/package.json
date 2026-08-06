@@ -1,0 +1,30 @@
+{
+  "name": "sponsor-skip",
+  "version": "1.0.0",
+  "description": "Chrome extension and server for skipping sponsored segments in videos",
+  "main": "server/app.js",
+  "scripts": {
+    "start": "node server/app.js",
+    "dev": "nodemon server/app.js",
+    "init-db": "node server/init-db.js"
+  },
+  "keywords": [
+    "sponsor",
+    "skip",
+    "chrome-extension",
+    "youtube"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "bcrypt": "^6.0.0",
+    "better-sqlite3": "^9.2.2",
+    "cors": "^2.8.5",
+    "dotenv": "^16.3.1",
+    "ejs": "^3.1.9",
+    "express": "^4.18.2"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.2"
+  }
+}
