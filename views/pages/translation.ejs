@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="dashboard">
+    <a href="/" class="back-link">← Înapoi la Dashboard</a>
+    <header><h1>🌐 Translation & Localization</h1><p>Traduce și adaptează cultural conținut</p></header>
+    <main class="form-container">
+      <div class="form-group">
+        <label for="text">Text de Tradus:</label>
+        <textarea id="text" placeholder="Introdu textul..."></textarea>
+      </div>
+      <div class="form-group">
+        <label for="sourceLang">Limba Sursă:</label>
+        <select id="sourceLang">
+          <option value="ro">Română</option>
+          <option value="en">Engleză</option>
+          <option value="ru">Rusă</option>
+          <option value="fr">Franceză</option>
+          <option value="de">Germană</option>
+          <option value="es">Spaniolă</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="targetLang">Limba Țintă:</label>
+        <select id="targetLang">
+          <option value="en">Engleză</option>
+          <option value="ro">Română</option>
+          <option value="ru">Rusă</option>
+          <option value="fr">Franceză</option>
+          <option value="de">Germană</option>
+          <option value="es">Spaniolă</option>
+        </select>
+      </div>
+      <button class="btn" onclick="translate()">Traduce</button>
+      <div id="result" class="result-container" style="display: none;">
+        <h3>Traducere:</h3>
+        <div id="resultContent" class="result-content"></div>
+      </div>
+      <div id="loading" class="loading" style="display: none;">Se traduce...</div>
+      <div id="error" class="error" style="display: none;"></div>
+    </main>
+  </div>
+  <script>
+    async function translate() {
+      const text = document.getElementById('text').value;
+      if (!text) { alert('Introdu textul'); return; }
+      document.getElementById('loading').style.display = 'block';
+      try {
+        const res = await fetch('/api/translation/translate', {
+          method: 'POST', headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({text, sourceLang: document.getElementById('sourceLang').value, targetLang: document.getElementById('targetLang').value})
+        });
+        const data = await res.json();
+        if (data.success) {
+          document.getElementById('resultContent').textContent = data.translatedText;
+          document.getElementById('result').style.display = 'block';
+        } else {
+          document.getElementById('error').textContent = data.error;
+          document.getElementById('error').style.display = 'block';
+        }
+      } catch(e) { document.getElementById('error').textContent = e.message; document.getElementById('error').style.display = 'block'; }
+      document.getElementById('loading').style.display = 'none';
+    }
+  </script>
+</body>
+</html>

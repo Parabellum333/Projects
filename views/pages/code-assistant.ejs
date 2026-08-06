@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="dashboard">
+    <a href="/" class="back-link">← Înapoi la Dashboard</a>
+    <header><h1>💻 Code Assistant</h1><p>Completează, debughează și explică cod</p></header>
+    <main class="form-container">
+      <div class="form-group">
+        <label for="code">Cod:</label>
+        <textarea id="code" placeholder="Introdu codul aici..." style="font-family: monospace;"></textarea>
+      </div>
+      <div class="form-group">
+        <label for="language">Limbaj:</label>
+        <select id="language">
+          <option value="javascript">JavaScript</option>
+          <option value="python">Python</option>
+          <option value="java">Java</option>
+          <option value="cpp">C++</option>
+          <option value="typescript">TypeScript</option>
+          <option value="go">Go</option>
+          <option value="rust">Rust</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="operation">Operație:</label>
+        <select id="operation">
+          <option value="explain">Explică Codul</option>
+          <option value="complete">Completează Codul</option>
+          <option value="debug">Debughează</option>
+          <option value="optimize">Optimizează</option>
+          <option value="convert">Convertește</option>
+        </select>
+      </div>
+      <button class="btn" onclick="assistCode()">Asistență AI</button>
+      <div id="result" class="result-container" style="display: none;">
+        <h3>Rezultat:</h3>
+        <div id="resultContent" class="result-content" style="font-family: monospace;"></div>
+      </div>
+      <div id="loading" class="loading" style="display: none;">Se procesează...</div>
+      <div id="error" class="error" style="display: none;"></div>
+    </main>
+  </div>
+  <script>
+    async function assistCode() {
+      const code = document.getElementById('code').value;
+      if (!code) { alert('Introdu codul'); return; }
+      document.getElementById('loading').style.display = 'block';
+      try {
+        const res = await fetch('/api/code-assistant/assist', {
+          method: 'POST', headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({code, language: document.getElementById('language').value, operation: document.getElementById('operation').value})
+        });
+        const data = await res.json();
+        if (data.success) {
+          document.getElementById('resultContent').textContent = data.result;
+          document.getElementById('result').style.display = 'block';
+        } else {
+          document.getElementById('error').textContent = data.error;
+          document.getElementById('error').style.display = 'block';
+        }
+      } catch(e) { document.getElementById('error').textContent = e.message; document.getElementById('error').style.display = 'block'; }
+      document.getElementById('loading').style.display = 'none';
+    }
+  </script>
+</body>
+</html>

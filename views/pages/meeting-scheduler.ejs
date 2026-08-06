@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="dashboard">
+    <a href="/" class="back-link">← Înapoi la Dashboard</a>
+    <header><h1>📅 Meeting Scheduler</h1><p>Programează întâlniri automat</p></header>
+    <main class="form-container">
+      <div class="form-group">
+        <label for="title">Titlu Întâlnire:</label>
+        <input type="text" id="title" placeholder="Ex: Review Săptămânal">
+      </div>
+      <div class="form-group">
+        <label for="participants">Participanți (email-uri, separate prin virgulă):</label>
+        <input type="text" id="participants" placeholder="email1@ex.com, email2@ex.com">
+      </div>
+      <div class="form-group">
+        <label for="scheduledTime">Data și Ora:</label>
+        <input type="datetime-local" id="scheduledTime">
+      </div>
+      <div class="form-group">
+        <label for="duration">Durată (minute):</label>
+        <input type="number" id="duration" value="30" min="15" step="15">
+      </div>
+      <div class="form-group">
+        <label for="platform">Platformă:</label>
+        <select id="platform">
+          <option value="zoom">Zoom</option>
+          <option value="google">Google Meet</option>
+          <option value="teams">Microsoft Teams</option>
+        </select>
+      </div>
+      <button class="btn" onclick="scheduleMeeting()">Programează Întâlnire</button>
+      <div id="result" class="result-container" style="display: none;">
+        <h3>Întâlnire Programată:</h3>
+        <div id="resultContent" class="result-content"></div>
+      </div>
+      <div id="loading" class="loading" style="display: none;">Se programează...</div>
+      <div id="error" class="error" style="display: none;"></div>
+    </main>
+  </div>
+  <script>
+    async function scheduleMeeting() {
+      const title = document.getElementById('title').value;
+      const scheduledTime = document.getElementById('scheduledTime').value;
+      if (!title || !scheduledTime) { alert('Completează titlul și data'); return; }
+      const participants = document.getElementById('participants').value.split(',').map(e => e.trim());
+      document.getElementById('loading').style.display = 'block';
+      try {
+        const res = await fetch('/api/meeting-scheduler/schedule', {
+          method: 'POST', headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({title, participants, scheduledTime, duration: parseInt(document.getElementById('duration').value), platform: document.getElementById('platform').value})
+        });
+        const data = await res.json();
+        if (data.success) {
+          document.getElementById('resultContent').textContent = 'Link întâlnire: ' + data.meeting.meetingLink;
+          document.getElementById('result').style.display = 'block';
+        } else {
+          document.getElementById('error').textContent = data.error;
+          document.getElementById('error').style.display = 'block';
+        }
+      } catch(e) { document.getElementById('error').textContent = e.message; document.getElementById('error').style.display = 'block'; }
+      document.getElementById('loading').style.display = 'none';
+    }
+  </script>
+</body>
+</html>

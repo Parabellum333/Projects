@@ -1,126 +1,189 @@
 const sqlite3 = require('sqlite3').verbose();
 const path = require('path');
 
-const dbPath = process.env.DATABASE_PATH || path.join(__dirname, '../database.sqlite');
-const db = new sqlite3.Database(dbPath);
+const dbPath = path.join(__dirname, '../data/ai_platform.db');
+const db = new sqlite3.Database(dbPath, (err) => {
+  if (err) {
+    console.error('Error opening database:', err);
+  } else {
+    console.log('Connected to SQLite database');
+    initializeDatabase();
+  }
+});
 
-// Initialize database tables
-db.serialize(() => {
-  // Shops table
+function initializeDatabase() {
+  // Users table
   db.run(`
-    CREATE TABLE IF NOT EXISTS shops (
+    CREATE TABLE IF NOT EXISTS users (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
-      shop_domain TEXT UNIQUE NOT NULL,
-      access_token TEXT NOT NULL,
+      email TEXT UNIQUE NOT NULL,
+      password_hash TEXT NOT NULL,
+      name TEXT,
+      role TEXT DEFAULT 'user',
       created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
       updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
     )
   `);
 
-  // Carts table
+  // Projects table (for content repurposer)
   db.run(`
-    CREATE TABLE IF NOT EXISTS carts (
+    CREATE TABLE IF NOT EXISTS projects (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
-      shop_id INTEGER NOT NULL,
-      cart_id TEXT NOT NULL,
-      customer_email TEXT,
-      customer_name TEXT,
-      customer_phone TEXT,
-      items TEXT,
-      total_price REAL,
-      currency TEXT,
-      recovery_url TEXT,
-      status TEXT DEFAULT 'abandoned',
-      email_1_sent BOOLEAN DEFAULT 0,
-      email_2_sent BOOLEAN DEFAULT 0,
-      email_3_sent BOOLEAN DEFAULT 0,
-      sms_sent BOOLEAN DEFAULT 0,
-      email_1_sent_at DATETIME,
-      email_2_sent_at DATETIME,
-      email_3_sent_at DATETIME,
-      sms_sent_at DATETIME,
-      recovered BOOLEAN DEFAULT 0,
-      recovered_at DATETIME,
+      user_id INTEGER,
+      title TEXT NOT NULL,
+      content_type TEXT NOT NULL,
+      original_content TEXT,
+      generated_content TEXT,
+      status TEXT DEFAULT 'pending',
       created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-      updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-      FOREIGN KEY (shop_id) REFERENCES shops(id)
+      FOREIGN KEY (user_id) REFERENCES users(id)
     )
   `);
 
-  // Email templates table
+  // Leads table
   db.run(`
-    CREATE TABLE IF NOT EXISTS email_templates (
+    CREATE TABLE IF NOT EXISTS leads (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
-      shop_id INTEGER NOT NULL,
-      template_name TEXT NOT NULL,
-      subject TEXT NOT NULL,
-      body TEXT NOT NULL,
-      delay_hours INTEGER NOT NULL,
-      enabled BOOLEAN DEFAULT 1,
+      user_id INTEGER,
+      name TEXT,
+      company TEXT,
+      position TEXT,
+      source TEXT,
+      contact_info TEXT,
+      score INTEGER DEFAULT 0,
+      status TEXT DEFAULT 'new',
+      notes TEXT,
       created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-      updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-      FOREIGN KEY (shop_id) REFERENCES shops(id)
+      FOREIGN KEY (user_id) REFERENCES users(id)
     )
   `);
 
-  // SMS templates table
+  // Resumes table
   db.run(`
-    CREATE TABLE IF NOT EXISTS sms_templates (
+    CREATE TABLE IF NOT EXISTS resumes (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
-      shop_id INTEGER NOT NULL,
-      template_name TEXT NOT NULL,
-      body TEXT NOT NULL,
-      delay_hours INTEGER NOT NULL,
-      enabled BOOLEAN DEFAULT 1,
+      user_id INTEGER,
+      job_title TEXT,
+      experience TEXT,
+      skills TEXT,
+      education TEXT,
+      cv_content TEXT,
+      cover_letter TEXT,
       created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-      updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-      FOREIGN KEY (shop_id) REFERENCES shops(id)
+      FOREIGN KEY (user_id) REFERENCES users(id)
     )
   `);
 
-  // Email logs table
+  // Meetings table
   db.run(`
-    CREATE TABLE IF NOT EXISTS email_logs (
+    CREATE TABLE IF NOT EXISTS meetings (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
-      cart_id INTEGER NOT NULL,
-      template_id INTEGER,
-      status TEXT NOT NULL,
-      error_message TEXT,
-      sent_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-      FOREIGN KEY (cart_id) REFERENCES carts(id),
-      FOREIGN KEY (template_id) REFERENCES email_templates(id)
-    )
-  `);
-
-  // SMS logs table
-  db.run(`
-    CREATE TABLE IF NOT EXISTS sms_logs (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      cart_id INTEGER NOT NULL,
-      template_id INTEGER,
-      status TEXT NOT NULL,
-      error_message TEXT,
-      sent_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-      FOREIGN KEY (cart_id) REFERENCES carts(id),
-      FOREIGN KEY (template_id) REFERENCES sms_templates(id)
-    )
-  `);
-
-  // Settings table
-  db.run(`
-    CREATE TABLE IF NOT EXISTS settings (
-      id INTEGER PRIMARY KEY AUTOINCREMENT,
-      shop_id INTEGER NOT NULL,
-      setting_key TEXT NOT NULL,
-      setting_value TEXT,
+      user_id INTEGER,
+      title TEXT NOT NULL,
+      participants TEXT,
+      scheduled_time DATETIME,
+      duration INTEGER,
+      platform TEXT,
+      meeting_link TEXT,
+      status TEXT DEFAULT 'pending',
       created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-      updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-      FOREIGN KEY (shop_id) REFERENCES shops(id),
-      UNIQUE(shop_id, setting_key)
+      FOREIGN KEY (user_id) REFERENCES users(id)
     )
   `);
 
-  console.log('Database initialized successfully');
-});
+  // Social posts table
+  db.run(`
+    CREATE TABLE IF NOT EXISTS social_posts (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id INTEGER,
+      platform TEXT NOT NULL,
+      content TEXT,
+      image_url TEXT,
+      hashtags TEXT,
+      scheduled_time DATETIME,
+      status TEXT DEFAULT 'draft',
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      FOREIGN KEY (user_id) REFERENCES users(id)
+    )
+  `);
+
+  // Translations table
+  db.run(`
+    CREATE TABLE IF NOT EXISTS translations (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id INTEGER,
+      source_text TEXT NOT NULL,
+      source_lang TEXT,
+      target_lang TEXT NOT NULL,
+      translated_text TEXT,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      FOREIGN KEY (user_id) REFERENCES users(id)
+    )
+  `);
+
+  // Legal documents table
+  db.run(`
+    CREATE TABLE IF NOT EXISTS legal_documents (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id INTEGER,
+      document_name TEXT,
+      document_type TEXT,
+      original_text TEXT,
+      summary TEXT,
+      key_points TEXT,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      FOREIGN KEY (user_id) REFERENCES users(id)
+    )
+  `);
+
+  // Products table (e-commerce)
+  db.run(`
+    CREATE TABLE IF NOT EXISTS products (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id INTEGER,
+      product_name TEXT NOT NULL,
+      platform TEXT,
+      features TEXT,
+      description TEXT,
+      seo_keywords TEXT,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      FOREIGN KEY (user_id) REFERENCES users(id)
+    )
+  `);
+
+  // Emails table
+  db.run(`
+    CREATE TABLE IF NOT EXISTS emails (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id INTEGER,
+      email_address TEXT,
+      subject TEXT,
+      category TEXT,
+      priority TEXT,
+      original_content TEXT,
+      generated_response TEXT,
+      status TEXT DEFAULT 'unread',
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      FOREIGN KEY (user_id) REFERENCES users(id)
+    )
+  `);
+
+  // Code snippets table
+  db.run(`
+    CREATE TABLE IF NOT EXISTS code_snippets (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id INTEGER,
+      language TEXT NOT NULL,
+      code_input TEXT,
+      code_output TEXT,
+      operation_type TEXT,
+      explanation TEXT,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      FOREIGN KEY (user_id) REFERENCES users(id)
+    )
+  `);
+
+  console.log('Database tables initialized');
+}
 
 module.exports = db;
