@@ -3,7 +3,7 @@
 node_modules/
 
 # Database
-database/trends.db
+database.sqlite
 
 # Environment
 .env
@@ -27,24 +27,34 @@ dist/
 build/
 target/
 
-# Python (if any Python files are added later)
+# Python
 __pycache__/
 *.pyc
 *.pyo
 *.pyd
+*.py~
+.Python
+env/
+venv/
+.venv/
+.ENV
+pip-log.txt
+pip-delete-this-directory.txt
 
 # Coverage reports
 coverage/
 htmlcov/
 .coverage
 
-# MyPy cache
+# Testing
 .mypy_cache/
-
-# Pytest cache
 .pytest_cache/
+.nyc_output
+coverage/lcov-report
 
 # OS generated files
 .DS_Store
 Thumbs.db
+ehthumbs.db
+Icon?
 ```
