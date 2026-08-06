@@ -1,0 +1,177 @@
+<div class="dashboard-header">
+  <h1>📊 Dashboard</h1>
+  <% if (typeof user !== 'undefined' && user) { %>
+    <div class="user-info">
+      <img src="<%= user.avatarUrl || '/public/img/default-avatar.png' %>" alt="Avatar" class="avatar">
+      <span><%= user.displayName || user.username %></span>
+    </div>
+  <% } %>
+</div>
+
+<% if (typeof error !== 'undefined' && error) { %>
+  <div class="alert alert-error"><%= error %></div>
+<% } %>
+
+<div class="kpi-grid">
+  <div class="kpi-card">
+    <div class="kpi-icon">👁️</div>
+    <div class="kpi-content">
+      <h3>Vizualizări Totale</h3>
+      <p class="kpi-value"><%= analytics?.total_views?.toLocaleString() || '0' %></p>
+      <span class="kpi-label">(ultimele 30 zile)</span>
+    </div>
+  </div>
+
+  <div class="kpi-card">
+    <div class="kpi-icon">❤️</div>
+    <div class="kpi-content">
+      <h3>Like-uri Totale</h3>
+      <p class="kpi-value"><%= analytics?.total_likes?.toLocaleString() || '0' %></p>
+      <span class="kpi-label">(ultimele 30 zile)</span>
+    </div>
+  </div>
+
+  <div class="kpi-card">
+    <div class="kpi-icon">💬</div>
+    <div class="kpi-content">
+      <h3>Comentarii</h3>
+      <p class="kpi-value"><%= analytics?.total_comments?.toLocaleString() || '0' %></p>
+      <span class="kpi-label">(ultimele 30 zile)</span>
+    </div>
+  </div>
+
+  <div class="kpi-card">
+    <div class="kpi-icon">📈</div>
+    <div class="kpi-content">
+      <h3>Engagement Rate</h3>
+      <p class="kpi-value"><%= (analytics?.avg_engagement_rate || 0).toFixed(2) %>%</p>
+      <span class="kpi-label">(media)</span>
+    </div>
+  </div>
+
+  <div class="kpi-card">
+    <div class="kpi-icon">👥</div>
+    <div class="kpi-content">
+      <h3>Followeri</h3>
+      <p class="kpi-value"><%= analytics?.max_followers?.toLocaleString() || userStats?.follower_count?.toLocaleString() || '0' %></p>
+      <span class="kpi-label">Total</span>
+    </div>
+  </div>
+
+  <div class="kpi-card">
+    <div class="kpi-icon">🎬</div>
+    <div class="kpi-content">
+      <h3>Postări</h3>
+      <p class="kpi-value"><%= totalPosts %></p>
+      <span class="kpi-label"><%= scheduledPosts %> programate, <%= publishedPosts %> publicate</span>
+    </div>
+  </div>
+</div>
+
+<div class="dashboard-sections">
+  <section class="dashboard-section">
+    <h2>📈 Evoluție Vizualizări (7 zile)</h2>
+    <div class="chart-container">
+      <% if (dailyAnalytics && dailyAnalytics.length > 0) { %>
+        <div class="bar-chart">
+          <% dailyAnalytics.forEach(day => { %>
+            <div class="bar-item">
+              <div class="bar" style="height: <%= Math.min((day.views / (Math.max(...dailyAnalytics.map(d => d.views)) || 1)) * 200, 200) %>px"></div>
+              <span class="bar-label"><%= new Date(day.date).toLocaleDateString('ro-RO', { day: 'numeric', month: 'short' }) %></span>
+              <span class="bar-value"><%= day.views?.toLocaleString() || '0' %></span>
+            </div>
+          <% }) %>
+        </div>
+      <% } else { %>
+        <p class="no-data">Nu există date disponibile pentru grafic</p>
+      <% } %>
+    </div>
+  </section>
+
+  <section class="dashboard-section">
+    <h2>🎬 Postări Recente</h2>
+    <div class="posts-table-container">
+      <% if (posts && posts.length > 0) { %>
+        <table class="posts-table">
+          <thead>
+            <tr>
+              <th>Descriere</th>
+              <th>Data Programată</th>
+              <th>Status</th>
+              <th>Acțiuni</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% posts.slice(0, 10).forEach(post => { %>
+              <tr>
+                <td><%= (post.description || 'Fără descriere').substring(0, 50) %><%= post.description?.length > 50 ? '...' : '' %></td>
+                <td><%= new Date(post.scheduled_time).toLocaleDateString('ro-RO') %></td>
+                <td>
+                  <span class="status-badge status-<%= post.status %>">
+                    <%= post.status === 'scheduled' ? '📅 Programat' : 
+                        post.status === 'published' ? '✅ Publicat' : 
+                        post.status === 'failed' ? '❌ Eșuat' : post.status %>
+                  </span>
+                </td>
+                <td>
+                  <% if (post.status === 'scheduled') { %>
+                    <button class="btn-small btn-publish" onclick="publishPost(<%= post.id %>)">Publică acum</button>
+                    <button class="btn-small btn-delete" onclick="deletePost(<%= post.id %>)">Șterge</button>
+                  <% } else if (post.status === 'failed') { %>
+                    <button class="btn-small btn-retry" onclick="publishPost(<%= post.id %>)">Încearcă din nou</button>
+                  <% } %>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+        <% if (posts.length > 10) { %>
+          <p class="show-more"><a href="/posts">Vezi toate postările (<%= posts.length %>)</a></p>
+        <% } %>
+      <% } else { %>
+        <p class="no-data">Nu ai postări încă. <a href="/posts">Programează prima ta postare</a></p>
+      <% } %>
+    </div>
+  </section>
+</div>
+
+<script>
+async function deletePost(postId) {
+  if (!confirm('Ești sigur că vrei să ștergi această postare?')) return;
+  
+  try {
+    const response = await fetch(`/posts/${postId}`, {
+      method: 'DELETE'
+    });
+    
+    if (response.ok) {
+      location.reload();
+    } else {
+      alert('Eroare la ștergerea postării');
+    }
+  } catch (error) {
+    alert('Eroare: ' + error.message);
+  }
+}
+
+async function publishPost(postId) {
+  if (!confirm('Publici această postare acum?')) return;
+  
+  try {
+    const response = await fetch(`/posts/${postId}/publish`, {
+      method: 'POST'
+    });
+    
+    const result = await response.json();
+    
+    if (result.success) {
+      alert('Postarea a fost publicată cu succes!');
+      location.reload();
+    } else {
+      alert('Eroare: ' + result.error);
+    }
+  } catch (error) {
+    alert('Eroare: ' + error.message);
+  }
+}
+</script>

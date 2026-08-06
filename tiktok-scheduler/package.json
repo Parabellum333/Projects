@@ -1,0 +1,37 @@
+{
+  "name": "tiktok-scheduler",
+  "version": "1.0.0",
+  "description": "TikTok post scheduling and analytics web application",
+  "main": "backend/server.js",
+  "scripts": {
+    "start": "node backend/server.js",
+    "dev": "nodemon backend/server.js"
+  },
+  "keywords": [
+    "tiktok",
+    "scheduler",
+    "analytics",
+    "social-media"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.18.2",
+    "ejs": "^3.1.9",
+    "better-sqlite3": "^9.2.2",
+    "dotenv": "^16.3.1",
+    "axios": "^1.6.2",
+    "express-session": "^1.17.3",
+    "passport": "^0.7.0",
+    "passport-oauth2": "^1.7.0",
+    "node-cron": "^3.0.3",
+    "nodemailer": "^6.9.7",
+    "pdfkit": "^0.14.0",
+    "multer": "^1.4.5-lts.1",
+    "uuid": "^9.0.1",
+    "bcryptjs": "^2.4.3"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.2"
+  }
+}
