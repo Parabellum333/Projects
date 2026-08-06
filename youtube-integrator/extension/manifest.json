@@ -1,14 +1,13 @@
 {
   "manifest_version": 3,
-  "name": "YouTube Integrator",
+  "name": "YouTube AI Summarizer",
   "version": "1.0.0",
-  "description": "All-in-one YouTube enhancement with 10 powerful features: SEO Analytics, AI Summaries, SponsorBlock, DeArrow, Shorts Killer, and more!",
+  "description": "Chrome extension for AI-powered YouTube video summaries with 5-7 key points",
   "permissions": [
     "storage",
     "tabs",
     "activeTab",
-    "scripting",
-    "cookies"
+    "scripting"
   ],
   "host_permissions": [
     "*://www.youtube.com/*",
@@ -21,26 +20,26 @@
   "content_scripts": [
     {
       "matches": ["*://www.youtube.com/*", "*://youtube.com/*"],
-      "js": ["scripts/content.js"],
-      "run_at": "document_start"
+      "js": ["scripts/content.js", "scripts/sidebar.js"],
+      "run_at": "document_end"
     }
   ],
   "action": {
     "default_popup": "popup/popup.html",
     "default_icon": {
-      "16": "icons/icon16.png",
-      "48": "icons/icon48.png",
-      "128": "icons/icon128.png"
+      "16": "icons/icon16.svg",
+      "48": "icons/icon48.svg",
+      "128": "icons/icon128.svg"
     }
   },
   "icons": {
-    "16": "icons/icon16.png",
-    "48": "icons/icon48.png",
-    "128": "icons/icon128.png"
+    "16": "icons/icon16.svg",
+    "48": "icons/icon48.svg",
+    "128": "icons/icon128.svg"
   },
   "web_accessible_resources": [
     {
-      "resources": ["scripts/*.js"],
+      "resources": ["scripts/*.js", "icons/*.svg"],
       "matches": ["*://www.youtube.com/*", "*://youtube.com/*"]
     }
   ]
