@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TikTok Live Overlay</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Container principal -->
+    <div id="overlay-container">
+        
+        <!-- Chat Messages -->
+        <div id="chat-container" class="hidden">
+            <div class="chat-header">Chat</div>
+            <div id="chat-messages"></div>
+        </div>
+
+        <!-- Gift Notifications -->
+        <div id="gift-container"></div>
+
+        <!-- Follower Notifications -->
+        <div id="follower-notification" class="notification hidden">
+            <div class="notification-icon">👤</div>
+            <div class="notification-text">
+                <span id="follower-name"></span> te-a urmărit!
+            </div>
+        </div>
+
+        <!-- Like Animation -->
+        <div id="like-container"></div>
+
+        <!-- Trivia Game -->
+        <div id="trivia-container" class="game-container hidden">
+            <h2>🎯 TRIVIA</h2>
+            <div id="trivia-question"></div>
+            <div id="trivia-timer"></div>
+            <div id="trivia-answers"></div>
+        </div>
+
+        <!-- Poll -->
+        <div id="poll-container" class="game-container hidden">
+            <h2>📊 SONDaj</h2>
+            <div id="poll-question"></div>
+            <div id="poll-options"></div>
+            <div id="poll-results" class="hidden"></div>
+        </div>
+
+        <!-- Click Game -->
+        <div id="click-game-container" class="game-container hidden">
+            <h2>⭐ CLICK PE STEA</h2>
+            <div id="star-button" class="star-button">⭐</div>
+            <div id="click-count">Clicks: 0</div>
+            <div id="leaderboard"></div>
+        </div>
+
+        <!-- Recent Interactions -->
+        <div id="interactions-panel">
+            <h3>Interacțiuni Recente</h3>
+            <ul id="interactions-list"></ul>
+        </div>
+
+        <!-- Viewer Count -->
+        <div id="viewer-stats">
+            <span id="viewer-count">👁️ 0</span>
+            <span id="like-count">❤️ 0</span>
+        </div>
+
+    </div>
+
+    <script src="overlay.js"></script>
+</body>
+</html>

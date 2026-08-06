@@ -1,0 +1,413 @@
+/* Reset și stiluri de bază */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: transparent; /* Transparent pentru OBS */
+    overflow: hidden;
+    color: #fff;
+}
+
+#overlay-container {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    pointer-events: none; /* Permite click-through în OBS */
+}
+
+/* Utility Classes */
+.hidden {
+    display: none !important;
+}
+
+/* Chat Container */
+#chat-container {
+    position: absolute;
+    bottom: 20px;
+    left: 20px;
+    width: 350px;
+    max-height: 400px;
+    background: rgba(0, 0, 0, 0.7);
+    border-radius: 10px;
+    padding: 15px;
+    backdrop-filter: blur(5px);
+    pointer-events: auto;
+}
+
+.chat-header {
+    font-size: 18px;
+    font-weight: bold;
+    margin-bottom: 10px;
+    color: #fe2c55;
+    border-bottom: 2px solid #fe2c55;
+    padding-bottom: 5px;
+}
+
+#chat-messages {
+    max-height: 300px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.chat-message {
+    background: rgba(255, 255, 255, 0.1);
+    padding: 8px 12px;
+    border-radius: 8px;
+    animation: slideInLeft 0.3s ease-out;
+}
+
+.chat-username {
+    color: #fe2c55;
+    font-weight: bold;
+    margin-right: 5px;
+}
+
+.chat-text {
+    color: #fff;
+}
+
+@keyframes slideInLeft {
+    from {
+        opacity: 0;
+        transform: translateX(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+/* Gift Notifications */
+#gift-container {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-width: 400px;
+}
+
+.gift-notification {
+    background: linear-gradient(135deg, #fe2c55 0%, #ff6b6b 100%);
+    padding: 15px 20px;
+    border-radius: 10px;
+    animation: slideInRight 0.5s ease-out, fadeOut 0.5s ease-in 4.5s forwards;
+    box-shadow: 0 4px 15px rgba(254, 44, 85, 0.4);
+}
+
+.gift-username {
+    font-weight: bold;
+    font-size: 16px;
+}
+
+.gift-info {
+    font-size: 14px;
+    opacity: 0.9;
+}
+
+@keyframes slideInRight {
+    from {
+        opacity: 0;
+        transform: translateX(100px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes fadeOut {
+    to {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+}
+
+/* Follower Notification */
+.notification {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: linear-gradient(135deg, #25f4ee 0%, #00d4ff 100%);
+    padding: 30px 50px;
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    animation: popIn 0.5s ease-out, fadeOut 0.5s ease-in 3s forwards;
+    box-shadow: 0 8px 30px rgba(37, 244, 238, 0.5);
+    z-index: 1000;
+}
+
+.notification-icon {
+    font-size: 48px;
+}
+
+.notification-text {
+    font-size: 24px;
+    font-weight: bold;
+}
+
+@keyframes popIn {
+    0% {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(0.5);
+    }
+    70% {
+        transform: translate(-50%, -50%) scale(1.1);
+    }
+    100% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1);
+    }
+}
+
+/* Like Animation */
+#like-container {
+    position: absolute;
+    right: 20px;
+    bottom: 100px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.like-heart {
+    font-size: 32px;
+    animation: floatUp 1.5s ease-out forwards;
+}
+
+@keyframes floatUp {
+    0% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+    100% {
+        opacity: 0;
+        transform: translateY(-200px) scale(1.5);
+    }
+}
+
+/* Game Containers */
+.game-container {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: rgba(0, 0, 0, 0.85);
+    padding: 40px;
+    border-radius: 20px;
+    text-align: center;
+    min-width: 500px;
+    backdrop-filter: blur(10px);
+    border: 3px solid #fe2c55;
+    z-index: 500;
+}
+
+.game-container h2 {
+    font-size: 36px;
+    margin-bottom: 20px;
+    color: #fe2c55;
+    text-shadow: 0 0 20px rgba(254, 44, 85, 0.5);
+}
+
+/* Trivia Game */
+#trivia-question {
+    font-size: 24px;
+    margin-bottom: 20px;
+    padding: 20px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+}
+
+#trivia-timer {
+    font-size: 20px;
+    color: #25f4ee;
+    margin-bottom: 20px;
+}
+
+#trivia-answers {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+}
+
+.trivia-answer {
+    background: rgba(255, 255, 255, 0.1);
+    padding: 15px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s;
+    pointer-events: auto;
+}
+
+.trivia-answer:hover {
+    background: rgba(254, 44, 85, 0.5);
+    transform: scale(1.05);
+}
+
+/* Poll */
+#poll-options {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.poll-option {
+    background: rgba(255, 255, 255, 0.1);
+    padding: 15px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+    pointer-events: auto;
+}
+
+.poll-option:hover {
+    background: rgba(37, 244, 238, 0.3);
+}
+
+.poll-bar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 100%;
+    background: rgba(37, 244, 238, 0.3);
+    transition: width 0.5s ease;
+    z-index: 0;
+}
+
+.poll-text {
+    position: relative;
+    z-index: 1;
+}
+
+/* Click Game */
+.star-button {
+    font-size: 120px;
+    cursor: pointer;
+    user-select: none;
+    animation: pulse 0.5s infinite alternate;
+    pointer-events: auto;
+    transition: transform 0.1s;
+}
+
+.star-button:active {
+    transform: scale(0.9);
+}
+
+@keyframes pulse {
+    from {
+        transform: scale(1);
+    }
+    to {
+        transform: scale(1.1);
+    }
+}
+
+#click-count {
+    font-size: 28px;
+    margin: 20px 0;
+    color: #25f4ee;
+}
+
+#leaderboard {
+    margin-top: 20px;
+    text-align: left;
+}
+
+.leaderboard-entry {
+    background: rgba(255, 255, 255, 0.1);
+    padding: 10px 15px;
+    margin: 5px 0;
+    border-radius: 5px;
+    display: flex;
+    justify-content: space-between;
+}
+
+/* Interactions Panel */
+#interactions-panel {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    background: rgba(0, 0, 0, 0.7);
+    padding: 15px;
+    border-radius: 10px;
+    max-width: 300px;
+    backdrop-filter: blur(5px);
+}
+
+#interactions-panel h3 {
+    font-size: 16px;
+    margin-bottom: 10px;
+    color: #fe2c55;
+}
+
+#interactions-list {
+    list-style: none;
+    max-height: 200px;
+    overflow-y: auto;
+}
+
+#interactions-list li {
+    padding: 5px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    font-size: 14px;
+    animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+/* Viewer Stats */
+#viewer-stats {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    background: rgba(0, 0, 0, 0.7);
+    padding: 10px 20px;
+    border-radius: 20px;
+    display: flex;
+    gap: 20px;
+    backdrop-filter: blur(5px);
+}
+
+#viewer-stats span {
+    font-size: 16px;
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #fe2c55;
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #ff6b6b;
+}
