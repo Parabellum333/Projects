@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Instagram Story Bot - Dashboard</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="dashboard">
+    <nav class="navbar">
+      <div class="nav-brand">📸 Instagram Story Bot</div>
+      <ul class="nav-links">
+        <li><a href="/" class="active">Dashboard</a></li>
+        <li><a href="/interactions">Interactions</a></li>
+        <li><a href="/stats">Statistics</a></li>
+        <li><a href="/settings">Settings</a></li>
+      </ul>
+    </nav>
+
+    <main class="main-content">
+      <h1>Dashboard Overview</h1>
+      
+      <div class="stats-grid">
+        <div class="stat-card">
+          <h3>Total Interactions</h3>
+          <p class="stat-value"><%= stats.totalInteractions %></p>
+        </div>
+        <div class="stat-card">
+          <h3>Story Mentions</h3>
+          <p class="stat-value"><%= stats.mentions %></p>
+        </div>
+        <div class="stat-card">
+          <h3>Story Replies</h3>
+          <p class="stat-value"><%= stats.replies %></p>
+        </div>
+        <div class="stat-card">
+          <h3>Responses Sent</h3>
+          <p class="stat-value"><%= stats.responsesSent %></p>
+        </div>
+        <div class="stat-card">
+          <h3>Unique Users</h3>
+          <p class="stat-value"><%= stats.uniqueUsers %></p>
+        </div>
+      </div>
+
+      <div class="quick-actions">
+        <h2>Quick Actions</h2>
+        <button id="checkBtn" class="btn btn-primary">Check for New Interactions</button>
+        <button id="startBotBtn" class="btn btn-success">Start Auto-Response</button>
+        <button id="stopBotBtn" class="btn btn-danger">Stop Auto-Response</button>
+      </div>
+
+      <div class="recent-activity">
+        <h2>Recent Activity</h2>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Username</th>
+              <th>Type</th>
+              <th>Response Sent</th>
+              <th>Date</th>
+            </tr>
+          </thead>
+          <tbody id="recentActivityBody">
+            <!-- Populated by JavaScript -->
+          </tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+
+  <script src="/js/dashboard.js"></script>
+</body>
+</html>

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Interactions - Instagram Story Bot</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="dashboard">
+    <nav class="navbar">
+      <div class="nav-brand">📸 Instagram Story Bot</div>
+      <ul class="nav-links">
+        <li><a href="/">Dashboard</a></li>
+        <li><a href="/interactions" class="active">Interactions</a></li>
+        <li><a href="/stats">Statistics</a></li>
+        <li><a href="/settings">Settings</a></li>
+      </ul>
+    </nav>
+
+    <main class="main-content">
+      <h1>All Interactions</h1>
+      <p>Total: <%= total %> interactions</p>
+
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Username</th>
+            <th>Type</th>
+            <th>Story ID</th>
+            <th>Message</th>
+            <th>Response Sent</th>
+            <th>Response Message</th>
+            <th>Date</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% interactions.forEach(interaction => { %>
+            <tr>
+              <td><%= interaction.id %></td>
+              <td>@<%= interaction.username %></td>
+              <td><span class="badge badge-<%= interaction.interaction_type %>"><%= interaction.interaction_type %></span></td>
+              <td><%= interaction.story_id || 'N/A' %></td>
+              <td><%= interaction.message || '-' %></td>
+              <td><%= interaction.response_sent ? '✅ Yes' : '❌ No' %></td>
+              <td><%= interaction.response_message || '-' %></td>
+              <td><%= new Date(interaction.created_at).toLocaleString() %></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+
+      <div class="pagination">
+        <% if (offset > 0) { %>
+          <a href="/interactions?limit=<%= limit %>&offset=<%= offset - limit %>" class="btn">Previous</a>
+        <% } %>
+        <% if (interactions.length === limit) { %>
+          <a href="/interactions?limit=<%= limit %>&offset=<%= offset + limit %>" class="btn">Next</a>
+        <% } %>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

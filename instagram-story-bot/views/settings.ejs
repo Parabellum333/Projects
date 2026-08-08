@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Settings - Instagram Story Bot</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="dashboard">
+    <nav class="navbar">
+      <div class="nav-brand">📸 Instagram Story Bot</div>
+      <ul class="nav-links">
+        <li><a href="/">Dashboard</a></li>
+        <li><a href="/interactions">Interactions</a></li>
+        <li><a href="/stats">Statistics</a></li>
+        <li><a href="/settings" class="active">Settings</a></li>
+      </ul>
+    </nav>
+
+    <main class="main-content">
+      <h1>Bot Settings</h1>
+
+      <div class="settings-form">
+        <div class="form-group">
+          <label for="auto_response_enabled">Auto-Response Enabled</label>
+          <select id="auto_response_enabled" name="auto_response_enabled">
+            <option value="true" <%= settings.auto_response_enabled === 'true' ? 'selected' : '' %>>Yes</option>
+            <option value="false" <%= settings.auto_response_enabled === 'false' ? 'selected' : '' %>>No</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="response_message">Response Message Template</label>
+          <textarea id="response_message" name="response_message" rows="4"><%= settings.response_message %></textarea>
+          <small>Use {username} as a placeholder for the user's name</small>
+        </div>
+
+        <button id="saveSettingsBtn" class="btn btn-primary">Save Settings</button>
+        <span id="saveStatus" class="status-message"></span>
+      </div>
+
+      <div class="webhook-info">
+        <h2>Webhook Configuration</h2>
+        <p>To receive real-time notifications from Instagram, configure your webhook in the Facebook Developer Dashboard:</p>
+        <code>https://your-domain.com/webhook</code>
+        <p>Subscribe to these fields:</p>
+        <ul>
+          <li><code>stories</code> - For story mentions</li>
+          <li><code>messages</code> - For story replies</li>
+        </ul>
+      </div>
+    </main>
+  </div>
+
+  <script src="/js/settings.js"></script>
+</body>
+</html>
