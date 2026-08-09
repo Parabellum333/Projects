@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PDF Chat AI</title>
+    <link rel="stylesheet" href="styles/popup.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📄 PDF Chat AI</h1>
+            <p class="subtitle">Discută cu AI despre PDF-urile tale</p>
+        </header>
+
+        <!-- Secțiunea de configurare API Key -->
+        <section id="api-config" class="config-section">
+            <div class="form-group">
+                <label for="api-key">OpenAI API Key:</label>
+                <input type="password" id="api-key" placeholder="sk-..." autocomplete="off">
+                <button id="save-api-key" class="btn btn-primary">Salvează</button>
+            </div>
+            <div class="status-message" id="api-status"></div>
+        </section>
+
+        <!-- Secțiunea de încărcare PDF -->
+        <section id="pdf-upload" class="upload-section">
+            <div class="file-drop-area" id="drop-zone">
+                <span class="fake-file-input">📁 Selectează PDF sau trage aici</span>
+                <input type="file" id="pdf-input" accept=".pdf" class="file-input">
+            </div>
+            <div id="pdf-info" class="pdf-info hidden">
+                <p><strong>PDF încărcat:</strong> <span id="pdf-name"></span></p>
+                <p><strong>Pagini:</strong> <span id="pdf-pages"></span></p>
+                <button id="clear-pdf" class="btn btn-danger">Șterge PDF</button>
+            </div>
+        </section>
+
+        <!-- Secțiunea de chat -->
+        <section id="chat-section" class="chat-section hidden">
+            <div id="chat-messages" class="chat-messages">
+                <!-- Mesajele vor fi adăugate dinamic -->
+            </div>
+            <div class="chat-input-area">
+                <textarea id="user-input" placeholder="Întreabă ceva despre PDF..." rows="2"></textarea>
+                <button id="send-message" class="btn btn-primary">Trimite</button>
+            </div>
+        </section>
+
+        <!-- Loading indicator -->
+        <div id="loading" class="loading hidden">
+            <div class="spinner"></div>
+            <p>Se procesează...</p>
+        </div>
+
+        <!-- Footer -->
+        <footer>
+            <button id="clear-conversation" class="btn btn-secondary">Șterge conversația</button>
+            <button id="export-conversation" class="btn btn-secondary">Exportă conversația</button>
+        </footer>
+    </div>
+
+    <script src="lib/pdf.min.js"></script>
+    <script src="scripts/popup.js"></script>
+</body>
+</html>
