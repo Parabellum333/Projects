@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Detalii Transformare - Content Transformer</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>📋 Detalii Transformare #<%= transformation.id %></h1>
+      <p>Conținut generat pe <%= new Date(transformation.created_at).toLocaleDateString('ro-RO', { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' }) %></p>
+    </header>
+
+    <nav class="navbar">
+      <div class="navbar-content">
+        <a href="/">📊 Dashboard</a>
+        <a href="/new" class="btn">✨ Transformare Nouă</a>
+      </div>
+    </nav>
+
+    <div class="card">
+      <div class="output-section">
+        <h2>📝 Conținut Original</h2>
+        <div class="output-content"><%= transformation.original_text %></div>
+      </div>
+
+      <div class="output-section">
+        <h2>🐦 Thread X (Twitter) - 10 Tweet-uri</h2>
+        <div class="output-content"><%= transformation.x_thread %></div>
+        <div class="actions">
+          <button onclick="copyToClipboard('<%= transformation.x_thread.replace(/'/g, "\\'") %>')" class="btn btn-secondary">📋 Copiază</button>
+        </div>
+      </div>
+
+      <div class="output-section">
+        <h2>📺 Script YouTube (3-5 minute)</h2>
+        <div class="output-content"><%= transformation.youtube_script %></div>
+        <div class="actions">
+          <button onclick="copyToClipboard('<%= transformation.youtube_script.replace(/'/g, "\\'") %>')" class="btn btn-secondary">📋 Copiază</button>
+        </div>
+      </div>
+
+      <div class="output-section">
+        <h2>💼 Postare LinkedIn</h2>
+        <div class="output-content"><%= transformation.linkedin_post %></div>
+        <div class="actions">
+          <button onclick="copyToClipboard('<%= transformation.linkedin_post.replace(/'/g, "\\'") %>')" class="btn btn-secondary">📋 Copiază</button>
+        </div>
+      </div>
+
+      <div class="output-section">
+        <h2>📱 Idee Instagram Reel</h2>
+        <div class="output-content"><%= transformation.instagram_reel %></div>
+        <div class="actions">
+          <button onclick="copyToClipboard('<%= transformation.instagram_reel.replace(/'/g, "\\'") %>')" class="btn btn-secondary">📋 Copiază</button>
+        </div>
+      </div>
+
+      <div class="actions" style="margin-top: 30px; padding-top: 20px; border-top: 2px solid #e0e0e0;">
+        <a href="/export/<%= transformation.id %>" class="btn btn-success">📥 Exportă ca Text</a>
+        <a href="/" class="btn btn-secondary">Înapoi la Dashboard</a>
+        <form action="/delete/<%= transformation.id %>" method="POST" style="display: inline;" onsubmit="return confirm('Ești sigur că vrei să ștergi această transformare?');">
+          <button type="submit" class="btn btn-danger">🗑️ Șterge</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function copyToClipboard(text) {
+      navigator.clipboard.writeText(text).then(() => {
+        alert('Conținut copiat în clipboard!');
+      }).catch(err => {
+        console.error('Eroare la copiere:', err);
+        alert('Eroare la copierea conținutului');
+      });
+    }
+  </script>
+</body>
+</html>

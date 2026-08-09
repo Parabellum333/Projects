@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Content Transformer - Dashboard</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🚀 Content Transformer</h1>
+      <p>Transformă conținutul în multiple formate pentru social media</p>
+    </header>
+
+    <nav class="navbar">
+      <div class="navbar-content">
+        <a href="/">📊 Dashboard</a>
+        <a href="/new" class="btn">✨ Transformare Nouă</a>
+      </div>
+    </nav>
+
+    <% if (transformations && transformations.length > 0) { %>
+      <div class="card">
+        <h2 style="margin-bottom: 20px; color: #667eea;">Istoric Transformări</h2>
+        <div class="grid">
+          <% transformations.forEach(item => { %>
+            <div class="transformation-item">
+              <h3>Transformare #<%= item.id %></h3>
+              <p><%= item.original_text.substring(0, 150) %><%= item.original_text.length > 150 ? '...' : '' %></p>
+              <small style="color: #999;">Creat: <%= new Date(item.created_at).toLocaleDateString('ro-RO') %></small>
+              <div class="actions" style="margin-top: 15px;">
+                <a href="/transformation/<%= item.id %>" class="btn btn-secondary" style="padding: 8px 16px; font-size: 0.9rem;">Vezi Detalii</a>
+              </div>
+            </div>
+          <% }) %>
+        </div>
+      </div>
+    <% } else { %>
+      <div class="empty-state">
+        <h2>Nicio transformare încă</h2>
+        <p>Începe prin a crea prima ta transformare de conținut!</p>
+        <a href="/new" class="btn btn-success">Creează Prima Transformare</a>
+      </div>
+    <% } %>
+  </div>
+</body>
+</html>
