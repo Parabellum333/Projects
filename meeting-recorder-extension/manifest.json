@@ -1,0 +1,56 @@
+{
+  "manifest_version": 3,
+  "name": "Meeting Recorder & Summarizer",
+  "version": "1.0.0",
+  "description": "Înregistrează și generează rezumate automate pentru întâlniri pe Zoom, Google Meet și Microsoft Teams folosind AI.",
+  "permissions": [
+    "activeTab",
+    "storage",
+    "scripting",
+    "tabs",
+    "alarms"
+  ],
+  "host_permissions": [
+    "*://*.zoom.us/*",
+    "*://*.google.com/*",
+    "*://*.microsoft.com/*",
+    "*://*.teams.microsoft.com/*",
+    "*://api.openai.com/*"
+  ],
+  "background": {
+    "service_worker": "background/service-worker.js",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "*://*.zoom.us/*",
+        "*://meet.google.com/*",
+        "*://*.microsoft.com/*",
+        "*://teams.microsoft.com/*"
+      ],
+      "js": ["content/content-script.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_popup": "popup/popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    },
+    "default_title": "Meeting Recorder"
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "web_accessible_resources": [
+    {
+      "resources": ["dashboard/*", "utils/*"],
+      "matches": ["<all_urls>"]
+    }
+  ]
+}

@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard - Meeting Recorder</title>
+  <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+  <div class="app">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="logo">
+        <h1>🎙️ Meeting Recorder</h1>
+      </div>
+      
+      <nav class="nav-menu">
+        <a href="#" class="nav-item active" data-view="meetings">
+          <span class="nav-icon">📋</span>
+          <span>Întâlniri</span>
+        </a>
+        <a href="#" class="nav-item" data-view="stats">
+          <span class="nav-icon">📊</span>
+          <span>Statistici</span>
+        </a>
+        <a href="#" class="nav-item" data-view="settings">
+          <span class="nav-icon">⚙️</span>
+          <span>Setări</span>
+        </a>
+      </nav>
+      
+      <div class="sidebar-footer">
+        <button id="btn-new-recording" class="btn btn-primary btn-block">
+          <span>➕</span> Întâlnire Nouă
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Header -->
+      <header class="header">
+        <h2 id="page-title">Istoric Întâlniri</h2>
+        <div class="header-actions">
+          <input type="text" id="search-input" class="search-input" placeholder="Caută întâlniri..." />
+          <select id="filter-platform" class="filter-select">
+            <option value="all">Toate Platformele</option>
+            <option value="zoom">Zoom</option>
+            <option value="google-meet">Google Meet</option>
+            <option value="teams">Microsoft Teams</option>
+          </select>
+        </div>
+      </header>
+
+      <!-- Meetings View -->
+      <section id="view-meetings" class="view active">
+        <div id="meetings-list" class="meetings-list">
+          <!-- Meeting cards vor fi adăugate aici dinamic -->
+        </div>
+        <div id="no-meetings" class="empty-state hidden">
+          <div class="empty-icon">📭</div>
+          <h3>Nicio întâlnire încă</h3>
+          <p>Începe prin a înregistra o întâlnire de pe Zoom, Google Meet sau Teams</p>
+        </div>
+      </section>
+
+      <!-- Stats View -->
+      <section id="view-stats" class="view">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon">📋</div>
+            <div class="stat-info">
+              <span class="stat-value" id="stat-total-meetings">0</span>
+              <span class="stat-label">Total Întâlniri</span>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">⏱️</div>
+            <div class="stat-info">
+              <span class="stat-value" id="stat-total-hours">0</span>
+              <span class="stat-label">Ore Înregistrate</span>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">📝</div>
+            <div class="stat-info">
+              <span class="stat-value" id="stat-total-transcriptions">0</span>
+              <span class="stat-label">Transcrieri Generate</span>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">📈</div>
+            <div class="stat-info">
+              <span class="stat-value" id="stat-avg-duration">0</span>
+              <span class="stat-label">Durată Medie (min)</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="chart-container">
+          <h3>Întâlniri pe Platforme</h3>
+          <div id="platform-chart" class="chart">
+            <!-- Chart va fi generat dinamic -->
+          </div>
+        </div>
+      </section>
+
+      <!-- Settings View -->
+      <section id="view-settings" class="view">
+        <div class="settings-container">
+          <div class="settings-section">
+            <h3>Configurare API OpenAI</h3>
+            <div class="form-group">
+              <label for="settings-api-key">Cheie API OpenAI:</label>
+              <input type="password" id="settings-api-key" placeholder="sk-..." />
+              <button id="btn-save-api-key" class="btn btn-primary">Salvează Cheia</button>
+              <p class="help-text">
+                Această cheie este folosită pentru transcriere (Whisper) și generare rezumat (GPT).
+                <a href="https://platform.openai.com/api-keys" target="_blank">Obține cheia aici</a>
+              </p>
+            </div>
+          </div>
+
+          <div class="settings-section">
+            <h3>Date și Confidențialitate</h3>
+            <div class="form-group">
+              <button id="btn-export-all" class="btn btn-secondary">
+                📥 Exportă Toate Datele
+              </button>
+              <button id="btn-clear-all" class="btn btn-danger">
+                🗑️ Șterge Toate Datele
+              </button>
+            </div>
+            <p class="help-text warning">
+              Atenție: Ștergerea datelor este permanentă și nu poate fi anulată!
+            </p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Meeting Detail Modal -->
+    <div id="meeting-modal" class="modal hidden">
+      <div class="modal-overlay"></div>
+      <div class="modal-content">
+        <button class="modal-close" id="modal-close">&times;</button>
+        
+        <div class="modal-header">
+          <h3 id="modal-title">Detalii Întâlnire</h3>
+          <span id="modal-platform" class="platform-badge">Zoom</span>
+        </div>
+        
+        <div class="modal-body">
+          <div class="meeting-meta">
+            <div class="meta-item">
+              <strong>Data:</strong>
+              <span id="modal-date">-</span>
+            </div>
+            <div class="meta-item">
+              <strong>Durata:</strong>
+              <span id="modal-duration">-</span>
+            </div>
+          </div>
+
+          <div class="tabs">
+            <button class="tab-btn active" data-tab="summary">Rezumat</button>
+            <button class="tab-btn" data-tab="transcription">Transcriere</button>
+            <button class="tab-btn" data-tab="audio">Audio</button>
+          </div>
+
+          <div class="tab-content">
+            <div id="tab-summary" class="tab-pane active">
+              <div id="modal-summary" class="content-area"></div>
+            </div>
+            <div id="tab-transcription" class="tab-pane">
+              <div id="modal-transcription" class="content-area"></div>
+            </div>
+            <div id="tab-audio" class="tab-pane">
+              <div id="modal-audio" class="audio-player">
+                <audio id="audio-element" controls></audio>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button id="btn-download" class="btn btn-secondary">
+            📥 Descarcă JSON
+          </button>
+          <button id="btn-delete-meeting" class="btn btn-danger">
+            🗑️ Șterge
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="dashboard.js"></script>
+</body>
+</html>

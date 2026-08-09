@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Meeting Recorder</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🎙️ Meeting Recorder</h1>
+      <p class="subtitle">Înregistrează și rezumă întâlnirile tale</p>
+    </header>
+
+    <section id="status-section" class="status-section">
+      <div id="status-indicator" class="status-indicator idle"></div>
+      <span id="status-text">Gata de înregistrare</span>
+    </section>
+
+    <section id="platform-info" class="platform-info">
+      <div class="platform-badge" id="platform-badge">
+        <span class="platform-icon">🌐</span>
+        <span id="platform-name">Detectez platforma...</span>
+      </div>
+    </section>
+
+    <section id="controls" class="controls">
+      <button id="btn-record" class="btn btn-primary">
+        <span class="btn-icon">⏺️</span>
+        <span id="btn-text">Începe Înregistrarea</span>
+      </button>
+    </section>
+
+    <section id="api-config" class="api-config">
+      <details>
+        <summary>⚙️ Configurare API OpenAI</summary>
+        <div class="config-content">
+          <label for="api-key">Cheie API OpenAI:</label>
+          <input type="password" id="api-key" placeholder="sk-..." />
+          <button id="btn-save-key" class="btn btn-small">Salvează</button>
+          <p class="help-text">
+            Cheia este stocată local în browser. 
+            <a href="https://platform.openai.com/api-keys" target="_blank">Obține cheia aici</a>
+          </p>
+        </div>
+      </details>
+    </section>
+
+    <section id="quick-stats" class="quick-stats">
+      <div class="stat">
+        <span class="stat-value" id="total-meetings">0</span>
+        <span class="stat-label">Meeting-uri</span>
+      </div>
+      <div class="stat">
+        <span class="stat-value" id="total-hours">0</span>
+        <span class="stat-label">Ore înregistrate</span>
+      </div>
+    </section>
+
+    <section id="last-meeting" class="last-meeting">
+      <h3>Ultima întâlnire</h3>
+      <div id="last-meeting-content" class="meeting-preview">
+        <p class="no-meetings">Nicio întâlnire încă</p>
+      </div>
+    </section>
+
+    <footer>
+      <button id="btn-dashboard" class="btn btn-secondary">
+        📊 Deschide Dashboard
+      </button>
+    </footer>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
