@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CV Builder - Creează CV Optimizat</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container">
+      <a href="/" class="logo">📄 CV Builder</a>
+      <ul class="nav-links">
+        <li><a href="/dashboard">Dashboard</a></li>
+        <li><a href="/cv">CV Builder</a></li>
+        <li><a href="/auth/logout">Logout</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="container main-content">
+    <h1>CV Builder</h1>
+    
+    <% if (error) { %>
+      <div class="alert alert-error"><%= error %></div>
+    <% } %>
+    
+    <% if (success) { %>
+      <div class="alert alert-success"><%= success %></div>
+    <% } %>
+
+    <div class="builder-container">
+      <!-- Pasul 1: Upload/Introducere CV -->
+      <section class="builder-step" id="step1">
+        <h2>Pasul 1: Încarcă sau Introdu CV-ul</h2>
+        <div class="upload-area">
+          <form id="cvUploadForm" enctype="multipart/form-data">
+            <div class="upload-options">
+              <div class="upload-file">
+                <label for="cvFile" class="file-upload-label">
+                  📤 Încarcă fișier PDF/TXT
+                </label>
+                <input type="file" id="cvFile" name="cvFile" accept=".pdf,.txt,.doc,.docx">
+                <p class="file-info" id="fileInfo"></p>
+              </div>
+              
+              <div class="divider">SAU</div>
+              
+              <div class="upload-text">
+                <textarea id="cvText" name="cvText" placeholder="Copiază și lipește CV-ul tău aici..." rows="10"></textarea>
+              </div>
+            </div>
+            <button type="submit" class="btn-primary" id="processCvBtn">Procesează CV</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- Pasul 2: Job Description -->
+      <section class="builder-step hidden" id="step2">
+        <h2>Pasul 2: Descrierea Jobului</h2>
+        <div class="job-description-area">
+          <form id="jobDescriptionForm">
+            <input type="hidden" id="cvId" name="cvId">
+            
+            <div class="form-group">
+              <label for="companyName">Nume Companie (opțional)</label>
+              <input type="text" id="companyName" name="companyName" placeholder="Ex: Google, Amazon...">
+            </div>
+            
+            <div class="form-group">
+              <label for="position">Poziție (opțional)</label>
+              <input type="text" id="position" name="position" placeholder="Ex: Software Engineer, Marketing Manager...">
+            </div>
+            
+            <div class="form-group">
+              <label for="jobDescription">Descrierea Jobului *</label>
+              <textarea id="jobDescription" name="jobDescription" placeholder="Copiază descrierea jobului aici..." rows="10" required></textarea>
+            </div>
+            
+            <div class="btn-group">
+              <button type="button" class="btn-secondary" id="extractKeywordsBtn">Extrage Keyword-uri</button>
+              <button type="submit" class="btn-primary">Optimizează CV-ul</button>
+            </div>
+          </form>
+          
+          <div id="keywordsResult" class="keywords-result hidden">
+            <h3>Keyword-uri Extrase:</h3>
+            <div id="keywordsList" class="keywords-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Pasul 3: Rezultat și Export -->
+      <section class="builder-step hidden" id="step3">
+        <h2>CV Optimizat</h2>
+        
+        <div class="result-tabs">
+          <button class="tab-btn active" data-tab="cv">CV Optimizat</button>
+          <button class="tab-btn" data-tab="cover-letter">Scrisoare de Intenție</button>
+        </div>
+        
+        <div class="tab-content" id="cvTab">
+          <div class="content-display">
+            <pre id="optimizedCvContent"></pre>
+          </div>
+          <div class="export-buttons">
+            <a href="#" class="btn-primary" id="exportCvPdf">📥 Export PDF</a>
+            <a href="#" class="btn-secondary" id="exportCvDocx">📥 Export DOCX</a>
+          </div>
+        </div>
+        
+        <div class="tab-content hidden" id="coverLetterTab">
+          <div class="cover-letter-form">
+            <div class="form-group">
+              <label for="clCompanyName">Nume Companie</label>
+              <input type="text" id="clCompanyName" placeholder="Ex: Google">
+            </div>
+            <div class="form-group">
+              <label for="clPosition">Poziție</label>
+              <input type="text" id="clPosition" placeholder="Ex: Software Engineer">
+            </div>
+            <button class="btn-primary" id="generateCoverLetterBtn">Generează Scrisoare</button>
+          </div>
+          
+          <div id="coverLetterResult" class="hidden">
+            <div class="content-display">
+              <pre id="coverLetterContent"></pre>
+            </div>
+            <div class="export-buttons">
+              <a href="#" class="btn-primary" id="exportClPdf">📥 Export PDF</a>
+              <a href="#" class="btn-secondary" id="exportClDocx">📥 Export DOCX</a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Istoric recent -->
+    <% if (cvs && cvs.length > 0) { %>
+    <section class="recent-cvs">
+      <h2>CV-uri Recente</h2>
+      <div class="cards-grid">
+        <% cvs.forEach(cv => { %>
+          <div class="card">
+            <h4>CV din <%= new Date(cv.created_at).toLocaleDateString('ro-RO') %></h4>
+            <p><%= cv.keywords ? 'Keyword-uri: ' + cv.keywords.substring(0, 100) + '...' : 'Fără keyword-uri' %></p>
+            <small>Creat: <%= new Date(cv.created_at).toLocaleString('ro-RO') %></small>
+          </div>
+        <% }) %>
+      </div>
+    </section>
+    <% } %>
+  </main>
+
+  <script src="/js/main.js"></script>
+  <script src="/js/cv-builder.js"></script>
+</body>
+</html>

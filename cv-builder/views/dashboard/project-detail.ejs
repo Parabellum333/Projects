@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= project.title %> - CV Builder</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container">
+      <a href="/" class="logo">📄 CV Builder</a>
+      <ul class="nav-links">
+        <li><a href="/dashboard">Dashboard</a></li>
+        <li><a href="/cv">CV Builder</a></li>
+        <li><a href="/auth/logout">Logout</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="container main-content">
+    <div class="back-link">
+      <a href="/dashboard">← Înapoi la Dashboard</a>
+    </div>
+    
+    <h1><%= project.title %></h1>
+    
+    <div class="project-detail">
+      <div class="project-header">
+        <span class="status-badge status-<%= project.status %>"><%= project.status %></span>
+        <small>Creat: <%= new Date(project.created_at).toLocaleString('ro-RO') %></small>
+      </div>
+
+      <% if (project.cv_content) { %>
+      <section class="detail-section">
+        <h2>📄 CV Optimizat</h2>
+        
+        <% if (project.keywords) { %>
+        <div class="keywords-display">
+          <strong>Keyword-uri:</strong>
+          <div class="keywords-tags">
+            <% project.keywords.split(',').forEach(kw => { %>
+              <span class="keyword-tag"><%= kw.trim() %></span>
+            <% }) %>
+          </div>
+        </div>
+        <% } %>
+        
+        <% if (project.job_description) { %>
+        <div class="job-desc-display">
+          <strong>Job Description:</strong>
+          <p><%= project.job_description.substring(0, 500) %><%= project.job_description.length > 500 ? '...' : '' %></p>
+        </div>
+        <% } %>
+        
+        <div class="content-display">
+          <pre><%= project.optimized_content || project.original_content %></pre>
+        </div>
+        
+        <div class="export-buttons">
+          <a href="/cv/export-pdf/cv/<%= project.cv_id %>" class="btn-primary">📥 Export PDF</a>
+          <a href="/cv/export-docx/cv/<%= project.cv_id %>" class="btn-secondary">📥 Export DOCX</a>
+        </div>
+      </section>
+      <% } %>
+
+      <% if (project.cover_letter_content) { %>
+      <section class="detail-section">
+        <h2>✉️ Scrisoare de Intenție</h2>
+        
+        <% if (project.company_name || project.position) { %>
+        <div class="cover-letter-info">
+          <% if (project.position) { %><strong>Poziția:</strong> <%= project.position %><br><% } %>
+          <% if (project.company_name) { %><strong>Compania:</strong> <%= project.company_name %><% } %>
+        </div>
+        <% } %>
+        
+        <div class="content-display">
+          <pre><%= project.cover_letter_content %></pre>
+        </div>
+        
+        <div class="export-buttons">
+          <a href="/cv/export-pdf/cover-letter/<%= project.cover_letter_id %>" class="btn-primary">📥 Export PDF</a>
+          <a href="/cv/export-docx/cover-letter/<%= project.cover_letter_id %>" class="btn-secondary">📥 Export DOCX</a>
+        </div>
+      </section>
+      <% } %>
+    </div>
+  </main>
+
+  <script src="/js/main.js"></script>
+</body>
+</html>

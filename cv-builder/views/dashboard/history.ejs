@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Istoric - CV Builder</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container">
+      <a href="/" class="logo">📄 CV Builder</a>
+      <ul class="nav-links">
+        <li><a href="/dashboard">Dashboard</a></li>
+        <li><a href="/cv">CV Builder</a></li>
+        <li><a href="/auth/logout">Logout</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="container main-content">
+    <h1>Istoric Proiecte</h1>
+    
+    <% if (projects && projects.length > 0) { %>
+      <div class="history-list">
+        <% projects.forEach(project => { %>
+          <div class="history-item">
+            <div class="history-header">
+              <h3><%= project.title %></h3>
+              <span class="status-badge status-<%= project.status %>"><%= project.status %></span>
+            </div>
+            <div class="history-details">
+              <% if (project.cv_content) { %>
+                <div class="history-section">
+                  <strong>📄 CV:</strong>
+                  <p class="truncate"><%= project.cv_content.substring(0, 200) %>...</p>
+                  <div class="history-actions">
+                    <a href="/cv/export-pdf/cv/<%= project.cv_id %>" class="btn-sm">PDF</a>
+                    <a href="/cv/export-docx/cv/<%= project.cv_id %>" class="btn-sm">DOCX</a>
+                  </div>
+                </div>
+              <% } %>
+              
+              <% if (project.cover_letter_content) { %>
+                <div class="history-section">
+                  <strong>✉️ Scrisoare de Intenție:</strong>
+                  <% if (project.company_name && project.position) { %>
+                    <p>Pentru: <%= project.position %> la <%= project.company_name %></p>
+                  <% } %>
+                  <p class="truncate"><%= project.cover_letter_content.substring(0, 200) %>...</p>
+                  <div class="history-actions">
+                    <a href="/cv/export-pdf/cover-letter/<%= project.cover_letter_id %>" class="btn-sm">PDF</a>
+                    <a href="/cv/export-docx/cover-letter/<%= project.cover_letter_id %>" class="btn-sm">DOCX</a>
+                  </div>
+                </div>
+              <% } %>
+            </div>
+            <div class="history-footer">
+              <small>Creat: <%= new Date(project.created_at).toLocaleString('ro-RO') %></small>
+              <small>Actualizat: <%= new Date(project.updated_at).toLocaleString('ro-RO') %></small>
+            </div>
+          </div>
+        <% }) %>
+      </div>
+    <% } else { %>
+      <p class="empty-state">Nu ai proiecte în istoric. <a href="/cv">Creează primul tău CV!</a></p>
+    <% } %>
+    
+    <div class="back-link">
+      <a href="/dashboard">← Înapoi la Dashboard</a>
+    </div>
+  </main>
+
+  <script src="/js/main.js"></script>
+</body>
+</html>
