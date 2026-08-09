@@ -1,140 +1,217 @@
-# YouTube Shorts Auto Scroller - Chrome Extension
+# Price Tracker - Chrome Extension & Backend
 
-O extensie Chrome care derulează automat YouTube Shorts la intervale personalizabile.
+O extensie Chrome completă pentru urmărirea prețurilor pe site-uri de e-commerce, cu backend pentru sincronizare și monitorizare automată.
 
-## 🎬 Funcționalități
+## 🎯 Funcționalități
 
-- **Detectare automată**: Recunoaște URL-urile `/shorts/` de pe YouTube
-- **Auto-scroll**: Derulează la următorul Short la fiecare 5 secunde (implicit)
-- **Buton floating**: Control Pauză/Play direct pe pagina YouTube
-- **Interval personalizat**: Setează interval între 3-10 secunde
-- **Persistență**: Salvează preferințele în `chrome.storage`
-- **Draggable**: Poziționează butonul floating unde dorești
+### Extensie Chrome
+- **Extragere automată a prețului** de pe pagina curentă
+- **Suport multi-site**: eMAG, Amazon (RO, DE, UK), OLX și alte site-uri
+- **Salvare în chrome.storage** local
+- **Istoric prețuri** cu grafice interactive
+- **Notificări** când prețul scade
+- **Dashboard vizual** cu statistici și filtrare
 
-## 📁 Structura Extensiei
+### Backend Node.js
+- **API REST** pentru sincronizare
+- **Bază de date SQLite** pentru stocare persistentă
+- **Verificare automată** periodică a prețurilor
+- **Scraper inteligent** pentru multiple site-uri
+- **Cron jobs** pentru monitorizare continuă
+
+## 📁 Structura Proiectului
 
 ```
-youtube-shorts-auto-scroller/
-├── manifest.json          # Configurație extensie (Manifest V3)
-├── content.js             # Content script principal
-├── popup.html             # Interfață setări
-├── popup.js               # Logică popup
-├── icons/
-│   ├── icon16.png         # Iconiță 16x16
-│   ├── icon48.png         # Iconiță 48x48
-│   └── icon128.png        # Iconiță 128x128
-└── README.md              # Acest fișier
+price-tracker/
+├── chrome-extension/          # Extensia Chrome
+│   ├── manifest.json          # Manifest V3
+│   ├── background.js          # Service worker
+│   ├── content.js             # Content script
+│   ├── popup.html             # Interfață popup
+│   ├── popup.js               # Logică popup
+│   ├── dashboard.html         # Dashboard
+│   ├── dashboard.js           # Logică dashboard
+│   ├── dashboard.css          # Stiluri dashboard
+│   └── icons/                 # Iconițe extensie
+│       ├── icon16.png
+│       ├── icon48.png
+│       └── icon128.png
+│
+└── backend/                   # Backend Node.js
+    ├── server.js              # Server Express
+    ├── init-db.js             # Inițializare DB
+    ├── package.json           # Dependințe
+    ├── .env.example           # Variabile de mediu
+    └── data/                  # Baza de date SQLite
+        └── price-tracker.db
 ```
 
 ## 🚀 Instalare
 
-### Pasul 1: Descarcă sau clonează repository-ul
+### Extensia Chrome
+
+1. Deschide Chrome și navighează la `chrome://extensions/`
+2. Activează **Developer mode** (colțul dreapta-sus)
+3. Click pe **Load unpacked**
+4. Selectează folderul `chrome-extension`
+5. Extensia este acum instalată! 🎉
+
+### Backend
 
 ```bash
-cd /workspace
+cd backend
+
+# Instalează dependințele
+npm install
+
+# Copiază fișierul de configurare
+cp .env.example .env
+
+# Inițializează baza de date
+npm run init-db
+
+# Pornește serverul
+npm start
 ```
 
-### Pasul 2: Deschide Chrome și navighează la Extensions
+Serverul va rula pe `http://localhost:3000`
 
-1. Deschide Chrome
-2. Navighează la `chrome://extensions/`
-3. Activează **Developer mode** (colțul din dreapta sus)
+## 🔧 Configurare
 
-### Pasul 3: Încarcă extensia
+### Variabile de Mediu (.env)
 
-1. Click pe **Load unpacked**
-2. Selectează folderul `/workspace` (sau folderul care conține `manifest.json`)
-3. Extensia va apărea în lista de extensii instalate
-
-### Pasul 4: Verifică instalarea
-
-- Ar trebui să vezi iconița extensiei în bara de extensii Chrome
-- Dacă nu, click pe puzzle-ul din dreapta și fixeaz-o
+```env
+PORT=3000                    # Portul serverului
+NODE_ENV=development         # Mediul (development/production)
+DATABASE_PATH=./data/price-tracker.db  # Locația bazei de date
+EXTENSION_ID=your-id-here    # ID-ul extensiei (opțional)
+PRICE_CHECK_INTERVAL=60      # Interval verificare prețuri (minute)
+ENABLE_NOTIFICATIONS=true    # Activare notificări
+```
 
 ## 📖 Utilizare
 
-### Metoda 1: Buton Floating (Recomandat)
+### Salvarea unui Produs
 
-1. Navighează la `https://www.youtube.com/shorts/`
-2. Vei vedea un buton roșu circular în colțul din dreapta-jos
-3. **Click stânga**: Pornește/Oprește auto-scroll
-4. **Click dreapta**: Deschide panoul de setări
-5. **Drag**: Mută butonul în orice poziție
+1. Navighează către o pagină de produs (eMAG, Amazon, OLX, etc.)
+2. Click pe iconița extensiei în bara de instrumente
+3. Apasă **💾 Salvează produsul curent**
+4. Produsul este acum urmărit!
 
-### Metoda 2: Popup Extensie
+### Vizualizarea Dashboard-ului
 
-1. Click pe iconița extensiei în bara Chrome
-2. Setează intervalul dorit (3-10 secunde)
-3. Click pe **Start Auto-Scroll**
-4. Navighează la orice Short pe YouTube
+1. Click pe iconița extensiei
+2. Apasă **📊 Deschide Dashboard**
+3. Vezi toate produsele urmărite cu:
+   - Preț curent și istoric
+   - Grafice de evoluție
+   - Statistici și economii potențiale
 
-## ⚙️ Setări
+### Notificări
 
-| Setare | Valoare implicită | Interval permis |
-|--------|-------------------|-----------------|
-| Interval scroll | 5 secunde | 3-10 secunde |
-| Auto-start | Dezactivat | On/Off |
+Când prețul unui produs scade, vei primi o notificare Chrome cu:
+- Numele produsului
+- Prețul vechi și nou
+- Suma economisită
 
-## 🔧 Tehnologii Folosite
+## 🌐 API Backend
 
-- **Manifest V3**: Cea mai recentă versiune de manifest Chrome
-- **Content Scripts**: Injectare cod în paginile YouTube
-- **chrome.storage.sync**: Sincronizare setări între dispozitive
-- **MutationObserver**: Detectare navigare SPA (Single Page Application)
-- **Keyboard Events**: Simulare taste pentru scroll natural
+### Endpoint-uri Disponibile
 
-## 🎯 Cum Funcționează
+| Method | Endpoint | Descriere |
+|--------|----------|-----------|
+| GET | `/api/products` | Listează toate produsele |
+| POST | `/api/products` | Salvează/un produs nou |
+| DELETE | `/api/products/:id` | Șterge un produs |
+| GET | `/api/products/:id/history` | Istoric prețuri |
+| POST | `/api/check-price` | Verifică prețul unei URL |
+| POST | `/api/sync` | Sincronizează produse din extensie |
+| GET | `/health` | Health check |
 
-1. **Detectare Shorts**: Verifică dacă URL conține `/shorts/`
-2. **SetInterval**: La fiecare N secunde, execută scroll
-3. **Scroll Methods**:
-   - Trimite eveniment `ArrowDown` (metoda cea mai compatibilă)
-   - Scroll programatic cu `window.scrollBy()`
-4. **Floating Button**: Element DOM injectat în pagină cu evenimente custom
+### Exemple de Utilizare
 
-## 🐛 Depanare
+```bash
+# Obține toate produsele
+curl http://localhost:3000/api/products
 
-### Extensia nu funcționează
+# Salvează un produs
+curl -X POST http://localhost:3000/api/products \
+  -H "Content-Type: application/json" \
+  -d '{
+    "url": "https://www.emag.ro/product-x",
+    "title": "Produs Exemplu",
+    "price": 99.99,
+    "currency": "RON"
+  }'
 
-1. Verifică că ești pe `youtube.com/shorts/`
-2. Reîncarcă pagina (F5)
-3. Verifică consolele pentru erori (`F12` → Console)
+# Verifică prețul unei pagini
+curl -X POST http://localhost:3000/api/check-price \
+  -H "Content-Type: application/json" \
+  -d '{"url": "https://www.emag.ro/product-x"}'
+```
 
-### Butonul floating nu apare
+## 🛠️ Dezvoltare
 
-1. Șterge cache-ul browserului
-2. Dezactivează și reactivează extensia
-3. Verifică dacă alte extensii nu blochează injectarea
+### Extensie Chrome
 
-### Scroll-ul nu funcționează corect
+Pentru dezvoltare cu hot-reload:
+1. Instalează [Extensions Reloader](https://chrome.google.com/webstore/detail/extensions-reloader/fimgfedafeadlieiabdeeaodndnlbhid)
+2. Modifică fișierele în `chrome-extension/`
+3. Extensia se va reîncărca automat
 
-1. Asigură-te că video-ul este vizibil în viewport
-2. Încearcă să dai click manual o dată pe pagină
-3. Modifică intervalul la o valoare mai mare
+### Backend
 
-## 📝 Note Importante
+```bash
+# Rulează în development mode cu auto-reload
+npm run dev
+```
 
-- Extensia funcționează doar pe `https://www.youtube.com/*`
-- Nu necesită permisiuni speciale în afară de `storage`
-- Setările sunt sincronizate automat prin contul Google
-- Compatibil cu YouTube Dark Mode
+## 📊 Site-uri Suportate
 
-## 🔒 Confidențialitate
+| Site | Detectare Preț | Detectare Titlu |
+|------|----------------|-----------------|
+| eMAG.ro | ✅ | ✅ |
+| Amazon.com | ✅ | ✅ |
+| Amazon.de | ✅ | ✅ |
+| Amazon.co.uk | ✅ | ✅ |
+| OLX.ro | ✅ | ✅ |
+| Alte site-uri | ⚠️ Pattern generic | ⚠️ Title tag |
 
-Această extensie:
-- ❌ Nu colectează date personale
-- ❌ Nu track-uiește activitatea utilizatorului
-- ❌ Nu se conectează la servere externe
-- ✅ Stochează local doar preferințele de interval
+## 🔔 Notificări
 
-## 📄 Licență
+Extensia folosește Chrome Notifications API. Pentru a activa notificările:
 
-MIT License - Libera utilizare și modificare
+1. Chrome va cere permisiunea la prima instalare
+2. Poți gestiona notificările în `chrome://settings/content/notifications`
 
-## 🤝 Contribuții
+## 🗄️ Baza de Date
 
-Sugestii și bug reports sunt bine venite!
+SQLite cu următoarele tabele:
+
+- **users**: Utilizatori (identificați prin extension_id)
+- **products**: Produse urmărite
+- **price_history**: Istoric prețuri
+
+## 📝 License
+
+MIT License - vezi LICENSE pentru detalii.
+
+## 🤝 Contribuție
+
+Contribuțiile sunt binevenite! Te rugăm să:
+
+1. Fork proiectul
+2. Creează un branch (`git checkout -b feature/AmazingFeature`)
+3. Commit schimbările (`git commit -m 'Add AmazingFeature'`)
+4. Push (`git push origin feature/AmazingFeature`)
+5. Deschide un Pull Request
+
+## 📞 Support
+
+Pentru probleme sau întrebări:
+- Deschide un issue în repository
+- Contact: support@pricetracker.example
 
 ---
 
-**Distracție plăcută cu YouTube Shorts!** 🎉
+**Creat cu ❤️ pentru economii inteligente!**
