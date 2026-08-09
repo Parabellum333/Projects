@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %> - Instagram Scheduler</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container">
+      <a href="/" class="logo">📸 Instagram Scheduler</a>
+      <ul class="nav-links">
+        <% if (typeof user !== 'undefined' && user) { %>
+          <li><a href="/dashboard">Dashboard</a></li>
+          <li><a href="/posts">Postări</a></li>
+          <li><a href="/stories">Povești</a></li>
+          <li><a href="/history">Istoric</a></li>
+          <li><a href="/settings">Setări</a></li>
+          <li><a href="/auth/logout" class="btn-logout">Deconectare</a></li>
+        <% } else { %>
+          <li><a href="/auth/login">Autentificare</a></li>
+          <li><a href="/auth/register" class="btn-primary">Înregistrare</a></li>
+        <% } %>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="main-content">
+    <%- body %>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>&copy; <%= new Date().getFullYear() %> Instagram Scheduler. Toate drepturile rezervate.</p>
+    </div>
+  </footer>
+
+  <script src="/js/app.js"></script>
+</body>
+</html>
