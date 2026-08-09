@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Price Tracker - Dashboard</title>
+  <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+  <div class="dashboard">
+    <header class="header">
+      <h1>🏷️ Price Tracker Dashboard</h1>
+      <p class="subtitle">Urmărește prețurile și economisește bani</p>
+    </header>
+
+    <div class="stats-container">
+      <div class="stat-card">
+        <div class="stat-icon">📦</div>
+        <div class="stat-value" id="totalProducts">0</div>
+        <div class="stat-label">Produse Urmărite</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">💰</div>
+        <div class="stat-value" id="totalSavings">0 RON</div>
+        <div class="stat-label">Economii Potențiale</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">📉</div>
+        <div class="stat-value" id="priceDrops">0</div>
+        <div class="stat-label">Scăderi de Preț</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">🏪</div>
+        <div class="stat-value" id="topStore">-</div>
+        <div class="stat-label">Magazin Preferat</div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <input type="text" id="searchInput" placeholder="Caută produse..." class="search-input">
+      <select id="sortSelect" class="sort-select">
+        <option value="recent">Cele mai recente</option>
+        <option value="price-low">Preț: crescător</option>
+        <option value="price-high">Preț: descrescător</option>
+        <option value="name">Nume: A-Z</option>
+      </select>
+    </div>
+
+    <div class="products-section">
+      <h2>Produsele Mele</h2>
+      <div id="productsGrid" class="products-grid">
+        <!-- Products will be loaded here -->
+      </div>
+      <div id="noProducts" class="no-products" style="display: none;">
+        <p>Nu ai niciun produs urmărit încă.</p>
+        <button id="addFirstProduct" class="btn btn-primary">Adaugă primul produs</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Product Detail Modal -->
+  <div id="productModal" class="modal" style="display: none;">
+    <div class="modal-content">
+      <span class="close-modal">&times;</span>
+      <div class="modal-header">
+        <img id="modalImage" src="" alt="Product" class="modal-image">
+        <div class="modal-info">
+          <h2 id="modalTitle"></h2>
+          <a id="modalUrl" href="#" target="_blank" class="product-link">Vezi produsul →</a>
+        </div>
+      </div>
+      <div class="modal-stats">
+        <div class="modal-stat">
+          <span class="stat-label-small">Preț Curent</span>
+          <span class="stat-value-large" id="modalCurrentPrice"></span>
+        </div>
+        <div class="modal-stat">
+          <span class="stat-label-small">Preț Minim</span>
+          <span class="stat-value-large" id="modalLowestPrice"></span>
+        </div>
+        <div class="modal-stat">
+          <span class="stat-label-small">Preț Maxim</span>
+          <span class="stat-value-large" id="modalHighestPrice"></span>
+        </div>
+      </div>
+      <div class="chart-container">
+        <canvas id="priceChart"></canvas>
+      </div>
+      <div class="modal-actions">
+        <button id="deleteFromModal" class="btn btn-danger">Elimină din urmărire</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="dashboard.js"></script>
+</body>
+</html>
