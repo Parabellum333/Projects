@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %> - Social Media Post Generator</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container">
+      <a href="/" class="logo">📱 Social Media Generator</a>
+      <ul class="nav-links">
+        <li><a href="/">Acasă</a></li>
+        <li><a href="/api/generate">Generează</a></li>
+        <li><a href="/api/dashboard">Dashboard</a></li>
+        <li><a href="/api/history">Istoric</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="main-content">
+    <div class="page-header">
+      <h1>🎉 Rezultate Generare</h1>
+      <p>Subiect: <strong><%= subject %></strong></p>
+    </div>
+
+    <div class="results-actions">
+      <a href="/api/generate" class="btn btn-secondary">Generează Altele</a>
+      <a href="/api/dashboard" class="btn btn-primary">Vezi Dashboard</a>
+    </div>
+
+    <div class="posts-grid">
+      <% posts.forEach(post => { %>
+        <div class="post-card <%= post.platform.toLowerCase() %>">
+          <div class="post-header">
+            <span class="platform-badge <%= post.platform.toLowerCase() %>">
+              <%= getPlatformIcon(post.platform) %> <%= post.platform %>
+            </span>
+            <% if (post.success) { %>
+              <span class="status-badge success">✓ Generat</span>
+            <% } else { %>
+              <span class="status-badge error">✗ Eroare</span>
+            <% } %>
+          </div>
+
+          <% if (post.success) { %>
+            <% if (post.imageUrl) { %>
+              <div class="post-image">
+                <img src="<%= post.imageUrl %>" alt="Generated image for <%= post.platform %>">
+              </div>
+            <% } %>
+
+            <div class="post-content">
+              <h4>Conținut:</h4>
+              <p class="content-text"><%= post.content %></p>
+            </div>
+
+            <div class="post-hashtags">
+              <h4>Hashtag-uri:</h4>
+              <p class="hashtags-text"><%= post.hashtags %></p>
+            </div>
+
+            <div class="post-actions">
+              <button class="btn btn-small btn-copy" onclick="copyToClipboard('<%= post.content %>')">
+                📋 Copiază Text
+              </button>
+              <button class="btn btn-small btn-copy" onclick="copyToClipboard('<%= post.hashtags %>')">
+                🏷️ Copiază Hashtag-uri
+              </button>
+            </div>
+          <% } else { %>
+            <div class="error-message">
+              <p>A apărut o eroare la generarea acestei postări:</p>
+              <code><%= post.error %></code>
+            </div>
+          <% } %>
+        </div>
+      <% }) %>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>&copy; 2024 Social Media Post Generator. Powered by OpenAI.</p>
+    </div>
+  </footer>
+
+  <script>
+    function copyToClipboard(text) {
+      navigator.clipboard.writeText(text).then(() => {
+        alert('Text copiat în clipboard!');
+      }).catch(err => {
+        console.error('Eroare la copiere:', err);
+      });
+    }
+
+    function getPlatformIcon(platform) {
+      const icons = {
+        'Instagram': '📸',
+        'Facebook': '📘',
+        'LinkedIn': '💼',
+        'X': '𝕏',
+        'TikTok': '🎵'
+      };
+      return icons[platform] || '📱';
+    }
+  </script>
+</body>
+</html>

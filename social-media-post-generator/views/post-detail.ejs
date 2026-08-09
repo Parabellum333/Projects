@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %> - Social Media Post Generator</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container">
+      <a href="/" class="logo">📱 Social Media Generator</a>
+      <ul class="nav-links">
+        <li><a href="/">Acasă</a></li>
+        <li><a href="/api/generate">Generează</a></li>
+        <li><a href="/api/dashboard">Dashboard</a></li>
+        <li><a href="/api/history">Istoric</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="main-content">
+    <div class="page-header">
+      <h1>📄 Detalii Postare #<%= post.id %></h1>
+    </div>
+
+    <div class="post-detail-card">
+      <div class="post-header">
+        <span class="platform-badge <%= post.platform.toLowerCase() %>">
+          <%= getPlatformIcon(post.platform) %> <%= post.platform %>
+        </span>
+        <span class="post-date"><%= new Date(post.created_at).toLocaleString('ro-RO') %></span>
+      </div>
+
+      <div class="post-subject">
+        <h3>Subiect:</h3>
+        <p><%= post.subject %></p>
+      </div>
+
+      <% if (post.imageUrl) { %>
+        <div class="post-image-large">
+          <img src="<%= post.imageUrl %>" alt="Generated image for <%= post.platform %>">
+          <% if (post.imagePrompt) { %>
+            <p class="image-prompt"><strong>Prompt:</strong> <%= post.imagePrompt %></p>
+          <% } %>
+        </div>
+      <% } %>
+
+      <div class="post-content-detail">
+        <h3>Conținut:</h3>
+        <div class="content-box">
+          <p><%= post.content %></p>
+        </div>
+      </div>
+
+      <div class="post-hashtags-detail">
+        <h3>Hashtag-uri:</h3>
+        <div class="hashtags-box">
+          <p><%= post.hashtags %></p>
+        </div>
+      </div>
+
+      <div class="post-actions">
+        <button class="btn btn-primary" onclick="copyFullPost()">
+          📋 Copiază Tot
+        </button>
+        <a href="/api/dashboard" class="btn btn-secondary">Înapoi la Dashboard</a>
+        <button class="btn btn-danger" onclick="deletePost(<%= post.id %>)">
+          🗑️ Șterge Postarea
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>&copy; 2024 Social Media Post Generator. Powered by OpenAI.</p>
+    </div>
+  </footer>
+
+  <script>
+    function getPlatformIcon(platform) {
+      const icons = {
+        'Instagram': '📸',
+        'Facebook': '📘',
+        'LinkedIn': '💼',
+        'X': '𝕏',
+        'TikTok': '🎵'
+      };
+      return icons[platform] || '📱';
+    }
+
+    function copyFullPost() {
+      const content = `<%= post.content %>\n\n<%= post.hashtags %>`;
+      navigator.clipboard.writeText(content).then(() => {
+        alert('Postarea a fost copiată în clipboard!');
+      }).catch(err => {
+        console.error('Eroare la copiere:', err);
+      });
+    }
+
+    function deletePost(id) {
+      if (confirm('Ești sigur că vrei să ștergi această postare?')) {
+        fetch('/api/posts/' + id, {
+          method: 'DELETE',
+          headers: {
+            'Accept': 'application/json'
+          }
+        })
+        .then(response => response.json())
+        .then(data => {
+          if (data.success) {
+            window.location.href = '/api/dashboard';
+          } else {
+            alert('Eroare la ștergere: ' + data.message);
+          }
+        })
+        .catch(err => {
+          console.error('Eroare:', err);
+          alert('A apărut o eroare la ștergerea postării.');
+        });
+      }
+    }
+  </script>
+</body>
+</html>

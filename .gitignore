@@ -5,17 +5,15 @@ node_modules/
 # Environment variables
 .env
 .env.local
-*.env.*
-
-# IDE and editor files
-.vscode/
-.idea/
-*.swp
-*.swo
-*.tmp
+.env.*
 
 # Logs
 *.log
+
+# Coverage reports
+coverage/
+htmlcov/
+.coverage
 
 # Build outputs
 dist/
@@ -28,12 +26,18 @@ __pycache__/
 *.pyo
 *.pyd
 
-# Coverage reports
-coverage/
-htmlcov/
-.coverage
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
 
-# OS generated files
+# OS files
 .DS_Store
 Thumbs.db
+
+# Testing
+.mypy_cache/
+.pytest_cache/
+coverage.xml
 ```
