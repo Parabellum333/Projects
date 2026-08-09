@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Eroare - Content Transformer</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>❌ Eroare</h1>
+    </header>
+
+    <div class="card">
+      <div class="alert alert-error">
+        <%= message || 'A apărut o eroare neașteptată' %>
+      </div>
+      
+      <div class="actions">
+        <a href="/" class="btn">Înapoi la Dashboard</a>
+        <a href="/new" class="btn btn-secondary">Încearcă din Nou</a>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

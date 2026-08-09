@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Transformare Nouă - Content Transformer</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>✨ Transformare Nouă</h1>
+      <p>Introdu conținutul tău și îl vom transforma în multiple formate</p>
+    </header>
+
+    <nav class="navbar">
+      <div class="navbar-content">
+        <a href="/">📊 Dashboard</a>
+        <a href="/new" class="btn">✨ Transformare Nouă</a>
+      </div>
+    </nav>
+
+    <div class="card">
+      <% if (error) { %>
+        <div class="alert alert-error">
+          <%= error %>
+        </div>
+      <% } %>
+
+      <form action="/transform" method="POST">
+        <div class="form-group">
+          <label for="text">Conținut Original (Blog Post, Articol, etc.)</label>
+          <textarea 
+            name="text" 
+            id="text" 
+            class="form-control" 
+            placeholder="Introdu aici textul pe care vrei să îl transformi. Poate fi un articol de blog, un post, sau orice alt conținut scris..."
+            required
+          ></textarea>
+        </div>
+
+        <div class="actions">
+          <button type="submit" class="btn btn-success">🚀 Generează Conținut</button>
+          <a href="/" class="btn btn-secondary">Înapoi la Dashboard</a>
+        </div>
+      </form>
+
+      <div style="margin-top: 30px; padding-top: 20px; border-top: 2px solid #e0e0e0;">
+        <h3 style="color: #667eea; margin-bottom: 15px;">Ce vei primi:</h3>
+        <ul style="line-height: 2; color: #555;">
+          <li>🐦 <strong>Thread X (Twitter)</strong> - 10 tweet-uri engageante</li>
+          <li>📺 <strong>Script YouTube</strong> - 3-5 minute de conținut video</li>
+          <li>💼 <strong>Postare LinkedIn</strong> - Professional și optimizată</li>
+          <li>📱 <strong>Idee Instagram Reel</strong> - Creativ și viral</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
