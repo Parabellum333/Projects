@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LinkedIn Scanner - Lead Generator</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container">
+      <a href="/" class="logo">Lead Generator</a>
+      <ul class="nav-links">
+        <li><a href="/">Dashboard</a></li>
+        <li><a href="/leads">Leads</a></li>
+        <li class="dropdown">
+          <a href="#" class="dropbtn">Scanners ▾</a>
+          <div class="dropdown-content">
+            <a href="/scanners/linkedin">LinkedIn</a>
+            <a href="/scanners/twitter">X/Twitter</a>
+            <a href="/scanners/website">Website</a>
+          </div>
+        </li>
+        <li><a href="/leads/new">Add Lead</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="container">
+    <h1>LinkedIn Profile Scanner</h1>
+    
+    <% if (typeof error !== 'undefined' && error) { %>
+      <div class="alert alert-error"><%= error %></div>
+    <% } %>
+
+    <div class="scanner-form">
+      <form action="/scanners/linkedin" method="POST" class="search-form">
+        <div class="form-group">
+          <label for="query">Search Query</label>
+          <input 
+            type="text" 
+            id="query" 
+            name="query" 
+            value="<%= query || '' %>" 
+            placeholder="e.g., CEO tech startup San Francisco"
+            required
+            class="form-control"
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="limit">Max Results</label>
+          <select id="limit" name="limit" class="form-control">
+            <option value="5">5</option>
+            <option value="10" selected>10</option>
+            <option value="20">20</option>
+            <option value="50">50</option>
+          </select>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Search LinkedIn</button>
+      </form>
+    </div>
+
+    <% if (results && results.length > 0) { %>
+      <div class="scan-results">
+        <h2>Results (<%= results.length %> profiles found)</h2>
+        
+        <div class="profiles-grid">
+          <% results.forEach(profile => { %>
+            <div class="profile-card">
+              <div class="profile-header">
+                <h3><%= profile.name %></h3>
+                <p class="profile-position"><%= profile.position %> at <%= profile.company %></p>
+              </div>
+              
+              <div class="profile-details">
+                <p><strong>Location:</strong> <%= profile.location || 'N/A' %></p>
+                <p><strong>LinkedIn:</strong> 
+                  <a href="<%= profile.linkedin_url %>" target="_blank">View Profile</a>
+                </p>
+              </div>
+
+              <div class="profile-actions">
+                <form action="/leads" method="POST" class="inline-form">
+                  <input type="hidden" name="name" value="<%= profile.name %>">
+                  <input type="hidden" name="company" value="<%= profile.company %>">
+                  <input type="hidden" name="position" value="<%= profile.position %>">
+                  <input type="hidden" name="linkedin_url" value="<%= profile.linkedin_url %>">
+                  <input type="hidden" name="source" value="linkedin">
+                  <button type="submit" class="btn btn-success btn-sm">Add as Lead</button>
+                </form>
+              </div>
+            </div>
+          <% }) %>
+        </div>
+      </div>
+    <% } else if (query) { %>
+      <div class="empty-state">
+        <p>No profiles found for "<%= query %>". Try a different search term.</p>
+      </div>
+    <% } %>
+
+    <div class="scanner-info">
+      <h3>About LinkedIn Scanning</h3>
+      <p>
+        <strong>Note:</strong> This is a demonstration with mock data. In production, you would need to:
+      </p>
+      <ul>
+        <li>Use the official LinkedIn API with proper authentication</li>
+        <li>Or use a third-party scraping service that complies with LinkedIn's Terms of Service</li>
+        <li>Implement rate limiting to avoid being blocked</li>
+      </ul>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>&copy; 2024 Lead Generator. All rights reserved.</p>
+    </div>
+  </footer>
+</body>
+</html>

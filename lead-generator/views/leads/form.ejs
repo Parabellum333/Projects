@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= action %> Lead - Lead Generator</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container">
+      <a href="/" class="logo">Lead Generator</a>
+      <ul class="nav-links">
+        <li><a href="/">Dashboard</a></li>
+        <li><a href="/leads">Leads</a></li>
+        <li class="dropdown">
+          <a href="#" class="dropbtn">Scanners ▾</a>
+          <div class="dropdown-content">
+            <a href="/scanners/linkedin">LinkedIn</a>
+            <a href="/scanners/twitter">X/Twitter</a>
+            <a href="/scanners/website">Website</a>
+          </div>
+        </li>
+        <li><a href="/leads/new">Add Lead</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="container">
+    <h1><%= action %> Lead</h1>
+    
+    <% if (typeof error !== 'undefined' && error) { %>
+      <div class="alert alert-error"><%= error %></div>
+    <% } %>
+
+    <form 
+      action="<%= action === 'Create' ? '/leads' : '/leads/' + lead.id %>" 
+      method="POST" 
+      class="lead-form"
+    >
+      <% if (action === 'Edit') { %>
+        <input type="hidden" name="_method" value="PUT">
+      <% } %>
+
+      <div class="form-group">
+        <label for="name">Name *</label>
+        <input 
+          type="text" 
+          id="name" 
+          name="name" 
+          value="<%= lead.name || '' %>" 
+          required
+          class="form-control"
+        >
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="company">Company</label>
+          <input 
+            type="text" 
+            id="company" 
+            name="company" 
+            value="<%= lead.company || '' %>" 
+            class="form-control"
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="position">Position</label>
+          <input 
+            type="text" 
+            id="position" 
+            name="position" 
+            value="<%= lead.position || '' %>" 
+            class="form-control"
+          >
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="email">Email</label>
+          <input 
+            type="email" 
+            id="email" 
+            name="email" 
+            value="<%= lead.email || '' %>" 
+            class="form-control"
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="phone">Phone</label>
+          <input 
+            type="tel" 
+            id="phone" 
+            name="phone" 
+            value="<%= lead.phone || '' %>" 
+            class="form-control"
+          >
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="linkedin_url">LinkedIn URL</label>
+          <input 
+            type="url" 
+            id="linkedin_url" 
+            name="linkedin_url" 
+            value="<%= lead.linkedin_url || '' %>" 
+            placeholder="https://linkedin.com/in/username"
+            class="form-control"
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="twitter_handle">Twitter Handle</label>
+          <input 
+            type="text" 
+            id="twitter_handle" 
+            name="twitter_handle" 
+            value="<%= lead.twitter_handle || '' %>" 
+            placeholder="@username"
+            class="form-control"
+          >
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="website">Website</label>
+        <input 
+          type="url" 
+          id="website" 
+          name="website" 
+          value="<%= lead.website || '' %>" 
+          class="form-control"
+        >
+      </div>
+
+      <% if (action === 'Create') { %>
+        <div class="form-group">
+          <label for="source">Source</label>
+          <select id="source" name="source" class="form-control">
+            <option value="manual" <%= (!lead.source || lead.source === 'manual') ? 'selected' : '' %>>Manual Entry</option>
+            <option value="linkedin" <%= lead.source === 'linkedin' ? 'selected' : '' %>>LinkedIn</option>
+            <option value="twitter" <%= lead.source === 'twitter' ? 'selected' : '' %>>Twitter/X</option>
+            <option value="website" <%= lead.source === 'website' ? 'selected' : '' %>>Website</option>
+            <option value="referral" <%= lead.source === 'referral' ? 'selected' : '' %>>Referral</option>
+            <option value="other" <%= lead.source === 'other' ? 'selected' : '' %>>Other</option>
+          </select>
+        </div>
+      <% } %>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">
+          <%= action === 'Create' ? 'Create Lead' : 'Update Lead' %>
+        </button>
+        <a href="/leads" class="btn btn-secondary">Cancel</a>
+      </div>
+    </form>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>&copy; 2024 Lead Generator. All rights reserved.</p>
+    </div>
+  </footer>
+</body>
+</html>

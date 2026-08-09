@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Website Scanner - Lead Generator</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container">
+      <a href="/" class="logo">Lead Generator</a>
+      <ul class="nav-links">
+        <li><a href="/">Dashboard</a></li>
+        <li><a href="/leads">Leads</a></li>
+        <li class="dropdown">
+          <a href="#" class="dropbtn">Scanners ▾</a>
+          <div class="dropdown-content">
+            <a href="/scanners/linkedin">LinkedIn</a>
+            <a href="/scanners/twitter">X/Twitter</a>
+            <a href="/scanners/website">Website</a>
+          </div>
+        </li>
+        <li><a href="/leads/new">Add Lead</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="container">
+    <h1>Website Contact Scanner</h1>
+    
+    <% if (typeof error !== 'undefined' && error) { %>
+      <div class="alert alert-error"><%= error %></div>
+    <% } %>
+
+    <div class="scanner-form">
+      <form action="/scanners/website" method="POST" class="search-form">
+        <div class="form-group">
+          <label for="url">Website URL</label>
+          <input 
+            type="url" 
+            id="url" 
+            name="url" 
+            value="<%= url || '' %>" 
+            placeholder="e.g., https://example.com or example.com"
+            required
+            class="form-control"
+          >
+        </div>
+
+        <button type="submit" class="btn btn-primary">Scan Website</button>
+      </form>
+    </div>
+
+    <% if (result) { %>
+      <div class="scan-results">
+        <h2>Scan Results for: <a href="<%= result.url %>" target="_blank"><%= result.url %></a></h2>
+        
+        <div class="website-info-grid">
+          <div class="info-card">
+            <h3>Company Information</h3>
+            <dl class="info-list">
+              <dt>Company Name</dt>
+              <dd><%= result.company_name || 'N/A' %></dd>
+
+              <dt>Description</dt>
+              <dd><%= result.description || 'N/A' %></dd>
+            </dl>
+          </div>
+
+          <div class="info-card">
+            <h3>Contact Details</h3>
+            <dl class="info-list">
+              <dt>Email Addresses</dt>
+              <dd>
+                <% if (result.emails && result.emails.length > 0) { %>
+                  <ul class="contact-list">
+                    <% result.emails.forEach(email => { %>
+                      <li><a href="mailto:<%= email %>"><%= email %></a></li>
+                    <% }) %>
+                  </ul>
+                <% } else { %>
+                  N/A
+                <% } %>
+              </dd>
+
+              <dt>Phone Numbers</dt>
+              <dd>
+                <% if (result.phones && result.phones.length > 0) { %>
+                  <ul class="contact-list">
+                    <% result.phones.forEach(phone => { %>
+                      <li><%= phone %></li>
+                    <% }) %>
+                  </ul>
+                <% } else { %>
+                  N/A
+                <% } %>
+              </dd>
+            </dl>
+          </div>
+
+          <div class="info-card">
+            <h3>Social Media</h3>
+            <dl class="info-list">
+              <dt>LinkedIn</dt>
+              <dd>
+                <% if (result.social_links && result.social_links.linkedin) { %>
+                  <a href="<%= result.social_links.linkedin %>" target="_blank">View Profile</a>
+                <% } else { %>
+                  Not found
+                <% } %>
+              </dd>
+
+              <dt>Twitter/X</dt>
+              <dd>
+                <% if (result.social_links && result.social_links.twitter) { %>
+                  <a href="<%= result.social_links.twitter %>" target="_blank">View Profile</a>
+                <% } else { %>
+                  Not found
+                <% } %>
+              </dd>
+
+              <dt>Facebook</dt>
+              <dd>
+                <% if (result.social_links && result.social_links.facebook) { %>
+                  <a href="<%= result.social_links.facebook %>" target="_blank">View Profile</a>
+                <% } else { %>
+                  Not found
+                <% } %>
+              </dd>
+            </dl>
+          </div>
+        </div>
+
+        <div class="website-actions">
+          <form action="/leads" method="POST" class="inline-form">
+            <input type="hidden" name="company" value="<%= result.company_name %>">
+            <input type="hidden" name="website" value="<%= result.url %>">
+            <input type="hidden" name="source" value="website">
+            <input type="hidden" name="name" value="">
+            <input type="hidden" name="position" value="">
+            
+            <% if (result.emails && result.emails.length > 0) { %>
+              <input type="hidden" name="email" value="<%= result.emails[0] %>">
+            <% } %>
+            
+            <button type="submit" class="btn btn-success">Add Company as Lead</button>
+          </form>
+        </div>
+      </div>
+    <% } %>
+
+    <div class="scanner-info">
+      <h3>About Website Scanning</h3>
+      <p>
+        This scanner extracts contact information from websites including:
+      </p>
+      <ul>
+        <li>Email addresses found on the page</li>
+        <li>Phone numbers</li>
+        <li>Social media profile links (LinkedIn, Twitter, Facebook, etc.)</li>
+        <li>Company name and description from meta tags</li>
+      </ul>
+      
+      <h4>Tips:</h4>
+      <ul>
+        <li>Enter the main domain URL for best results</li>
+        <li>The scanner will look for contact pages automatically</li>
+        <li>Some websites may block automated scanning</li>
+      </ul>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>&copy; 2024 Lead Generator. All rights reserved.</p>
+    </div>
+  </footer>
+</body>
+</html>
