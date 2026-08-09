@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reels Editor - Editare Automată Video</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <a href="/" class="logo">🎬 Reels Editor</a>
+            <ul class="nav-links">
+                <li><a href="/">Acasă</a></li>
+                <li><a href="/dashboard">Dashboard</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="container">
+        <section class="hero">
+            <h1>Editează Reels Automat</h1>
+            <p>Transformă videoclipurile tale în Reels perfecte în câteva secunde</p>
+        </section>
+
+        <section class="upload-section">
+            <div class="upload-box" id="dropZone">
+                <input type="file" id="videoUpload" accept="video/*" hidden>
+                <div class="upload-icon">📁</div>
+                <h3>Trage și plasează video aici</h3>
+                <p>sau click pentru a selecta</p>
+                <button class="btn btn-primary" onclick="document.getElementById('videoUpload').click()">
+                    Selectează Video
+                </button>
+            </div>
+            <div id="uploadProgress" class="progress-container" style="display: none;">
+                <div class="progress-bar"></div>
+                <p id="progressText">Se încarcă...</p>
+            </div>
+        </section>
+
+        <section class="features">
+            <div class="feature-card">
+                <div class="feature-icon">✂️</div>
+                <h3>Tăiere Automată</h3>
+                <p>Taie video la 15 secunde perfect pentru Reels</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🎵</div>
+                <h3>Muzică Populară</h3>
+                <p>Adaugă melodii trending din biblioteca noastră</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">📝</div>
+                <h3>Subtitrări AI</h3>
+                <p>Generează subtitrări automat cu OpenAI Whisper</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">✨</div>
+                <h3>Filtre & Efecte</h3>
+                <p>Aplică filtre profesionale pentru un look amazing</p>
+            </div>
+        </section>
+
+        <section class="recent-projects" id="recentProjects">
+            <h2>Proiecte Recente</h2>
+            <div class="projects-grid" id="projectsGrid">
+                <!-- Proiectele vor fi încărcate dinamic -->
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2024 Reels Editor. Toate drepturile rezervate.</p>
+    </footer>
+
+    <script src="/js/app.js"></script>
+</body>
+</html>

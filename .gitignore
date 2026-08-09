@@ -3,7 +3,7 @@
 node_modules/
 
 # Database
-data/followers.db
+reels-editor/database/reels.db
 
 # Environment
 .env
@@ -20,7 +20,7 @@ data/followers.db
 *.swo
 *.tmp
 
-# Build artifacts
+# Build outputs
 dist/
 build/
 target/
@@ -31,9 +31,10 @@ __pycache__/
 *.pyo
 *.pyd
 .Python
+env/
 venv/
 .venv/
-.env
+.ENV
 
 # Coverage
 coverage/
