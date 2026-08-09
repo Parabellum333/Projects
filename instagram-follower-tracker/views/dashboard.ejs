@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %> - Instagram Follower Tracker</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <a href="/" class="logo">📊 IG Tracker</a>
+            <ul class="nav-links">
+                <li><a href="/" class="<%= typeof title !== 'undefined' && title === 'Dashboard' ? 'active' : '' %>">Dashboard</a></li>
+                <li><a href="/analytics" class="<%= typeof title !== 'undefined' && title === 'Analytics' ? 'active' : '' %>">Analytics</a></li>
+                <li><a href="/notifications" class="<%= typeof title !== 'undefined' && title === 'Notificări' ? 'active' : '' %>">
+                    Notificări
+                    <% if (typeof notifications !== 'undefined' && notifications && notifications.length > 0) { %>
+                        <span class="badge"><%= notifications.length %></span>
+                    <% } %>
+                </a></li>
+                <li><a href="/settings" class="<%= typeof title !== 'undefined' && title === 'Setări' ? 'active' : '' %>">Setări</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="container">
+        <div class="page-header">
+            <h1>📊 Dashboard</h1>
+            <% if (typeof lastSync !== 'undefined' && lastSync) { %>
+                <p class="last-sync">Ultima sincronizare: <%= new Date(lastSync).toLocaleString('ro-RO') %></p>
+            <% } %>
+        </div>
+
+        <% if (typeof error !== 'undefined' && error) { %>
+            <div class="alert alert-error"><%= error %></div>
+        <% } %>
+
+        <!-- Stats Cards -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon">👥</div>
+                <div class="stat-info">
+                    <h3>Followeri Total</h3>
+                    <p class="stat-value"><%= currentFollowers.toLocaleString() %></p>
+                </div>
+            </div>
+
+            <div class="stat-card <%= dailyChange >= 0 ? 'positive' : 'negative' %>">
+                <div class="stat-icon"><%= dailyChange >= 0 ? '📈' : '📉' %></div>
+                <div class="stat-info">
+                    <h3>Schimbare Zilnică</h3>
+                    <p class="stat-value"><%= dailyChange >= 0 ? '+' : '' %><%= dailyChange %></p>
+                    <span class="stat-percent"><%= dailyChangePercent %>%</span>
+                </div>
+            </div>
+
+            <div class="stat-card positive">
+                <div class="stat-icon">➕</div>
+                <div class="stat-info">
+                    <h3>Total Câștigați</h3>
+                    <p class="stat-value">+<%= totalGained.toLocaleString() %></p>
+                </div>
+            </div>
+
+            <div class="stat-card negative">
+                <div class="stat-icon">➖</div>
+                <div class="stat-info">
+                    <h3>Total Pierduți</h3>
+                    <p class="stat-value">-<%= totalLost.toLocaleString() %></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Prediction Card -->
+        <% if (typeof prediction !== 'undefined' && prediction.predicted) { %>
+            <div class="prediction-card">
+                <h3>🔮 Predicție (<%= prediction.message %>)</h3>
+                <div class="prediction-content">
+                    <div class="prediction-value"><%= prediction.predicted.toLocaleString() %> followeri</div>
+                    <div class="prediction-growth <%= prediction.growth >= 0 ? 'positive' : 'negative' %>">
+                        <%= prediction.growth >= 0 ? '+' : '' %><%= prediction.growth %> față de acum
+                    </div>
+                    <div class="prediction-trend">
+                        Trend: 
+                        <span class="trend-<%= prediction.trend %>">
+                            <%= prediction.trend === 'upward' ? 'Crescător 📈' : prediction.trend === 'downward' ? 'Descrescător 📉' : 'Stabil ➡️' %>
+                        </span>
+                    </div>
+                    <div class="prediction-average">
+                        Media zilnică: <%= prediction.dailyAverage %> followeri/zi
+                    </div>
+                </div>
+            </div>
+        <% } %>
+
+        <!-- Chart -->
+        <div class="chart-container">
+            <div class="chart-header">
+                <h2>Evoluția Followerilor (Ultimele 30 de zile)</h2>
+                <div class="chart-actions">
+                    <button onclick="syncData()" class="btn btn-primary">🔄 Sincronizează Acum</button>
+                    <a href="/export/export?days=30" class="btn btn-secondary">📥 Export CSV</a>
+                </div>
+            </div>
+            <canvas id="followersChart"></canvas>
+        </div>
+
+        <!-- Recent Notifications -->
+        <% if (typeof notifications !== 'undefined' && notifications && notifications.length > 0) { %>
+            <div class="notifications-preview">
+                <h3>🔔 Notificări Recente</h3>
+                <div class="notification-list">
+                    <% notifications.slice(0, 3).forEach(notification => { %>
+                        <div class="notification-item <%= notification.type %>">
+                            <span class="notification-message"><%= notification.message %></span>
+                            <span class="notification-time"><%= new Date(notification.created_at).toLocaleString('ro-RO') %></span>
+                        </div>
+                    <% }) %>
+                </div>
+                <a href="/notifications" class="btn btn-link">Vezi toate notificările →</a>
+            </div>
+        <% } %>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2024 Instagram Follower Tracker. Toate drepturile rezervate.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Chart data from server
+        const chartData = <%- typeof chartData !== 'undefined' ? JSON.stringify(chartData) : '[]' %>;
+        
+        // Initialize chart
+        const ctx = document.getElementById('followersChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: chartData.map(d => d.date),
+                datasets: [{
+                    label: 'Followeri',
+                    data: chartData.map(d => d.followers),
+                    borderColor: 'rgb(75, 192, 192)',
+                    backgroundColor: 'rgba(75, 192, 192, 0.2)',
+                    tension: 0.4,
+                    fill: true
+                }, {
+                    label: 'Câștigați',
+                    data: chartData.map(d => d.gained),
+                    borderColor: 'rgb(75, 192, 75)',
+                    backgroundColor: 'rgba(75, 192, 75, 0.2)',
+                    tension: 0.4,
+                    fill: false
+                }, {
+                    label: 'Pierduți',
+                    data: chartData.map(d => d.lost),
+                    borderColor: 'rgb(192, 75, 75)',
+                    backgroundColor: 'rgba(192, 75, 75, 0.2)',
+                    tension: 0.4,
+                    fill: false
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: {
+                        display: true,
+                        position: 'top'
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: false
+                    }
+                }
+            }
+        });
+
+        // Sync data function
+        async function syncData() {
+            try {
+                const response = await fetch('/sync', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+                const result = await response.json();
+                
+                if (result.success) {
+                    alert('✅ ' + result.message);
+                    location.reload();
+                } else {
+                    alert('❌ ' + result.message);
+                }
+            } catch (error) {
+                alert('❌ Eroare la sincronizare: ' + error.message);
+            }
+        }
+    </script>
+</body>
+</html>

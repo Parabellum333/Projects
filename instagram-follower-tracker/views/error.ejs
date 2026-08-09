@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title || 'Eroare' %> - Instagram Follower Tracker</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <a href="/" class="logo">📊 IG Tracker</a>
+            <ul class="nav-links">
+                <li><a href="/">Dashboard</a></li>
+                <li><a href="/analytics">Analytics</a></li>
+                <li><a href="/notifications">Notificări</a></li>
+                <li><a href="/settings">Setări</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="container">
+        <div class="error-page">
+            <div class="error-icon">
+                <% if (typeof error !== 'undefined' && error.status === 404) { %>
+                    🔍
+                <% } else { %>
+                    ⚠️
+                <% } %>
+            </div>
+            <h1><%= typeof error !== 'undefined' && error.status === 404 ? '404' : 'Eroare' %></h1>
+            <h2><%= message || 'A apărut o eroare neașteptată' %></h2>
+            <p>
+                <% if (typeof error !== 'undefined' && error.status === 404) { %>
+                    Pagina pe care o cauți nu a fost găsită. Verifică URL-ul sau întoarce-te la pagina principală.
+                <% } else { %>
+                    Ne pare rău, dar a apărut o problemă. Te rugăm să încerci din nou mai târziu.
+                <% } %>
+            </p>
+            <div class="error-actions">
+                <a href="/" class="btn btn-primary">🏠 Pagina Principală</a>
+                <a href="javascript:history.back()" class="btn btn-secondary">← Înapoi</a>
+            </div>
+            
+            <% if (typeof error !== 'undefined' && error.stack && process.env.NODE_ENV === 'development') { %>
+                <div class="error-stack">
+                    <pre><%= error.stack %></pre>
+                </div>
+            <% } %>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2024 Instagram Follower Tracker. Toate drepturile rezervate.</p>
+        </div>
+    </footer>
+</body>
+</html>

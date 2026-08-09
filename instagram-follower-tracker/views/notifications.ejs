@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %> - Instagram Follower Tracker</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <a href="/" class="logo">📊 IG Tracker</a>
+            <ul class="nav-links">
+                <li><a href="/">Dashboard</a></li>
+                <li><a href="/analytics">Analytics</a></li>
+                <li><a href="/notifications" class="active">Notificări</a></li>
+                <li><a href="/settings">Setări</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="container">
+        <div class="page-header">
+            <h1>🔔 Notificări</h1>
+        </div>
+
+        <% if (typeof error !== 'undefined' && error) { %>
+            <div class="alert alert-error"><%= error %></div>
+        <% } %>
+
+        <% if (typeof success !== 'undefined' && success) { %>
+            <div class="alert alert-success"><%= success %></div>
+        <% } %>
+
+        <!-- Actions -->
+        <div class="actions-bar">
+            <form action="/notifications/read-all" method="POST" style="display: inline;">
+                <button type="submit" class="btn btn-secondary">✅ Marchează toate ca citite</button>
+            </form>
+        </div>
+
+        <!-- Notifications List -->
+        <% if (typeof notifications !== 'undefined' && notifications && notifications.length > 0) { %>
+            <div class="notifications-list">
+                <% notifications.forEach(notification => { %>
+                    <div class="notification-card <%= notification.type %> <%= notification.is_read ? 'read' : 'unread' %>">
+                        <div class="notification-content">
+                            <div class="notification-icon">
+                                <% if (notification.type === 'threshold_alert') { %>
+                                    ⚠️
+                                <% } else if (notification.type === 'sync_success') { %>
+                                    ✅
+                                <% } else if (notification.type === 'sync_error') { %>
+                                    ❌
+                                <% } else { %>
+                                    ℹ️
+                                <% } %>
+                            </div>
+                            <div class="notification-details">
+                                <p class="notification-message"><%= notification.message %></p>
+                                <p class="notification-time">
+                                    <%= new Date(notification.created_at).toLocaleString('ro-RO') %>
+                                </p>
+                            </div>
+                        </div>
+                        <% if (!notification.is_read) { %>
+                            <form action="/notifications/<%= notification.id %>/read" method="POST" style="display: inline;">
+                                <button type="submit" class="btn btn-small">Marchează ca citită</button>
+                            </form>
+                        <% } %>
+                    </div>
+                <% }) %>
+            </div>
+        <% } else { %>
+            <div class="empty-state">
+                <div class="empty-icon">🎉</div>
+                <h3>Nu ai notificări noi</h3>
+                <p>Toate notificările tale vor apărea aici.</p>
+            </div>
+        <% } %>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2024 Instagram Follower Tracker. Toate drepturile rezervate.</p>
+        </div>
+    </footer>
+</body>
+</html>
