@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tab Manager Pro</title>
+  <link rel="stylesheet" href="styles/popup.css">
+</head>
+<body>
+  <div class="container">
+    <h1>📑 Tab Manager Pro</h1>
+    
+    <!-- Secțiune: Gestionare Sesiuni -->
+    <section class="section">
+      <h2>Sesiuni</h2>
+      <button id="saveSessionBtn" class="btn btn-primary">💾 Salvează Sesiunea Curentă</button>
+      <div id="sessionsList" class="list-container"></div>
+    </section>
+
+    <!-- Secțiune: Gestionare Proiecte -->
+    <section class="section">
+      <h2>Proiecte</h2>
+      <button id="addCurrentTabBtn" class="btn btn-secondary" style="width: 100%; margin-bottom: 10px;">📑 Adaugă Tab-ul Curent la Proiect</button>
+      <div class="input-group">
+        <input type="text" id="projectNameInput" placeholder="Nume proiect nou" />
+        <button id="createProjectBtn" class="btn btn-secondary">➕ Creează</button>
+      </div>
+      <div id="projectsList" class="list-container"></div>
+    </section>
+
+    <!-- Modal pentru salvare sesiune -->
+    <div id="sessionModal" class="modal hidden">
+      <div class="modal-content">
+        <h3>Salvează Sesiunea</h3>
+        <input type="text" id="sessionNameInput" placeholder="Nume sesiune" />
+        <div class="modal-actions">
+          <button id="confirmSaveSession" class="btn btn-primary">Salvează</button>
+          <button id="cancelSaveSession" class="btn btn-danger">Anulează</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal pentru adăugare tab la proiect -->
+    <div id="addToProjectModal" class="modal hidden">
+      <div class="modal-content">
+        <h3>Adaugă la Proiect</h3>
+        <select id="projectSelect"></select>
+        <div class="modal-actions">
+          <button id="confirmAddToProject" class="btn btn-primary">Adaugă</button>
+          <button id="cancelAddToProject" class="btn btn-danger">Anulează</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="scripts/popup.js"></script>
+</body>
+</html>
