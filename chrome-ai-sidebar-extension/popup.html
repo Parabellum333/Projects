@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Sidebar Assistant</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      width: 350px;
+      padding: 20px;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .header h1 {
+      font-size: 20px;
+      margin-bottom: 5px;
+    }
+
+    .header p {
+      font-size: 12px;
+      opacity: 0.9;
+    }
+
+    .content {
+      background: white;
+      border-radius: 12px;
+      padding: 20px;
+      color: #333;
+    }
+
+    .section {
+      margin-bottom: 20px;
+    }
+
+    .section:last-child {
+      margin-bottom: 0;
+    }
+
+    .section-title {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 10px;
+      color: #667eea;
+    }
+
+    .api-key-input {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      font-size: 13px;
+      margin-bottom: 10px;
+    }
+
+    .api-key-input:focus {
+      outline: none;
+      border-color: #667eea;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+      margin-bottom: 10px;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-secondary {
+      background: #f0f0f0;
+      color: #333;
+    }
+
+    .status {
+      padding: 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      margin-bottom: 15px;
+    }
+
+    .status.success {
+      background: #e8f5e9;
+      color: #2e7d32;
+    }
+
+    .status.error {
+      background: #ffebee;
+      color: #c62828;
+    }
+
+    .status.info {
+      background: #e3f2fd;
+      color: #1565c0;
+    }
+
+    .features {
+      list-style: none;
+      margin-top: 10px;
+    }
+
+    .features li {
+      padding: 8px 0;
+      border-bottom: 1px solid #f0f0f0;
+      font-size: 13px;
+    }
+
+    .features li:last-child {
+      border-bottom: none;
+    }
+
+    .features li::before {
+      content: '✓ ';
+      color: #667eea;
+      font-weight: bold;
+    }
+
+    .footer {
+      text-align: center;
+      margin-top: 15px;
+      font-size: 11px;
+      opacity: 0.8;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>🤖 AI Sidebar</h1>
+    <p>Asistentul tău AI pentru orice pagină web</p>
+  </div>
+
+  <div class="content">
+    <div class="section">
+      <div class="section-title">⚙️ Configurare API Key</div>
+      <div id="api-status" class="status info">Se verifică API key...</div>
+      <input type="password" id="api-key-input" class="api-key-input" placeholder="Introdu OpenAI API Key (sk-...)">
+      <button class="btn" id="save-api-btn">💾 Salvează API Key</button>
+    </div>
+
+    <div class="section">
+      <div class="section-title">🎯 Funcționalități</div>
+      <ul class="features">
+        <li>Sumarizează orice pagină web</li>
+        <li>Chat cu documente PDF</li>
+        <li>Generează conținut din text selectat</li>
+        <li>Istoric conversații salvate</li>
+        <li>Sidebar integrat în orice pagină</li>
+      </ul>
+    </div>
+
+    <div class="section">
+      <button class="btn" id="open-sidebar-btn">📂 Deschide Sidebar</button>
+      <button class="btn btn-secondary" id="test-connection-btn">🔍 Testează Conexiunea</button>
+    </div>
+
+    <div class="footer">
+      v1.0.0 | Folosește OpenAI GPT-4o-mini
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
