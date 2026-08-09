@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-brand">📸 Instagram Welcome DM Bot</div>
+    <ul class="nav-links">
+      <li><a href="/dashboard">Dashboard</a></li>
+      <li><a href="/dashboard/logs">DM Logs</a></li>
+      <li><a href="/dashboard/ab-test">A/B Test</a></li>
+    </ul>
+  </nav>
+
+  <main class="container">
+    <h1>A/B Test Configuration</h1>
+
+    <div class="ab-test-config">
+      <div class="config-section">
+        <h2>Current Configuration</h2>
+        <div class="form-group">
+          <label for="landingPage">Landing Page URL:</label>
+          <input type="text" id="landingPage" value="<%= landingPageURL %>" readonly>
+          <small>Edit in .env file: LANDING_PAGE_URL</small>
+        </div>
+        
+        <div class="form-group">
+          <label for="abRatio">A/B Test Ratio (Variant A %):</label>
+          <input type="range" id="abRatio" min="0" max="100" value="<%= currentRatio %>" disabled>
+          <span id="ratioValue"><%= currentRatio %>%</span>
+          <small>Edit in .env file: AB_TEST_RATIO</small>
+        </div>
+      </div>
+
+      <div class="message-variants">
+        <h2>Message Variants</h2>
+        
+        <div class="variant-card variant-a">
+          <h3>Variant A (<%= 100 - currentRatio %>%)</h3>
+          <div class="message-preview">
+            <pre><%= variantA %></pre>
+          </div>
+          <p class="variant-info">
+            <strong>Style:</strong> Friendly and welcoming<br>
+            <strong>Tone:</strong> Professional with emoji<br>
+            <strong>CTA:</strong> Direct link to offer
+          </p>
+        </div>
+
+        <div class="variant-card variant-b">
+          <h3>Variant B (<%= currentRatio %>%)</h3>
+          <div class="message-preview">
+            <pre><%= variantB %></pre>
+          </div>
+          <p class="variant-info">
+            <strong>Style:</strong> Casual and enthusiastic<br>
+            <strong>Tone:</strong> Informal with emoji<br>
+            <strong>CTA:</strong> "Check out" call-to-action
+          </p>
+        </div>
+      </div>
+
+      <div class="stats-summary">
+        <h2>A/B Test Performance</h2>
+        <div class="stats-grid">
+          <div class="stat-card">
+            <h4>Variant A Sent</h4>
+            <p id="variantASent">-</p>
+          </div>
+          <div class="stat-card">
+            <h4>Variant A Open Rate</h4>
+            <p id="variantAOpen">-</p>
+          </div>
+          <div class="stat-card">
+            <h4>Variant A Click Rate</h4>
+            <p id="variantAClick">-</p>
+          </div>
+          <div class="stat-card">
+            <h4>Variant B Sent</h4>
+            <p id="variantBSent">-</p>
+          </div>
+          <div class="stat-card">
+            <h4>Variant B Open Rate</h4>
+            <p id="variantBOpen">-</p>
+          </div>
+          <div class="stat-card">
+            <h4>Variant B Click Rate</h4>
+            <p id="variantBClick">-</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="instructions">
+        <h2>How to Modify Configuration</h2>
+        <ol>
+          <li>Edit the <code>.env</code> file in the project root</li>
+          <li>Change <code>LANDING_PAGE_URL</code> to update the link in messages</li>
+          <li>Adjust <code>AB_TEST_RATIO</code> (0-100) to change distribution:
+            <ul>
+              <li>50 = Equal split (50% A, 50% B)</li>
+              <li>70 = 70% receive Variant A, 30% receive Variant B</li>
+              <li>0 = All receive Variant B</li>
+              <li>100 = All receive Variant A</li>
+            </ul>
+          </li>
+          <li>Restart the server for changes to take effect</li>
+        </ol>
+      </div>
+
+      <div class="actions">
+        <button id="loadStatsBtn" class="btn btn-primary">Load Live Stats</button>
+        <a href="/dashboard" class="btn btn-secondary">Back to Dashboard</a>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <p>&copy; 2024 Instagram Welcome DM Bot. All rights reserved.</p>
+  </footer>
+
+  <script>
+    async function loadStats() {
+      try {
+        const response = await fetch('/dashboard/api/stats');
+        const result = await response.json();
+        
+        if (result.success) {
+          const stats = result.data.abTestResults;
+          
+          document.getElementById('variantASent').textContent = stats.variantA.sent;
+          document.getElementById('variantAOpen').textContent = stats.variantA.openRate + '%';
+          document.getElementById('variantAClick').textContent = stats.variantA.clickRate + '%';
+          
+          document.getElementById('variantBSent').textContent = stats.variantB.sent;
+          document.getElementById('variantBOpen').textContent = stats.variantB.openRate + '%';
+          document.getElementById('variantBClick').textContent = stats.variantB.clickRate + '%';
+        }
+      } catch (error) {
+        console.error('Error loading stats:', error);
+        alert('Failed to load statistics');
+      }
+    }
+
+    document.getElementById('loadStatsBtn').addEventListener('click', loadStats);
+    
+    // Auto-load stats on page load
+    loadStats();
+  </script>
+</body>
+</html>
