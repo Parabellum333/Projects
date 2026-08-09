@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container">
+      <a href="/" class="logo">📸 Instagram Scheduler</a>
+      <ul class="nav-links">
+        <li><a href="/dashboard">Dashboard</a></li>
+        <li><a href="/posts">Postări</a></li>
+        <li><a href="/stories">Povești</a></li>
+        <li><a href="/history">Istoric</a></li>
+        <li><a href="/settings" class="active">Setări</a></li>
+        <li><a href="/auth/logout" class="btn-logout">Deconectare</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="main-content">
+    <div class="container">
+      <h1>Setări Cont</h1>
+
+      <% if (typeof success !== 'undefined' && success) { %>
+        <div class="alert alert-success"><%= success %></div>
+      <% } %>
+      <% if (typeof error !== 'undefined' && error) { %>
+        <div class="alert alert-error"><%= error %></div>
+      <% } %>
+
+      <div class="settings-card">
+        <h2>Informații Cont</h2>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" value="<%= user.email %>" disabled>
+        </div>
+      </div>
+
+      <div class="settings-card">
+        <h2>Conectare Instagram</h2>
+        <% if (user.hasInstagram) { %>
+          <div class="connected-account">
+            <p>✅ Conectat ca <strong>@<%= user.instagramUsername %></strong></p>
+          </div>
+        <% } else { %>
+          <p>Nu ai conectat încă un cont Instagram.</p>
+          <a href="/auth/connect-instagram" class="btn btn-primary">Conectează Instagram</a>
+        <% } %>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

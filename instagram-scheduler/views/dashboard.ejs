@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container">
+      <a href="/" class="logo">📸 Instagram Scheduler</a>
+      <ul class="nav-links">
+        <li><a href="/dashboard" class="active">Dashboard</a></li>
+        <li><a href="/posts">Postări</a></li>
+        <li><a href="/stories">Povești</a></li>
+        <li><a href="/history">Istoric</a></li>
+        <li><a href="/settings">Setări</a></li>
+        <li><a href="/auth/logout" class="btn-logout">Deconectare</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="main-content">
+    <div class="container">
+      <h1>Bine ai revenit<% if (user && user.instagramUsername) { %>, @<%= user.instagramUsername %><% } %>!</h1>
+      
+      <% if (typeof success !== 'undefined' && success) { %>
+        <div class="alert alert-success"><%= success %></div>
+      <% } %>
+      <% if (typeof error !== 'undefined' && error) { %>
+        <div class="alert alert-error"><%= error %></div>
+      <% } %>
+
+      <!-- Stats Cards -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon">📝</div>
+          <div class="stat-info">
+            <span class="stat-value"><%= stats.posts.total %></span>
+            <span class="stat-label">Total Postări</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">⏰</div>
+          <div class="stat-info">
+            <span class="stat-value"><%= stats.posts.scheduled %></span>
+            <span class="stat-label">Programate</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">✅</div>
+          <div class="stat-info">
+            <span class="stat-value"><%= stats.posts.published %></span>
+            <span class="stat-label">Publicate</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">❌</div>
+          <div class="stat-info">
+            <span class="stat-value"><%= stats.posts.failed %></span>
+            <span class="stat-label">Eșuate</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stories Stats -->
+      <div class="stats-grid">
+        <div class="stat-card story">
+          <div class="stat-icon">📱</div>
+          <div class="stat-info">
+            <span class="stat-value"><%= stats.stories.total %></span>
+            <span class="stat-label">Total Povești</span>
+          </div>
+        </div>
+        <div class="stat-card story">
+          <div class="stat-icon">⏰</div>
+          <div class="stat-info">
+            <span class="stat-value"><%= stats.stories.scheduled %></span>
+            <span class="stat-label">Programate</span>
+          </div>
+        </div>
+        <div class="stat-card story">
+          <div class="stat-icon">✅</div>
+          <div class="stat-info">
+            <span class="stat-value"><%= stats.stories.published %></span>
+            <span class="stat-label">Publicate</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Actions -->
+      <div class="quick-actions">
+        <a href="/posts/new" class="btn btn-primary">➕ Postare Nouă</a>
+        <a href="/stories/new" class="btn btn-secondary">📱 Poveste Nouă</a>
+      </div>
+
+      <!-- Recent Posts Grid Preview -->
+      <section class="section">
+        <h2>Postări Recente</h2>
+        <div class="grid-preview">
+          <% if (posts && posts.length > 0) { %>
+            <% posts.slice(0, 6).forEach(post => { %>
+              <div class="grid-item">
+                <img src="<%= post.image_url %>" alt="Post preview">
+                <div class="grid-item-overlay">
+                  <span class="status-badge status-<%= post.status %>"><%= post.status %></span>
+                  <span class="scheduled-date"><%= new Date(post.scheduled_at).toLocaleDateString('ro-RO') %></span>
+                </div>
+              </div>
+            <% }) %>
+          <% } else { %>
+            <p class="empty-state">Nu ai postări programate. <a href="/posts/new">Creează una acum</a>.</p>
+          <% } %>
+        </div>
+      </section>
+
+      <!-- Recent Stories -->
+      <section class="section">
+        <h2>Povești Recente</h2>
+        <div class="stories-list">
+          <% if (stories && stories.length > 0) { %>
+            <% stories.slice(0, 3).forEach(story => { %>
+              <div class="story-item">
+                <img src="<%= story.image_url %>" alt="Story preview">
+                <div class="story-info">
+                  <span class="status-badge status-<%= story.status %>"><%= story.status %></span>
+                  <span class="scheduled-date"><%= new Date(story.scheduled_at).toLocaleString('ro-RO') %></span>
+                </div>
+              </div>
+            <% }) %>
+          <% } else { %>
+            <p class="empty-state">Nu ai povești programate. <a href="/stories/new">Creează una acum</a>.</p>
+          <% } %>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>&copy; <%= new Date().getFullYear() %> Instagram Scheduler. Toate drepturile rezervate.</p>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container">
+      <a href="/" class="logo">📸 Instagram Scheduler</a>
+      <ul class="nav-links">
+        <li><a href="/dashboard">Dashboard</a></li>
+        <li><a href="/posts">Postări</a></li>
+        <li><a href="/stories">Povești</a></li>
+        <li><a href="/history" class="active">Istoric</a></li>
+        <li><a href="/settings">Setări</a></li>
+        <li><a href="/auth/logout" class="btn-logout">Deconectare</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="main-content">
+    <div class="container">
+      <h1>Istoric Postări</h1>
+
+      <div class="table-container">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Tip</th>
+              <th>Imagine</th>
+              <th>Data Publicării</th>
+              <th>Status</th>
+              <th>Link</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (history && history.length > 0) { %>
+              <% history.forEach(item => { %>
+                <tr>
+                  <td><%= item.type === 'post' ? '📝 Post' : '📱 Story' %></td>
+                  <td><img src="<%= item.image_url %>" alt="Preview" class="thumbnail"></td>
+                  <td><%= item.scheduled_at %></td>
+                  <td><span class="status-badge status-<%= item.status %>"><%= item.status %></span></td>
+                  <td>
+                    <% if (item.permalink) { %>
+                      <a href="<%= item.permalink %>" target="_blank" class="btn btn-sm">Vezi</a>
+                    <% } else { %>
+                      -
+                    <% } %>
+                  </td>
+                </tr>
+              <% }) %>
+            <% } else { %>
+              <tr>
+                <td colspan="5" class="empty-state">Nu există postări în istoric.</td>
+              </tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+
+      <% if (totalPages > 1) { %>
+        <div class="pagination">
+          <% for (let i = 1; i <= totalPages; i++) { %>
+            <a href="?page=<%= i %>" class="page-link <%= i === currentPage ? 'active' : '' %>"><%= i %></a>
+          <% } %>
+        </div>
+      <% } %>
+    </div>
+  </main>
+</body>
+</html>

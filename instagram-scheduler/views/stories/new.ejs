@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container">
+      <a href="/" class="logo">📸 Instagram Scheduler</a>
+      <ul class="nav-links">
+        <li><a href="/dashboard">Dashboard</a></li>
+        <li><a href="/posts">Postări</a></li>
+        <li><a href="/stories" class="active">Povești</a></li>
+        <li><a href="/history">Istoric</a></li>
+        <li><a href="/settings">Setări</a></li>
+        <li><a href="/auth/logout" class="btn-logout">Deconectare</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="main-content">
+    <div class="container">
+      <h1>Programează Poveste Nouă</h1>
+      
+      <form id="storyForm" class="form-card" enctype="multipart/form-data">
+        <div class="form-group">
+          <label for="image">Imagine *</label>
+          <input type="file" id="image" name="image" accept="image/*" required>
+          <small>Formaturi acceptate: JPEG, PNG, GIF (max 10MB)</small>
+        </div>
+
+        <div class="form-group">
+          <label>Sticker-uri (opțional)</label>
+          <div class="stickers-grid">
+            <label class="sticker-option">
+              <input type="checkbox" name="stickers" value="location">📍 Locație
+            </label>
+            <label class="sticker-option">
+              <input type="checkbox" name="stickers" value="hashtag"># Hashtag
+            </label>
+            <label class="sticker-option">
+              <input type="checkbox" name="stickers" value="mention">@ Mențiune
+            </label>
+            <label class="sticker-option">
+              <input type="checkbox" name="stickers" value="poll">📊 Poll
+            </label>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="scheduledAt">Data Programării *</label>
+          <input type="datetime-local" id="scheduledAt" name="scheduledAt" required>
+          <small>Alege o dată și oră viitoare</small>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Programează Povestea</button>
+          <a href="/stories" class="btn btn-secondary">Anulează</a>
+        </div>
+      </form>
+    </div>
+  </main>
+
+  <script>
+    const form = document.getElementById('storyForm');
+    const imageInput = document.getElementById('image');
+
+    // Set minimum date to now
+    const now = new Date();
+    now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+    document.getElementById('scheduledAt').min = now.toISOString().slice(0, 16);
+
+    form.addEventListener('submit', async function(e) {
+      e.preventDefault();
+      
+      const formData = new FormData(form);
+      const stickers = Array.from(form.querySelectorAll('input[name="stickers"]:checked')).map(cb => cb.value);
+      formData.set('stickers', JSON.stringify(stickers));
+      
+      try {
+        const response = await fetch('/api/stories', {
+          method: 'POST',
+          body: formData
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+          alert('Povestea a fost programată cu succes!');
+          window.location.href = '/stories';
+        } else {
+          alert('Eroare: ' + result.error);
+        }
+      } catch (error) {
+        alert('A apărut o eroare la trimiterea formularului');
+      }
+    });
+  </script>
+</body>
+</html>

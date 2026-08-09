@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container">
+      <a href="/" class="logo">📸 Instagram Scheduler</a>
+      <ul class="nav-links">
+        <li><a href="/dashboard">Dashboard</a></li>
+        <li><a href="/posts">Postări</a></li>
+        <li><a href="/stories" class="active">Povești</a></li>
+        <li><a href="/history">Istoric</a></li>
+        <li><a href="/settings">Setări</a></li>
+        <li><a href="/auth/logout" class="btn-logout">Deconectare</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="main-content">
+    <div class="container">
+      <div class="page-header">
+        <h1>Povești Programate</h1>
+        <a href="/stories/new" class="btn btn-primary">📱 Poveste Nouă</a>
+      </div>
+
+      <% if (typeof success !== 'undefined' && success) { %>
+        <div class="alert alert-success"><%= success %></div>
+      <% } %>
+      <% if (typeof error !== 'undefined' && error) { %>
+        <div class="alert alert-error"><%= error %></div>
+      <% } %>
+
+      <div class="stories-grid">
+        <% if (stories && stories.length > 0) { %>
+          <% stories.forEach(story => { %>
+            <div class="story-card">
+              <img src="<%= story.image_url %>" alt="Story preview">
+              <div class="story-card-info">
+                <span class="status-badge status-<%= story.status %>"><%= story.status %></span>
+                <p class="scheduled-date"><%= story.scheduled_at %></p>
+                <% if (story.stickers && story.stickers.length > 0) { %>
+                  <div class="stickers-preview">
+                    <% story.stickers.forEach(sticker => { %>
+                      <span class="sticker-tag"><%= sticker %></span>
+                    <% }) %>
+                  </div>
+                <% } %>
+                <button onclick="deleteStory(<%= story.id %>)" class="btn btn-sm btn-danger">Șterge</button>
+              </div>
+            </div>
+          <% }) %>
+        <% } else { %>
+          <p class="empty-state">Nu ai povești programate. <a href="/stories/new">Creează una acum</a>.</p>
+        <% } %>
+      </div>
+
+      <% if (totalPages > 1) { %>
+        <div class="pagination">
+          <% for (let i = 1; i <= totalPages; i++) { %>
+            <a href="?page=<%= i %>" class="page-link <%= i === currentPage ? 'active' : '' %>"><%= i %></a>
+          <% } %>
+        </div>
+      <% } %>
+    </div>
+  </main>
+
+  <script>
+    async function deleteStory(id) {
+      if (!confirm('Ești sigur că vrei să ștergi această poveste?')) return;
+      
+      try {
+        const response = await fetch('/api/stories/' + id, {
+          method: 'DELETE'
+        });
+        const result = await response.json();
+        
+        if (result.success) {
+          location.reload();
+        } else {
+          alert('Eroare: ' + result.error);
+        }
+      } catch (error) {
+        alert('A apărut o eroare la ștergerea poveștii');
+      }
+    }
+  </script>
+</body>
+</html>
