@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %> - Instagram Analytics</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container">
+      <a href="/" class="logo">📊 Instagram Analytics</a>
+      <ul class="nav-links">
+        <% if (typeof account !== 'undefined' && account) { %>
+          <li><a href="/dashboard">Dashboard</a></li>
+          <li><a href="/reports">Rapoarte</a></li>
+          <li><a href="/api/export/insights.csv">Export CSV</a></li>
+          <li><a href="/auth/logout" class="btn-logout">Deconectare</a></li>
+        <% } else { %>
+          <li><a href="/auth/login" class="btn-login">Conectare</a></li>
+        <% } %>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="main-content">
+    <%- body %>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>&copy; 2024 Instagram Analytics. Toate drepturile rezervate.</p>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="/js/charts.js"></script>
+</body>
+</html>

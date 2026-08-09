@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %> - Instagram Analytics</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container">
+      <a href="/" class="logo">📊 Instagram Analytics</a>
+      <ul class="nav-links">
+        <li><a href="/dashboard" class="active">Dashboard</a></li>
+        <li><a href="/reports">Rapoarte</a></li>
+        <li><a href="/api/export/insights.csv">Export CSV</a></li>
+        <li><a href="/auth/logout" class="btn-logout">Deconectare</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="main-content">
+    <div class="dashboard-container">
+      <!-- Header cu info cont -->
+      <div class="dashboard-header">
+        <div class="account-info">
+          <% if (account && account.profile_picture_url) { %>
+            <img src="<%= account.profile_picture_url %>" alt="<%= account.username %>" class="profile-pic">
+          <% } else { %>
+            <div class="profile-pic-placeholder"><%= account ? account.username.charAt(0).toUpperCase() : '?' %></div>
+          <% } %>
+          <div class="account-details">
+            <h1>@<%= account ? account.username : 'Unknown' %></h1>
+            <p><%= account ? account.followers_count.toLocaleString() : '0' %> followers</p>
+          </div>
+        </div>
+        <button id="syncBtn" class="btn-sync">🔄 Sincronizează</button>
+      </div>
+
+      <% if (error) { %>
+        <div class="alert alert-error">
+          <%= error %>
+        </div>
+      <% } %>
+
+      <% if (!metrics || !charts) { %>
+        <div class="alert alert-info">
+          <p>Nu există date suficiente încă. Apasă butonul "Sincronizează" pentru a obține date de la Instagram.</p>
+        </div>
+      <% } %>
+
+      <!-- Cards cu metrici principale -->
+      <% if (metrics && metrics.current) { %>
+      <div class="metrics-grid">
+        <div class="metric-card">
+          <div class="metric-icon">👁️</div>
+          <div class="metric-content">
+            <h3>Reach</h3>
+            <p class="metric-value"><%= (metrics.current.total_reach || 0).toLocaleString() %></p>
+            <p class="metric-change <%= metrics.growth.total_reach >= 0 ? 'positive' : 'negative' %>">
+              <%= metrics.growth.total_reach >= 0 ? '+' : '' %><%= metrics.growth.total_reach %>% față de perioada anterioară
+            </p>
+          </div>
+        </div>
+
+        <div class="metric-card">
+          <div class="metric-icon">📊</div>
+          <div class="metric-content">
+            <h3>Impressions</h3>
+            <p class="metric-value"><%= (metrics.current.total_impressions || 0).toLocaleString() %></p>
+            <p class="metric-change <%= metrics.growth.total_impressions >= 0 ? 'positive' : 'negative' %>">
+              <%= metrics.growth.total_impressions >= 0 ? '+' : '' %><%= metrics.growth.total_impressions %>% față de perioada anterioară
+            </p>
+          </div>
+        </div>
+
+        <div class="metric-card">
+          <div class="metric-icon">❤️</div>
+          <div class="metric-content">
+            <h3>Engagement</h3>
+            <p class="metric-value"><%= (metrics.current.total_engagement || 0).toLocaleString() %></p>
+            <p class="metric-change <%= metrics.growth.total_engagement >= 0 ? 'positive' : 'negative' %>">
+              <%= metrics.growth.total_engagement >= 0 ? '+' : '' %><%= metrics.growth.total_engagement %>% față de perioada anterioară
+            </p>
+          </div>
+        </div>
+
+        <div class="metric-card">
+          <div class="metric-icon">📈</div>
+          <div class="metric-content">
+            <h3>Follower Growth</h3>
+            <p class="metric-value"><%= (metrics.current.net_follower_change || 0).toLocaleString() %></p>
+            <p class="metric-change <%= metrics.growth.net_follower_change >= 0 ? 'positive' : 'negative' %>">
+              <%= metrics.growth.net_follower_change >= 0 ? '+' : '' %><%= metrics.growth.net_follower_change %>% față de perioada anterioară
+            </p>
+          </div>
+        </div>
+      </div>
+      <% } %>
+
+      <!-- Grafice -->
+      <% if (charts && charts.labels) { %>
+      <div class="charts-section">
+        <div class="chart-container">
+          <h2>Evoluție Reach & Impressions</h2>
+          <canvas id="reachChart"></canvas>
+        </div>
+
+        <div class="chart-container">
+          <h2>Evoluție Engagement</h2>
+          <canvas id="engagementChart"></canvas>
+        </div>
+      </div>
+
+      <script>
+        // Date pentru grafice
+        const chartData = {
+          labels: <%- JSON.stringify(charts.labels) %>,
+          reach: <%- JSON.stringify(charts.reach) %>,
+          impressions: <%- JSON.stringify(charts.impressions) %>,
+          engagement: <%- JSON.stringify(charts.engagement) %>
+        };
+      </script>
+      <% } %>
+
+      <!-- Recomandări -->
+      <% if (recommendations && recommendations.length > 0) { %>
+      <div class="recommendations-section">
+        <h2>💡 Recomandări</h2>
+        <div class="recommendations-grid">
+          <% recommendations.forEach(rec => { %>
+            <div class="recommendation-card <%= rec.type %>">
+              <h3><%= rec.title %></h3>
+              <p><%= rec.description %></p>
+            </div>
+          <% }); %>
+        </div>
+      </div>
+      <% } %>
+
+      <!-- Perioadă afișată -->
+      <% if (period) { %>
+      <div class="period-info">
+        <p>Date afișate pentru perioada: <strong><%= period.start %> - <%= period.end %></strong></p>
+      </div>
+      <% } %>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>&copy; 2024 Instagram Analytics. Toate drepturile rezervate.</p>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    // Inițializare grafice
+    document.addEventListener('DOMContentLoaded', function() {
+      if (typeof chartData !== 'undefined') {
+        // Grafic Reach & Impressions
+        const reachCtx = document.getElementById('reachChart').getContext('2d');
+        new Chart(reachCtx, {
+          type: 'line',
+          data: {
+            labels: chartData.labels,
+            datasets: [{
+              label: 'Reach',
+              data: chartData.reach,
+              borderColor: 'rgb(66, 135, 244)',
+              backgroundColor: 'rgba(66, 135, 244, 0.1)',
+              tension: 0.4,
+              fill: true
+            }, {
+              label: 'Impressions',
+              data: chartData.impressions,
+              borderColor: 'rgb(234, 67, 53)',
+              backgroundColor: 'rgba(234, 67, 53, 0.1)',
+              tension: 0.4,
+              fill: true
+            }]
+          },
+          options: {
+            responsive: true,
+            plugins: {
+              legend: {
+                position: 'top'
+              }
+            },
+            scales: {
+              y: {
+                beginAtZero: true
+              }
+            }
+          }
+        });
+
+        // Grafic Engagement
+        const engagementCtx = document.getElementById('engagementChart').getContext('2d');
+        new Chart(engagementCtx, {
+          type: 'bar',
+          data: {
+            labels: chartData.labels,
+            datasets: [{
+              label: 'Engagement',
+              data: chartData.engagement,
+              backgroundColor: 'rgba(52, 199, 89, 0.7)',
+              borderColor: 'rgb(52, 199, 89)',
+              borderWidth: 1
+            }]
+          },
+          options: {
+            responsive: true,
+            plugins: {
+              legend: {
+                display: false
+              }
+            },
+            scales: {
+              y: {
+                beginAtZero: true
+              }
+            }
+          }
+        });
+      }
+    });
+
+    // Buton sincronizare
+    document.getElementById('syncBtn')?.addEventListener('click', async function() {
+      this.disabled = true;
+      this.textContent = '⏳ Se sincronizează...';
+      
+      try {
+        const response = await fetch('/dashboard/sync', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          }
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+          alert(result.message);
+          location.reload();
+        } else {
+          alert('Eroare: ' + result.error);
+        }
+      } catch (error) {
+        alert('Eroare la sincronizare: ' + error.message);
+      } finally {
+        this.disabled = false;
+        this.textContent = '🔄 Sincronizează';
+      }
+    });
+  </script>
+</body>
+</html>
