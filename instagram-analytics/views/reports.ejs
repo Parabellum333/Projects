@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %> - Instagram Analytics</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container">
+      <a href="/" class="logo">📊 Instagram Analytics</a>
+      <ul class="nav-links">
+        <li><a href="/dashboard">Dashboard</a></li>
+        <li><a href="/reports" class="active">Rapoarte</a></li>
+        <li><a href="/api/export/insights.csv">Export CSV</a></li>
+        <li><a href="/auth/logout" class="btn-logout">Deconectare</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="main-content">
+    <div class="reports-container">
+      <div class="reports-header">
+        <h1>📄 Rapoarte Instagram</h1>
+        <p>Generează și descarcă rapoarte PDF cu performanța contului tău</p>
+      </div>
+
+      <!-- Formular generare raport -->
+      <div class="generate-report-section">
+        <h2>Generează Raport Nou</h2>
+        <form id="generateReportForm" class="report-form">
+          <div class="form-group">
+            <label for="period">Perioadă:</label>
+            <select id="period" name="period" required>
+              <option value="weekly">Săptămânal (ultimele 7 zile)</option>
+              <option value="monthly">Lunar (ultima lună)</option>
+            </select>
+          </div>
+          
+          <button type="submit" class="btn-primary">
+            📊 Generează Raport PDF
+          </button>
+        </form>
+        
+        <div id="generateStatus" class="status-message"></div>
+      </div>
+
+      <!-- Lista rapoarte generate -->
+      <div class="reports-list-section">
+        <h2>Rapoarte Generate Anterior</h2>
+        
+        <% if (reports && reports.length > 0) { %>
+          <table class="reports-table">
+            <thead>
+              <tr>
+                <th>Data Generării</th>
+                <th>Tip</th>
+                <th>Perioadă</th>
+                <th>Acțiuni</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% reports.forEach(report => { %>
+                <tr>
+                  <td><%= new Date(report.generated_at).toLocaleDateString('ro-RO') %></td>
+                  <td>
+                    <span class="badge <%= report.report_type %>">
+                      <%= report.report_type === 'weekly' ? 'Săptămânal' : 'Lunar' %>
+                    </span>
+                  </td>
+                  <td>
+                    <%= new Date(report.period_start).toLocaleDateString('ro-RO') %> - 
+                    <%= new Date(report.period_end).toLocaleDateString('ro-RO') %>
+                  </td>
+                  <td class="actions">
+                    <a href="<%= report.pdf_path %>" class="btn-download" download>
+                      ⬇️ Descarcă
+                    </a>
+                    <button class="btn-delete" onclick="deleteReport(<%= report.id %>)">
+                      🗑️ Șterge
+                    </button>
+                  </td>
+                </tr>
+              <% }); %>
+            </tbody>
+          </table>
+        <% } else { %>
+          <div class="alert alert-info">
+            <p>Nu ai încă rapoarte generate. Selectează o perioadă și apasă "Generează Raport PDF".</p>
+          </div>
+        <% } %>
+      </div>
+
+      <!-- Info despre rapoarte -->
+      <div class="reports-info">
+        <h3>Ce conține un raport?</h3>
+        <ul>
+          <li>📊 Metrici principale: Reach, Impressions, Engagement</li>
+          <li>📈 Tabel cu date zilnice detaliate</li>
+          <li>💡 Recomandări personalizate pentru îmbunătățire</li>
+          <li>📅 Perioada selectată clar specificată</li>
+        </ul>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>&copy; 2024 Instagram Analytics. Toate drepturile rezervate.</p>
+    </div>
+  </footer>
+
+  <script>
+    // Generare raport
+    document.getElementById('generateReportForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      
+      const statusDiv = document.getElementById('generateStatus');
+      const submitBtn = this.querySelector('button[type="submit"]');
+      const period = document.getElementById('period').value;
+      
+      submitBtn.disabled = true;
+      submitBtn.textContent = '⏳ Se generează...';
+      statusDiv.className = 'status-message loading';
+      statusDiv.textContent = 'Se generează raportul PDF. Te rugăm să aștepți...';
+      
+      try {
+        const response = await fetch('/reports/generate', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ period })
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+          statusDiv.className = 'status-message success';
+          statusDiv.textContent = 'Raport generat cu succes!';
+          
+          // Descarcă automat raportul
+          window.location.href = result.downloadUrl;
+          
+          // Reîncarcă pagina după 2 secunde pentru a afișa noul raport
+          setTimeout(() => location.reload(), 2000);
+        } else {
+          throw new Error(result.error || 'Eroare necunoscută');
+        }
+      } catch (error) {
+        statusDiv.className = 'status-message error';
+        statusDiv.textContent = 'Eroare: ' + error.message;
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = '📊 Generează Raport PDF';
+      }
+    });
+
+    // Ștergere raport
+    async function deleteReport(reportId) {
+      if (!confirm('Ești sigur că vrei să ștergi acest raport?')) {
+        return;
+      }
+      
+      try {
+        const response = await fetch(`/reports/${reportId}`, {
+          method: 'DELETE'
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+          alert('Raport șters cu succes!');
+          location.reload();
+        } else {
+          alert('Eroare la ștergerea raportului: ' + result.error);
+        }
+      } catch (error) {
+        alert('Eroare: ' + error.message);
+      }
+    }
+  </script>
+</body>
+</html>

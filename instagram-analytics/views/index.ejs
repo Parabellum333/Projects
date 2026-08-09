@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %> - Instagram Analytics</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container">
+      <a href="/" class="logo">📊 Instagram Analytics</a>
+      <ul class="nav-links">
+        <% if (typeof account !== 'undefined' && account) { %>
+          <li><a href="/dashboard">Dashboard</a></li>
+          <li><a href="/reports">Rapoarte</a></li>
+          <li><a href="/api/export/insights.csv">Export CSV</a></li>
+          <li><a href="/auth/logout" class="btn-logout">Deconectare</a></li>
+        <% } else { %>
+          <li><a href="/auth/login" class="btn-login">Conectare</a></li>
+        <% } %>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="main-content">
+    <div class="hero-section">
+      <div class="container">
+        <h1>Analizează-ți performanța Instagram</h1>
+        <p class="hero-subtitle">Obține insights detaliate despre reach, impressions, engagement și creșterea audienței tale.</p>
+        
+        <div class="features-grid">
+          <div class="feature-card">
+            <div class="feature-icon">📈</div>
+            <h3>Dashboard Interactiv</h3>
+            <p>Vezi toate metricile importante într-un singur loc cu grafice ușor de înțeles.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">📊</div>
+            <h3>Rapoarte PDF</h3>
+            <p>Generează rapoarte săptămânale sau lunare pe care le poți partaja cu echipa.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">💾</div>
+            <h3>Export CSV</h3>
+            <p>Descarcă datele tale pentru analize suplimentare în Excel sau Google Sheets.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">🤖</div>
+            <h3>Recomandări AI</h3>
+            <p>Primește sugestii personalizate pentru a-ți îmbunătăți performanța.</p>
+          </div>
+        </div>
+
+        <div class="cta-section">
+          <a href="/auth/instagram" class="btn-primary btn-large">
+            🔗 Conectează contul Instagram
+          </a>
+          <p class="cta-note">Necesită cont Instagram Business sau Creator</p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>&copy; 2024 Instagram Analytics. Toate drepturile rezervate.</p>
+    </div>
+  </footer>
+</body>
+</html>
