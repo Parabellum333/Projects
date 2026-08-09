@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %> - Social Media Post Generator</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container">
+      <a href="/" class="logo">📱 Social Media Generator</a>
+      <ul class="nav-links">
+        <li><a href="/">Acasă</a></li>
+        <li><a href="/api/generate">Generează</a></li>
+        <li><a href="/api/dashboard">Dashboard</a></li>
+        <li><a href="/api/history">Istoric</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="main-content">
+    <div class="page-header">
+      <h1>📊 Dashboard</h1>
+      <p>Statistici și istoric postări generate</p>
+    </div>
+
+    <% if (typeof error !== 'undefined' && error) { %>
+      <div class="alert alert-error">
+        <%= error %>
+      </div>
+    <% } %>
+
+    <!-- Statistics Cards -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon">📝</div>
+        <div class="stat-info">
+          <h3><%= stats.totalPosts %></h3>
+          <p>Total Postări</p>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">✨</div>
+        <div class="stat-info">
+          <h3><%= stats.totalGenerations %></h3>
+          <p>Generări Totale</p>
+        </div>
+      </div>
+      <% Object.keys(stats.platforms).forEach(platform => { %>
+        <div class="stat-card">
+          <div class="stat-icon"><%= getPlatformIcon(platform) %></div>
+          <div class="stat-info">
+            <h3><%= stats.platforms[platform] %></h3>
+            <p><%= platform %></p>
+          </div>
+        </div>
+      <% }) %>
+    </div>
+
+    <!-- Recent Posts -->
+    <section class="dashboard-section">
+      <h2>📝 Postări Recente</h2>
+      <% if (posts.length > 0) { %>
+        <div class="table-container">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Platformă</th>
+                <th>Subiect</th>
+                <th>Data</th>
+                <th>Acțiuni</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% posts.slice(0, 10).forEach(post => { %>
+                <tr>
+                  <td>#<%= post.id %></td>
+                  <td>
+                    <span class="platform-badge <%= post.platform.toLowerCase() %>">
+                      <%= getPlatformIcon(post.platform) %> <%= post.platform %>
+                    </span>
+                  </td>
+                  <td class="truncate"><%= post.subject %></td>
+                  <td><%= formatDate(post.created_at) %></td>
+                  <td>
+                    <a href="/api/posts/<%= post.id %>" class="btn btn-small">Vezi</a>
+                    <button class="btn btn-small btn-danger" onclick="deletePost(<%= post.id %>)">Șterge</button>
+                  </td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      <% } else { %>
+        <div class="empty-state">
+          <p>Nu există postări generate încă.</p>
+          <a href="/api/generate" class="btn btn-primary">Generează Prima Postare</a>
+        </div>
+      <% } %>
+    </section>
+
+    <!-- Recent Generations -->
+    <section class="dashboard-section">
+      <h2>✨ Generări Recente</h2>
+      <% if (generations.length > 0) { %>
+        <div class="generations-list">
+          <% generations.slice(0, 5).forEach(gen => { %>
+            <div class="generation-item">
+              <div class="generation-info">
+                <h4><%= gen.subject %></h4>
+                <p>Platforme: <%= gen.platforms %></p>
+              </div>
+              <span class="generation-date"><%= formatDate(gen.created_at) %></span>
+            </div>
+          <% }) %>
+        </div>
+      <% } else { %>
+        <div class="empty-state">
+          <p>Nu există generări în istoric.</p>
+        </div>
+      <% } %>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>&copy; 2024 Social Media Post Generator. Powered by OpenAI.</p>
+    </div>
+  </footer>
+
+  <script>
+    function deletePost(id) {
+      if (confirm('Ești sigur că vrei să ștergi această postare?')) {
+        fetch('/api/posts/' + id, {
+          method: 'DELETE',
+          headers: {
+            'Accept': 'application/json'
+          }
+        })
+        .then(response => response.json())
+        .then(data => {
+          if (data.success) {
+            location.reload();
+          } else {
+            alert('Eroare la ștergere: ' + data.message);
+          }
+        })
+        .catch(err => {
+          console.error('Eroare:', err);
+          alert('A apărut o eroare la ștergerea postării.');
+        });
+      }
+    }
+
+    function getPlatformIcon(platform) {
+      const icons = {
+        'Instagram': '📸',
+        'Facebook': '📘',
+        'LinkedIn': '💼',
+        'X': '𝕏',
+        'TikTok': '🎵'
+      };
+      return icons[platform] || '📱';
+    }
+
+    function formatDate(dateString) {
+      const date = new Date(dateString);
+      return date.toLocaleDateString('ro-RO') + ' ' + date.toLocaleTimeString('ro-RO', {hour: '2-digit', minute:'2-digit'});
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %> - Social Media Post Generator</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container">
+      <a href="/" class="logo">📱 Social Media Generator</a>
+      <ul class="nav-links">
+        <li><a href="/">Acasă</a></li>
+        <li><a href="/api/generate">Generează</a></li>
+        <li><a href="/api/dashboard">Dashboard</a></li>
+        <li><a href="/api/history">Istoric</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="main-content">
+    <div class="page-header">
+      <h1>✨ Generează Postări Social Media</h1>
+      <p>Completează formularul pentru a genera postări personalizate</p>
+    </div>
+
+    <% if (error) { %>
+      <div class="alert alert-error">
+        <%= error %>
+      </div>
+    <% } %>
+
+    <% if (success) { %>
+      <div class="alert alert-success">
+        <%= success %>
+      </div>
+    <% } %>
+
+    <form action="/api/generate" method="POST" class="generate-form">
+      <div class="form-group">
+        <label for="subject">Subiectul Postării *</label>
+        <textarea 
+          id="subject" 
+          name="subject" 
+          rows="4" 
+          placeholder="Ex: Lansarea unui nou produs eco-friendly pentru îngrijirea pielii..."
+          required
+        ></textarea>
+        <small>Descrie detaliat subiectul pentru rezultate mai bune</small>
+      </div>
+
+      <div class="form-group">
+        <label>Platforme *</label>
+        <div class="checkbox-group">
+          <% platforms.forEach(platform => { %>
+            <label class="checkbox-label">
+              <input type="checkbox" name="platforms" value="<%= platform %>">
+              <span class="checkmark"></span>
+              <%= platform %>
+            </label>
+          <% }) %>
+        </div>
+        <small>Selectează cel puțin o platformă</small>
+      </div>
+
+      <div class="form-group">
+        <label class="checkbox-label">
+          <input type="checkbox" name="generateImages" id="generateImages">
+          <span class="checkmark"></span>
+          Generează și imagini cu DALL-E (poate dura mai mult)
+        </label>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">
+          🚀 Generează Postări
+        </button>
+        <a href="/" class="btn btn-secondary">Anulează</a>
+      </div>
+    </form>
+
+    <div class="tips-section">
+      <h3>💡 Sfaturi pentru rezultate mai bune:</h3>
+      <ul>
+        <li>Fii specific în descrierea subiectului</li>
+        <li>Menționează tonul dorit (profesional, prietenos, amuzant)</li>
+        <li>Include informații despre publicul țintă</li>
+        <li>Selectează multiple platforme pentru conținut cross-platform</li>
+      </ul>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>&copy; 2024 Social Media Post Generator. Powered by OpenAI.</p>
+    </div>
+  </footer>
+
+  <script>
+    // Validate at least one platform is selected
+    document.querySelector('.generate-form').addEventListener('submit', function(e) {
+      const checkboxes = document.querySelectorAll('input[name="platforms"]:checked');
+      if (checkboxes.length === 0) {
+        e.preventDefault();
+        alert('Te rugăm să selectezi cel puțin o platformă.');
+      }
+    });
+  </script>
+</body>
+</html>
