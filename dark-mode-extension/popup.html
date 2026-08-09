@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dark Mode Extension</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      width: 350px;
+      padding: 20px;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+      background: #1a1a1a;
+      color: #ffffff;
+    }
+
+    h1 {
+      font-size: 18px;
+      margin-bottom: 20px;
+      text-align: center;
+      color: #4CAF50;
+    }
+
+    .toggle-container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px;
+      background: #2a2a2a;
+      border-radius: 8px;
+      margin-bottom: 20px;
+    }
+
+    .toggle-label {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 50px;
+      height: 26px;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: #555;
+      transition: 0.3s;
+      border-radius: 26px;
+    }
+
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 20px;
+      width: 20px;
+      left: 3px;
+      bottom: 3px;
+      background-color: white;
+      transition: 0.3s;
+      border-radius: 50%;
+    }
+
+    input:checked + .slider {
+      background-color: #4CAF50;
+    }
+
+    input:checked + .slider:before {
+      transform: translateX(24px);
+    }
+
+    .section-title {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 10px;
+      color: #ccc;
+    }
+
+    .exclusions-container {
+      background: #2a2a2a;
+      border-radius: 8px;
+      padding: 15px;
+      margin-bottom: 15px;
+      max-height: 200px;
+      overflow-y: auto;
+    }
+
+    .exclusion-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px;
+      background: #333;
+      border-radius: 4px;
+      margin-bottom: 8px;
+      font-size: 12px;
+    }
+
+    .exclusion-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .exclusion-site {
+      word-break: break-all;
+      margin-right: 10px;
+    }
+
+    .remove-btn {
+      background: #ff4444;
+      color: white;
+      border: none;
+      padding: 4px 8px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 11px;
+      flex-shrink: 0;
+    }
+
+    .remove-btn:hover {
+      background: #cc0000;
+    }
+
+    .add-exclusion {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 15px;
+    }
+
+    .add-exclusion input {
+      flex: 1;
+      padding: 8px;
+      border: 1px solid #444;
+      border-radius: 4px;
+      background: #333;
+      color: white;
+      font-size: 12px;
+    }
+
+    .add-exclusion input::placeholder {
+      color: #888;
+    }
+
+    .add-exclusion button {
+      padding: 8px 12px;
+      background: #4CAF50;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .add-exclusion button:hover {
+      background: #45a049;
+    }
+
+    .current-site-btn {
+      width: 100%;
+      padding: 10px;
+      background: #2196F3;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 15px;
+    }
+
+    .current-site-btn:hover {
+      background: #1976D2;
+    }
+
+    .current-site-btn:disabled {
+      background: #555;
+      cursor: not-allowed;
+    }
+
+    .status-message {
+      padding: 10px;
+      border-radius: 4px;
+      font-size: 12px;
+      text-align: center;
+      margin-top: 10px;
+      display: none;
+    }
+
+    .status-message.success {
+      background: #4CAF50;
+      display: block;
+    }
+
+    .status-message.error {
+      background: #ff4444;
+      display: block;
+    }
+
+    .empty-message {
+      color: #888;
+      font-size: 12px;
+      text-align: center;
+      padding: 10px;
+    }
+
+    /* Scrollbar custom */
+    .exclusions-container::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .exclusions-container::-webkit-scrollbar-track {
+      background: #2a2a2a;
+      border-radius: 3px;
+    }
+
+    .exclusions-container::-webkit-scrollbar-thumb {
+      background: #555;
+      border-radius: 3px;
+    }
+
+    .exclusions-container::-webkit-scrollbar-thumb:hover {
+      background: #666;
+    }
+  </style>
+</head>
+<body>
+  <h1>🌙 Dark Mode</h1>
+
+  <div class="toggle-container">
+    <span class="toggle-label">Activează modul întunecat</span>
+    <label class="switch">
+      <input type="checkbox" id="darkModeToggle">
+      <span class="slider"></span>
+    </label>
+  </div>
+
+  <button id="addCurrentSite" class="current-site-btn">
+    ➕ Adaugă site-ul curent la excepții
+  </button>
+
+  <div class="section-title">Site-uri cu excepții:</div>
+  <div class="exclusions-container" id="exclusionsList">
+    <div class="empty-message">Nu există site-uri în lista de excepții</div>
+  </div>
+
+  <div class="add-exclusion">
+    <input type="text" id="newExclusion" placeholder="exemplu: google.com">
+    <button id="addExclusionBtn">Adaugă</button>
+  </div>
+
+  <div id="statusMessage" class="status-message"></div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
