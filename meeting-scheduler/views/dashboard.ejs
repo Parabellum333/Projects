@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container">
+      <a href="/" class="logo">📅 Meeting Scheduler</a>
+      <div class="nav-links">
+        <a href="/dashboard">Dashboard</a>
+        <a href="/meetings">Meetings</a>
+        <a href="/meetings/new">Schedule Meeting</a>
+        <a href="/auth/logout">Logout</a>
+        <span class="user-info"><%= user.name || user.email %></span>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <h1>Dashboard</h1>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-value"><%= stats.totalMeetings %></div>
+        <div class="stat-label">Total Meetings</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value"><%= stats.upcomingMeetings %></div>
+        <div class="stat-label">Upcoming Meetings</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value"><%= stats.hasGoogleCalendar ? '✓' : '✗' %></div>
+        <div class="stat-label">Google Calendar</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value"><%= stats.hasOutlookCalendar ? '✓' : '✗' %></div>
+        <div class="stat-label">Outlook Calendar</div>
+      </div>
+    </div>
+
+    <div class="dashboard-sections">
+      <section class="section">
+        <div class="section-header">
+          <h2>Upcoming Meetings</h2>
+          <a href="/meetings/new" class="btn btn-sm">+ New Meeting</a>
+        </div>
+        
+        <% if (upcomingMeetings.length > 0) { %>
+          <div class="meeting-list">
+            <% upcomingMeetings.slice(0, 5).forEach(meeting => { %>
+              <div class="meeting-card">
+                <div class="meeting-header">
+                  <h3><%= meeting.title %></h3>
+                  <span class="meeting-status status-<%= meeting.status %>"><%= meeting.status %></span>
+                </div>
+                <div class="meeting-details">
+                  <p>📅 <%= meeting.start_time_formatted %></p>
+                  <p>⏰ Ends: <%= meeting.end_time_formatted %></p>
+                  <% if (meeting.location) { %>
+                    <p>📍 <%= meeting.location %></p>
+                  <% } %>
+                </div>
+                <div class="meeting-actions">
+                  <a href="/meetings/<%= meeting.id %>" class="btn btn-sm">View</a>
+                  <a href="/meetings/<%= meeting.id %>/edit" class="btn btn-sm btn-secondary">Edit</a>
+                </div>
+              </div>
+            <% }) %>
+          </div>
+          <% if (upcomingMeetings.length > 5) { %>
+            <a href="/meetings" class="view-all">View all meetings →</a>
+          <% } %>
+        <% } else { %>
+          <div class="empty-state">
+            <p>No upcoming meetings scheduled.</p>
+            <a href="/meetings/new" class="btn btn-primary">Schedule your first meeting</a>
+          </div>
+        <% } %>
+      </section>
+
+      <section class="section">
+        <div class="section-header">
+          <h2>All Meetings</h2>
+        </div>
+        
+        <% if (meetings.length > 0) { %>
+          <div class="meeting-list">
+            <% meetings.slice(0, 5).forEach(meeting => { %>
+              <div class="meeting-card">
+                <div class="meeting-header">
+                  <h3><%= meeting.title %></h3>
+                  <span class="meeting-calendar <%= meeting.calendar_provider %>"><%= meeting.calendar_provider %></span>
+                </div>
+                <div class="meeting-details">
+                  <p>📅 <%= meeting.start_time_formatted %></p>
+                </div>
+                <a href="/meetings/<%= meeting.id %>" class="btn btn-sm">View</a>
+              </div>
+            <% }) %>
+          </div>
+          <a href="/meetings" class="view-all">View all meetings →</a>
+        <% } else { %>
+          <div class="empty-state">
+            <p>No meetings yet.</p>
+            <a href="/meetings/new" class="btn btn-primary">Create a meeting</a>
+          </div>
+        <% } %>
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>&copy; 2024 Meeting Scheduler. All rights reserved.</p>
+    </div>
+  </footer>
+</body>
+</html>
