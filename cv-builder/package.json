@@ -1,0 +1,36 @@
+{
+  "name": "cv-builder",
+  "version": "1.0.0",
+  "description": "Aplicație web pentru creare CV și scrisoare de intenție cu OpenAI",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js",
+    "dev": "nodemon app.js"
+  },
+  "keywords": [
+    "cv",
+    "cover-letter",
+    "openai",
+    "pdf",
+    "docx"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.18.2",
+    "ejs": "^3.1.9",
+    "sqlite3": "^5.1.6",
+    "dotenv": "^16.3.1",
+    "openai": "^4.20.0",
+    "pdfkit": "^0.14.0",
+    "docx": "^8.5.0",
+    "multer": "^1.4.5-lts.1",
+    "pdf-parse": "^1.1.1",
+    "express-session": "^1.17.3",
+    "bcryptjs": "^2.4.3",
+    "express-validator": "^7.0.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.2"
+  }
+}

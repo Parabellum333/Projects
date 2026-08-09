@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard - CV Builder</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container">
+      <a href="/" class="logo">📄 CV Builder</a>
+      <ul class="nav-links">
+        <li><a href="/dashboard">Dashboard</a></li>
+        <li><a href="/cv">CV Builder</a></li>
+        <li><a href="/auth/logout">Logout</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="container main-content">
+    <h1>Bine ai venit, <%= userEmail %>!</h1>
+    
+    <% if (typeof error !== 'undefined' && error) { %>
+      <div class="alert alert-error"><%= error %></div>
+    <% } %>
+
+    <!-- Statistici -->
+    <section class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-number"><%= totalCVs %></div>
+        <div class="stat-label">CV-uri Create</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number"><%= totalCoverLetters %></div>
+        <div class="stat-label">Scrisori de Intenție</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number"><%= recentProjects.length %></div>
+        <div class="stat-label">Proiecte Recente</div>
+      </div>
+    </section>
+
+    <!-- Acțiuni rapide -->
+    <section class="quick-actions">
+      <h2>Acțiuni Rapide</h2>
+      <div class="actions-grid">
+        <a href="/cv" class="action-card">
+          <div class="action-icon">✨</div>
+          <h3>Creează CV Nou</h3>
+          <p>Optimizează-ți CV-ul cu AI</p>
+        </a>
+        <a href="/dashboard/history" class="action-card">
+          <div class="action-icon">📚</div>
+          <h3>Vezi Istoric</h3>
+          <p>Toate CV-urile și scrisorile tale</p>
+        </a>
+      </div>
+    </section>
+
+    <!-- Proiecte recente -->
+    <section class="recent-section">
+      <h2>Proiecte Recente</h2>
+      <% if (recentProjects && recentProjects.length > 0) { %>
+        <div class="cards-grid">
+          <% recentProjects.forEach(project => { %>
+            <div class="card project-card">
+              <h4><%= project.title %></h4>
+              <p>Status: <span class="status-badge status-<%= project.status %>"><%= project.status %></span></p>
+              <% if (project.cv_content) { %>
+                <p class="truncate">CV: <%= project.cv_content.substring(0, 100) %>...</p>
+              <% } %>
+              <% if (project.cover_letter_content) { %>
+                <p class="truncate">Scrisoare: <%= project.cover_letter_content.substring(0, 100) %>...</p>
+              <% } %>
+              <small>Actualizat: <%= new Date(project.updated_at).toLocaleString('ro-RO') %></small>
+              <div class="card-actions">
+                <a href="/dashboard/project/<%= project.id %>" class="btn-sm">Vezi detalii</a>
+              </div>
+            </div>
+          <% }) %>
+        </div>
+      <% } else { %>
+        <p class="empty-state">Nu ai proiecte încă. <a href="/cv">Creează primul tău CV!</a></p>
+      <% } %>
+    </section>
+
+    <!-- CV-uri recente -->
+    <section class="recent-section">
+      <h2>CV-uri Recente</h2>
+      <% if (recentCVs && recentCVs.length > 0) { %>
+        <div class="cards-grid">
+          <% recentCVs.forEach(cv => { %>
+            <div class="card">
+              <h4>CV din <%= new Date(cv.created_at).toLocaleDateString('ro-RO') %></h4>
+              <% if (cv.keywords) { %>
+                <p class="keywords-preview">
+                  <strong>Keyword-uri:</strong> 
+                  <span class="truncate"><%= cv.keywords.substring(0, 80) %><%= cv.keywords.length > 80 ? '...' : '' %></span>
+                </p>
+              <% } %>
+              <small>Creat: <%= new Date(cv.created_at).toLocaleString('ro-RO') %></small>
+              <div class="card-actions">
+                <a href="/cv/export-pdf/cv/<%= cv.id %>" class="btn-sm">PDF</a>
+                <a href="/cv/export-docx/cv/<%= cv.id %>" class="btn-sm">DOCX</a>
+              </div>
+            </div>
+          <% }) %>
+        </div>
+      <% } else { %>
+        <p class="empty-state">Nu ai CV-uri create încă.</p>
+      <% } %>
+    </section>
+
+    <!-- Scrisori recente -->
+    <section class="recent-section">
+      <h2>Scrisori de Intenție Recente</h2>
+      <% if (recentCoverLetters && recentCoverLetters.length > 0) { %>
+        <div class="cards-grid">
+          <% recentCoverLetters.forEach(cl => { %>
+            <div class="card">
+              <h4>
+                <% if (cl.company_name && cl.position) { %>
+                  <%= cl.position %> la <%= cl.company_name %>
+                <% } else { %>
+                  Scrisoare de Intenție
+                <% } %>
+              </h4>
+              <p class="truncate"><%= cl.content.substring(0, 100) %>...</p>
+              <small>Creat: <%= new Date(cl.created_at).toLocaleString('ro-RO') %></small>
+              <div class="card-actions">
+                <a href="/cv/export-pdf/cover-letter/<%= cl.id %>" class="btn-sm">PDF</a>
+                <a href="/cv/export-docx/cover-letter/<%= cl.id %>" class="btn-sm">DOCX</a>
+              </div>
+            </div>
+          <% }) %>
+        </div>
+      <% } else { %>
+        <p class="empty-state">Nu ai scrisori de intenție create încă.</p>
+      <% } %>
+    </section>
+  </main>
+
+  <script src="/js/main.js"></script>
+</body>
+</html>
