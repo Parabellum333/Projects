@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-brand">
+      <h1>Omnichannel Dashboard</h1>
+    </div>
+    <ul class="nav-links">
+      <li><a href="/">Dashboard</a></li>
+      <li><a href="/chat">Chat</a></li>
+    </ul>
+  </nav>
+
+  <main class="container">
+    <% if (typeof error !== 'undefined') { %>
+      <div class="alert alert-error"><%= error %></div>
+    <% } %>
+
+    <div class="dashboard-grid">
+      <!-- Command History Section -->
+      <section class="card">
+        <h2>Istoric Comenzi</h2>
+        <div class="table-container">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Data</th>
+                <th>Mesaj</th>
+                <th>Platformă</th>
+                <th>Acțiune</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% if (commands && commands.length > 0) { %>
+                <% commands.forEach(function(cmd) { %>
+                  <tr>
+                    <td><%= new Date(cmd.created_at).toLocaleString() %></td>
+                    <td><%= cmd.user_message.substring(0, 50) %><%= cmd.user_message.length > 50 ? '...' : '' %></td>
+                    <td>
+                      <% if (cmd.platform) { %>
+                        <span class="platform-badge platform-<%= cmd.platform %>"><%= cmd.platform %></span>
+                      <% } else { %>
+                        -
+                      <% } %>
+                    </td>
+                    <td><%= cmd.action_type || '-' %></td>
+                    <td>
+                      <span class="status-badge status-<%= cmd.status %>"><%= cmd.status %></span>
+                    </td>
+                  </tr>
+                <% }); %>
+              <% } else { %>
+                <tr>
+                  <td colspan="5">Nu există comenzi înregistrate</td>
+                </tr>
+              <% } %>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Campaigns Section -->
+      <section class="card">
+        <h2>Campanii Active</h2>
+        <div class="campaigns-grid">
+          <% if (campaigns && campaigns.length > 0) { %>
+            <% campaigns.forEach(function(campaign) { %>
+              <div class="campaign-card">
+                <div class="campaign-header">
+                  <h3><%= campaign.name %></h3>
+                  <span class="platform-badge platform-<%= campaign.platform %>"><%= campaign.platform %></span>
+                </div>
+                <div class="campaign-body">
+                  <p><strong>Buget:</strong> <%= campaign.budget ? campaign.budget + ' RON' : 'Nedefinit' %></p>
+                  <p><strong>Status:</strong> 
+                    <span class="status-badge status-<%= campaign.status %>"><%= campaign.status %></span>
+                  </p>
+                  <p class="campaign-date">Creat: <%= new Date(campaign.created_at).toLocaleDateString() %></p>
+                </div>
+              </div>
+            <% }); %>
+          <% } else { %>
+            <p class="no-data">Nu există campanii înregistrate</p>
+          <% } %>
+        </div>
+      </section>
+
+      <!-- Quick Stats -->
+      <section class="card stats-card">
+        <h2>Statistici Rapide</h2>
+        <div class="stats-grid">
+          <div class="stat-item">
+            <h3><%= commands ? commands.length : 0 %></h3>
+            <p>Comenzi Totale</p>
+          </div>
+          <div class="stat-item">
+            <h3><%= campaigns ? campaigns.length : 0 %></h3>
+            <p>Campanii Active</p>
+          </div>
+          <div class="stat-item">
+            <h3>3</h3>
+            <p>Platforme Conectate</p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    // Auto-refresh dashboard every 30 seconds
+    setInterval(() => {
+      location.reload();
+    }, 30000);
+  </script>
+</body>
+</html>
