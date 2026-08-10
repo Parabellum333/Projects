@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Customer Portal - Subscription App</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f5f7fa; }
+    
+    .navbar {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 15px 30px;
+    }
+    
+    .navbar h1 { font-size: 20px; }
+    
+    .container { max-width: 800px; margin: 30px auto; padding: 0 20px; }
+    
+    .section {
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      padding: 25px;
+      margin-bottom: 20px;
+    }
+    
+    .section h2 { margin-bottom: 20px; color: #333; }
+    
+    .subscription-card {
+      border: 1px solid #eee;
+      border-radius: 10px;
+      padding: 20px;
+      margin-bottom: 15px;
+    }
+    
+    .subscription-card h3 { color: #667eea; margin-bottom: 10px; }
+    .subscription-card p { margin-bottom: 8px; color: #666; }
+    
+    .status { padding: 5px 10px; border-radius: 15px; font-size: 12px; font-weight: 600; display: inline-block; margin-bottom: 15px; }
+    .status-active { background: #d4edda; color: #155724; }
+    .status-paused { background: #fff3cd; color: #856404; }
+    .status-cancelled { background: #f8d7da; color: #721c24; }
+    
+    .btn { padding: 10px 20px; border-radius: 5px; border: none; cursor: pointer; font-size: 14px; margin-right: 10px; }
+    .btn-primary { background: #667eea; color: white; }
+    .btn-danger { background: #e74c3c; color: white; }
+    .btn-warning { background: #f39c12; color: white; }
+    .btn-success { background: #27ae60; color: white; }
+    
+    select { padding: 10px; border: 1px solid #ddd; border-radius: 5px; margin-bottom: 15px; width: 200px; }
+    
+    .error { background: #fee; color: #c33; padding: 15px; border-radius: 5px; margin-bottom: 20px; }
+  </style>
+</head>
+<body>
+  <div class="navbar">
+    <h1>🛍️ My Subscriptions</h1>
+  </div>
+  
+  <div class="container">
+    <% if (typeof error !== 'undefined' && error) { %>
+      <div class="error"><%= error %></div>
+    <% } %>
+    
+    <div class="section">
+      <h2>Your Active Subscriptions</h2>
+      
+      <% if (!subscriptions || subscriptions.length === 0) { %>
+        <p style="color: #666;">You don't have any active subscriptions.</p>
+      <% } else { %>
+        <% subscriptions.forEach(sub => { %>
+          <div class="subscription-card">
+            <h3>Subscription #<%= sub.id %></h3>
+            <span class="status status-<%= sub.status %>"><%= sub.status %></span>
+            
+            <p><strong>Frequency:</strong> <%= sub.frequency %></p>
+            <p><strong>Discount:</strong> <%= sub.discount_percent %>%</p>
+            <p><strong>Next Charge:</strong> <%= sub.next_charge_date || 'N/A' %></p>
+            <p><strong>Product:</strong> <%= sub.product_id %></p>
+            
+            <div style="margin-top: 15px;">
+              <% if (sub.status === 'active') { %>
+                <button class="btn btn-warning" onclick="updateStatus(<%= sub.id %>, 'pause')">Pause</button>
+                <button class="btn btn-danger" onclick="updateStatus(<%= sub.id %>, 'cancel')">Cancel</button>
+                
+                <div style="margin-top: 15px;">
+                  <label>Change frequency:</label><br>
+                  <select id="frequency-<%= sub.id %>">
+                    <option value="weekly" <%= sub.frequency === 'weekly' ? 'selected' : '' %>>Weekly</option>
+                    <option value="bimonthly" <%= sub.frequency === 'bimonthly' ? 'selected' : '' %>>Every 2 weeks</option>
+                    <option value="monthly" <%= sub.frequency === 'monthly' ? 'selected' : '' %>>Monthly</option>
+                  </select>
+                  <button class="btn btn-primary" onclick="updateFrequency(<%= sub.id %>)">Update</button>
+                </div>
+              <% } else if (sub.status === 'paused') { %>
+                <button class="btn btn-success" onclick="updateStatus(<%= sub.id %>, 'resume')">Resume</button>
+              <% } %>
+            </div>
+          </div>
+        <% }) %>
+      <% } %>
+    </div>
+  </div>
+  
+  <script>
+    const customerId = '<%= customerId %>';
+    const shop = '<%= shop %>';
+    
+    async function updateStatus(id, action) {
+      if (!confirm('Are you sure you want to ' + action + ' this subscription?')) {
+        return;
+      }
+      
+      let url = `/portal/subscription/${id}/`;
+      switch(action) {
+        case 'pause': url += 'pause'; break;
+        case 'resume': url += 'resume'; break;
+        case 'cancel': url += 'cancel'; break;
+      }
+      
+      try {
+        const response = await fetch(url + `?customerId=${customerId}&shop=${shop}`, { method: 'POST' });
+        if (response.ok) {
+          location.reload();
+        } else {
+          const data = await response.json();
+          alert('Error: ' + data.error);
+        }
+      } catch (error) {
+        alert('Error: ' + error.message);
+      }
+    }
+    
+    async function updateFrequency(id) {
+      const frequency = document.getElementById(`frequency-${id}`).value;
+      
+      try {
+        const response = await fetch(`/portal/subscription/${id}/frequency?customerId=${customerId}&shop=${shop}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ frequency })
+        });
+        
+        if (response.ok) {
+          alert('Frequency updated successfully!');
+          location.reload();
+        } else {
+          const data = await response.json();
+          alert('Error: ' + data.error);
+        }
+      } catch (error) {
+        alert('Error: ' + error.message);
+      }
+    }
+  </script>
+</body>
+</html>

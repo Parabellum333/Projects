@@ -16,7 +16,7 @@ node_modules/
 # Logs
 *.log
 
-# Temporary files
+# Temp files
 *.tmp
 
 # Build outputs
@@ -24,23 +24,46 @@ dist/
 build/
 target/
 
-# Python cache
+# Python specific
 __pycache__/
 *.pyc
 *.pyo
 *.pyd
-
-# Coverage reports
-coverage/
-htmlcov/
+.Python
+env/
+venv/
+.venv/
+pip-log.txt
+pip-delete-this-directory.txt
+*.so
 .coverage
-
-# Database
-*.db
-*.sqlite
-*.sqlite3
-
-# OS generated files
+htmlcov/
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+*.log
+.git*
+!/.gitignore
 .DS_Store
 Thumbs.db
+
+# Node.js specific
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+node_modules/
+dist/
+build/
+.nyc_output
+coverage/
+*.lcov
+.next
+out/
+.nuxt
+
+# Shopify specific
+.shopify/
+.shopify-cli/
 ```
