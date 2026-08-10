@@ -1,0 +1,135 @@
+<section class="upload-page">
+  <h1>Încarcă Document PDF</h1>
+  <p class="page-description">Încarcă un contract sau document juridic în format PDF pentru a genera un rezumat în limbaj simplu.</p>
+
+  <% if (typeof error !== 'undefined' && error) { %>
+    <div class="alert alert-error"><%= error %></div>
+  <% } %>
+
+  <% if (typeof success !== 'undefined' && success) { %>
+    <div class="alert alert-success"><%= success %></div>
+  <% } %>
+
+  <div class="upload-container">
+    <form action="/documents/upload" method="POST" enctype="multipart/form-data" class="upload-form" id="uploadForm">
+      <div class="upload-area" id="uploadArea">
+        <input type="file" name="document" id="documentInput" accept=".pdf,application/pdf" required hidden>
+        
+        <div class="upload-placeholder" id="uploadPlaceholder">
+          <div class="upload-icon">📤</div>
+          <h3>Trage fișierul PDF aici</h3>
+          <p>sau</p>
+          <button type="button" class="btn btn-secondary" onclick="document.getElementById('documentInput').click()">
+            Selectează Fișier
+          </button>
+          <p class="upload-hint">Maxim 10MB. Doar fișiere PDF.</p>
+        </div>
+        
+        <div class="upload-preview" id="uploadPreview" style="display: none;">
+          <div class="file-info">
+            <span class="file-icon">📄</span>
+            <span class="file-name" id="fileName"></span>
+            <span class="file-size" id="fileSize"></span>
+          </div>
+          <button type="button" class="btn btn-sm btn-danger" onclick="resetUpload()">Șterge</button>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary btn-lg" id="submitBtn">
+          <span>Încarcă și Procesează</span>
+          <span class="loading-spinner" style="display: none;">⏳</span>
+        </button>
+      </div>
+    </form>
+
+    <div class="upload-info">
+      <h3>Ce se întâmplă după upload?</h3>
+      <ol>
+        <li><strong>Extragere text:</strong> PDF.js extrage textul din documentul tău PDF</li>
+        <li><strong>Analiză AI:</strong> OpenAI analizează conținutul și identifică clauzele importante</li>
+        <li><strong>Rezumat:</strong> Primești un rezumat în limbaj simplu cu punctele cheie</li>
+      </ol>
+      
+      <h4>Clauze identificate automat:</h4>
+      <ul class="clause-list">
+        <li>💰 Preț și valoare</li>
+        <li>📅 Termene și durate</li>
+        <li>⚠️ Riscuri și obligații</li>
+        <li>🔴 Penalități și sancțiuni</li>
+        <li>🚪 Clauze de reziliere</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<script>
+const uploadArea = document.getElementById('uploadArea');
+const documentInput = document.getElementById('documentInput');
+const uploadPlaceholder = document.getElementById('uploadPlaceholder');
+const uploadPreview = document.getElementById('uploadPreview');
+const fileName = document.getElementById('fileName');
+const fileSize = document.getElementById('fileSize');
+const submitBtn = document.getElementById('submitBtn');
+
+// Drag and drop handlers
+uploadArea.addEventListener('dragover', (e) => {
+  e.preventDefault();
+  uploadArea.classList.add('drag-over');
+});
+
+uploadArea.addEventListener('dragleave', () => {
+  uploadArea.classList.remove('drag-over');
+});
+
+uploadArea.addEventListener('drop', (e) => {
+  e.preventDefault();
+  uploadArea.classList.remove('drag-over');
+  
+  const files = e.dataTransfer.files;
+  if (files.length > 0 && files[0].type === 'application/pdf') {
+    documentInput.files = files;
+    updatePreview(files[0]);
+  } else {
+    alert('Te rugăm să încarci un fișier PDF valid.');
+  }
+});
+
+// File input change handler
+documentInput.addEventListener('change', (e) => {
+  if (e.target.files.length > 0) {
+    updatePreview(e.target.files[0]);
+  }
+});
+
+function updatePreview(file) {
+  uploadPlaceholder.style.display = 'none';
+  uploadPreview.style.display = 'flex';
+  fileName.textContent = file.name;
+  fileSize.textContent = formatFileSize(file.size);
+}
+
+function resetUpload() {
+  documentInput.value = '';
+  uploadPlaceholder.style.display = 'block';
+  uploadPreview.style.display = 'none';
+}
+
+function formatFileSize(bytes) {
+  if (bytes === 0) return '0 Bytes';
+  const k = 1024;
+  const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+  const i = Math.floor(Math.log(bytes) / Math.log(k));
+  return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+}
+
+// Form submission
+document.getElementById('uploadForm').addEventListener('submit', (e) => {
+  const spinner = submitBtn.querySelector('.loading-spinner');
+  const text = submitBtn.querySelector('span:not(.loading-spinner)');
+  
+  spinner.style.display = 'inline';
+  text.textContent = 'Se procesează...';
+  submitBtn.disabled = true;
+});
+</script>
