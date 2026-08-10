@@ -1,0 +1,113 @@
+<section class="dashboard">
+  <div class="dashboard-header">
+    <h1>Dashboard Documente</h1>
+    <a href="/documents/upload" class="btn btn-primary">Încarcă Document Nou</a>
+  </div>
+
+  <% if (typeof error !== 'undefined' && error) { %>
+    <div class="alert alert-error"><%= error %></div>
+  <% } %>
+
+  <div class="stats-bar">
+    <div class="stat-item">
+      <span class="stat-value"><%= totalDocuments %></span>
+      <span class="stat-label">Documente Totale</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-value"><%= documents.filter(d => d.status === 'completed').length %></span>
+      <span class="stat-label">Procesate</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-value"><%= documents.filter(d => d.status === 'processing').length %></span>
+      <span class="stat-label">În Procesare</span>
+    </div>
+  </div>
+
+  <% if (documents.length === 0) { %>
+    <div class="empty-state">
+      <div class="empty-icon">📁</div>
+      <h3>Nu există documente încă</h3>
+      <p>Încarcă primul tău document PDF pentru a începe.</p>
+      <a href="/documents/upload" class="btn btn-primary">Încarcă Document</a>
+    </div>
+  <% } else { %>
+    <div class="documents-table-container">
+      <table class="documents-table">
+        <thead>
+          <tr>
+            <th>Nume Document</th>
+            <th>Data Încărcării</th>
+            <th>Status</th>
+            <th>Acțiuni</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% documents.forEach(doc => { %>
+            <tr class="document-row status-<%= doc.status %>">
+              <td>
+                <div class="doc-name">
+                  <span class="doc-icon">📄</span>
+                  <span><%= doc.original_name %></span>
+                </div>
+              </td>
+              <td><%= new Date(doc.upload_date).toLocaleDateString('ro-RO') %></td>
+              <td>
+                <span class="status-badge status-<%= doc.status %>">
+                  <% if (doc.status === 'completed') { %>
+                    ✓ Complet
+                  <% } else if (doc.status === 'processing') { %>
+                    ⏳ În procesare
+                  <% } else if (doc.status === 'failed') { %>
+                    ✗ Eșuat
+                  <% } else { %>
+                    ⏳ În așteptare
+                  <% } %>
+                </span>
+              </td>
+              <td>
+                <div class="action-buttons">
+                  <a href="/documents/<%= doc.id %>" class="btn btn-sm btn-secondary">Vezi Detalii</a>
+                  <button class="btn btn-sm btn-danger" onclick="deleteDocument('<%= doc.id %>')">Șterge</button>
+                </div>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+
+    <% if (totalPages > 1) { %>
+      <div class="pagination">
+        <% if (currentPage > 1) { %>
+          <a href="/documents?page=<%= currentPage - 1 %>" class="btn btn-sm">« Anterior</a>
+        <% } %>
+        
+        <span class="page-info">Pagina <%= currentPage %> din <%= totalPages %></span>
+        
+        <% if (currentPage < totalPages) { %>
+          <a href="/documents?page=<%= currentPage + 1 %>" class="btn btn-sm">Următor »</a>
+        <% } %>
+      </div>
+    <% } %>
+  <% } %>
+</section>
+
+<script>
+async function deleteDocument(id) {
+  if (!confirm('Ești sigur că vrei să ștergi acest document?')) return;
+  
+  try {
+    const response = await fetch(`/documents/${id}`, {
+      method: 'DELETE'
+    });
+    
+    if (response.ok) {
+      location.reload();
+    } else {
+      alert('Eroare la ștergerea documentului');
+    }
+  } catch (error) {
+    alert('Eroare la ștergerea documentului');
+  }
+}
+</script>
