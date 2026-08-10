@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container">
+      <h1 class="logo">🔍 AI Detector & Humanizer</h1>
+      <ul class="nav-links">
+        <li><a href="/" class="<%= activeTab === 'detector' ? 'active' : '' %>">Detector</a></li>
+        <li><a href="/dashboard" class="<%= activeTab === 'dashboard' ? 'active' : '' %>">Dashboard</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="container">
+    <div class="card">
+      <h2>📊 Istoric Analize</h2>
+      <p class="subtitle">Toate analizele efectuate sunt stocate aici</p>
+      
+      <div id="loading" class="hidden">
+        <div class="spinner"></div>
+        <p>Se încarcă istoricul...</p>
+      </div>
+      
+      <div id="historyContainer"></div>
+      
+      <div id="error" class="error-message hidden"></div>
+      
+      <div class="pagination">
+        <button id="prevBtn" class="btn btn-outline" disabled>◀ Anterior</button>
+        <span id="pageInfo">Pagina 1</span>
+        <button id="nextBtn" class="btn btn-outline">Următor ▶</button>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    let currentPage = 1;
+    const itemsPerPage = 10;
+
+    async function loadHistory(page = 1) {
+      const loading = document.getElementById('loading');
+      const container = document.getElementById('historyContainer');
+      const errorDiv = document.getElementById('error');
+      const prevBtn = document.getElementById('prevBtn');
+      const nextBtn = document.getElementById('nextBtn');
+      const pageInfo = document.getElementById('pageInfo');
+
+      loading.classList.remove('hidden');
+      container.innerHTML = '';
+      errorDiv.classList.add('hidden');
+
+      try {
+        const offset = (page - 1) * itemsPerPage;
+        const response = await fetch(`/api/history?limit=${itemsPerPage}&offset=${offset}`);
+        
+        if (!response.ok) {
+          throw new Error('Eroare la încărcarea istoricului');
+        }
+
+        const data = await response.json();
+
+        if (data.length === 0) {
+          container.innerHTML = '<p class="no-data">Nu există analize înregistrate.</p>';
+        } else {
+          const table = document.createElement('table');
+          table.className = 'history-table';
+          table.innerHTML = `
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Data</th>
+                <th>Scor AI</th>
+                <th>Text Original</th>
+                <th>Umanizat</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${data.map(item => `
+                <tr>
+                  <td>#${item.id}</td>
+                  <td>${new Date(item.createdAt).toLocaleString('ro-RO')}</td>
+                  <td>
+                    <span class="score-badge score-${getScoreCategory(item.aiScore)}">
+                      ${item.aiScore}%
+                    </span>
+                  </td>
+                  <td class="text-preview">${truncateText(item.originalText, 50)}</td>
+                  <td>${item.humanizedText ? '✅' : '❌'}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          `;
+          container.appendChild(table);
+        }
+
+        // Update pagination
+        prevBtn.disabled = page === 1;
+        pageInfo.textContent = `Pagina ${page}`;
+        
+        // Check if there are more items
+        if (data.length < itemsPerPage) {
+          nextBtn.disabled = true;
+        } else {
+          nextBtn.disabled = false;
+        }
+
+      } catch (error) {
+        errorDiv.textContent = error.message;
+        errorDiv.classList.remove('hidden');
+      } finally {
+        loading.classList.add('hidden');
+      }
+    }
+
+    function getScoreCategory(score) {
+      if (score < 30) return 'low';
+      if (score < 60) return 'medium';
+      return 'high';
+    }
+
+    function truncateText(text, maxLength) {
+      if (!text) return '-';
+      if (text.length <= maxLength) return text;
+      return text.substring(0, maxLength) + '...';
+    }
+
+    document.getElementById('prevBtn').addEventListener('click', () => {
+      if (currentPage > 1) {
+        currentPage--;
+        loadHistory(currentPage);
+      }
+    });
+
+    document.getElementById('nextBtn').addEventListener('click', () => {
+      currentPage++;
+      loadHistory(currentPage);
+    });
+
+    // Load initial history
+    loadHistory(1);
+  </script>
+</body>
+</html>
