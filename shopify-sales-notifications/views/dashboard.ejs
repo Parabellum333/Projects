@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard - Sales Notifications</title>
+  <link rel="stylesheet" href="/css/admin.css">
+</head>
+<body class="dashboard-page">
+  <nav class="navbar">
+    <div class="nav-brand">
+      <span class="emoji">🔔</span>
+      <h1>Sales Notifications</h1>
+    </div>
+    <div class="nav-shop">
+      <span class="shop-domain"><%= shopDomain %></span>
+      <a href="/auth?shop=<%= shopDomain %>" class="btn btn-small">Re-autentificare</a>
+    </div>
+  </nav>
+
+  <main class="container dashboard-container">
+    <% if (typeof success !== 'undefined' && success === 'settings_saved') { %>
+      <div class="alert alert-success">
+        Setările au fost salvate cu succes! ✅
+      </div>
+    <% } %>
+
+    <div class="dashboard-grid">
+      <!-- Settings Panel -->
+      <div class="card settings-panel">
+        <h2>⚙️ Setări Notificări</h2>
+        
+        <form action="/dashboard/settings" method="POST">
+          <input type="hidden" name="shop" value="<%= shopDomain %>">
+          
+          <div class="form-group">
+            <label class="checkbox-label">
+              <input type="checkbox" name="enabled" <%= settings.enabled === 1 ? 'checked' : '' %>>
+              <span class="checkmark"></span>
+              Activează notificările
+            </label>
+          </div>
+
+          <div class="form-group">
+            <label for="notification_text">Text Notificare</label>
+            <p class="help-text">Folosește placeholder-ele: {customer}, {product}, {time}, {quantity}</p>
+            <input 
+              type="text" 
+              id="notification_text" 
+              name="notification_text" 
+              value="<%= settings.notification_text %>"
+              placeholder="{customer} a cumpărat {product}"
+            >
+          </div>
+
+          <div class="form-group">
+            <label for="emoji">Emoji</label>
+            <input 
+              type="text" 
+              id="emoji" 
+              name="emoji" 
+              value="<%= settings.emoji %>"
+              maxlength="5"
+            >
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="bg_color">Culoare Fundal</label>
+              <div class="color-input">
+                <input 
+                  type="color" 
+                  id="bg_color" 
+                  name="bg_color" 
+                  value="<%= settings.bg_color %>"
+                >
+                <span><%= settings.bg_color %></span>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="text_color">Culoare Text</label>
+              <div class="color-input">
+                <input 
+                  type="color" 
+                  id="text_color" 
+                  name="text_color" 
+                  value="<%= settings.text_color %>"
+                >
+                <span><%= settings.text_color %></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="display_time">Timp Afișare (ms)</label>
+              <input 
+                type="number" 
+                id="display_time" 
+                name="display_time" 
+                value="<%= settings.display_time %>"
+                min="1000"
+                max="30000"
+                step="500"
+              >
+            </div>
+
+            <div class="form-group">
+              <label for="max_notifications">Max Notificări</label>
+              <input 
+                type="number" 
+                id="max_notifications" 
+                name="max_notifications" 
+                value="<%= settings.max_notifications %>"
+                min="1"
+                max="20"
+              >
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="position">Poziție</label>
+            <select id="position" name="position">
+              <option value="bottom-left" <%= settings.position === 'bottom-left' ? 'selected' : '' %>>Stânga Jos</option>
+              <option value="bottom-right" <%= settings.position === 'bottom-right' ? 'selected' : '' %>>Dreapta Jos</option>
+              <option value="top-left" <%= settings.position === 'top-left' ? 'selected' : '' %>>Stânga Sus</option>
+              <option value="top-right" <%= settings.position === 'top-right' ? 'selected' : '' %>>Dreapta Sus</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="checkbox-label">
+              <input type="checkbox" name="show_image" <%= settings.show_image === 1 ? 'checked' : '' %>>
+              <span class="checkmark"></span>
+              Afișează imaginea produsului
+            </label>
+          </div>
+
+          <button type="submit" class="btn btn-primary">💾 Salvează Setările</button>
+        </form>
+      </div>
+
+      <!-- Actions Panel -->
+      <div class="card actions-panel">
+        <h2>🚀 Acțiuni</h2>
+        
+        <div class="action-buttons">
+          <button id="syncOrdersBtn" class="btn btn-secondary">
+            🔄 Sincronizează Comenzi
+          </button>
+          
+          <button id="installScriptBtn" class="btn btn-primary">
+            📦 Instalează Script în Temă
+          </button>
+          
+          <button id="removeScriptBtn" class="btn btn-danger">
+            🗑️ Elimină Script din Temă
+          </button>
+        </div>
+
+        <div id="actionStatus" class="action-status"></div>
+
+        <div class="info-box">
+          <h3>ℹ️ Informații</h3>
+          <p><strong>Instalarea scriptului:</strong> Butonul "Instalează Script în Temă" va adăuga automat un ScriptTag în magazinul tău Shopify care va afișa notificările.</p>
+          <p><strong>Sincronizarea comenzilor:</strong> Aplicația sincronizează automat comenzile recente la instalare. Poți sincroniza manual oricând pentru a actualiza lista.</p>
+        </div>
+      </div>
+
+      <!-- Recent Notifications Preview -->
+      <div class="card notifications-preview full-width">
+        <h2>📋 Previzualizare Notificări Recente</h2>
+        
+        <% if (notifications && notifications.length > 0) { %>
+          <div class="notifications-list">
+            <% notifications.forEach(function(notification) { %>
+              <div class="notification-item">
+                <div class="notification-info">
+                  <strong><%= notification.customer_name %></strong> a cumpărat 
+                  <strong><%= notification.product_name %></strong>
+                  <% if (notification.variant_title) { %>
+                    (<%= notification.variant_title %>)
+                  <% } %>
+                </div>
+                <div class="notification-time">
+                  <%= new Date(notification.created_at).toLocaleString('ro-RO') %>
+                </div>
+              </div>
+            <% }); %>
+          </div>
+        <% } else { %>
+          <p class="empty-state">Nu există notificări încă. Sincronizează comenzile pentru a începe.</p>
+        <% } %>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // Update color displays
+    document.querySelectorAll('input[type="color"]').forEach(input => {
+      input.addEventListener('input', (e) => {
+        e.target.nextElementSibling.textContent = e.target.value;
+      });
+    });
+
+    // Sync orders
+    document.getElementById('syncOrdersBtn').addEventListener('click', async () => {
+      const statusDiv = document.getElementById('actionStatus');
+      statusDiv.innerHTML = '<span class="loading">⏳ Se sincronizează...</span>';
+      
+      try {
+        const response = await fetch('/dashboard/sync-orders', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ shop: '<%= shopDomain %>' })
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+          statusDiv.innerHTML = '<span class="success">✅ ' + result.message + '</span>';
+          setTimeout(() => location.reload(), 1500);
+        } else {
+          statusDiv.innerHTML = '<span class="error">❌ Eroare: ' + result.error + '</span>';
+        }
+      } catch (error) {
+        statusDiv.innerHTML = '<span class="error">❌ Eroare: ' + error.message + '</span>';
+      }
+    });
+
+    // Install script
+    document.getElementById('installScriptBtn').addEventListener('click', async () => {
+      const statusDiv = document.getElementById('actionStatus');
+      statusDiv.innerHTML = '<span class="loading">⏳ Se instalează scriptul...</span>';
+      
+      try {
+        const response = await fetch('/dashboard/install-script', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ shop: '<%= shopDomain %>' })
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+          statusDiv.innerHTML = '<span class="success">✅ Script instalat cu succes!</span>';
+        } else {
+          statusDiv.innerHTML = '<span class="error">❌ Eroare: ' + result.error + '</span>';
+        }
+      } catch (error) {
+        statusDiv.innerHTML = '<span class="error">❌ Eroare: ' + error.message + '</span>';
+      }
+    });
+
+    // Remove script
+    document.getElementById('removeScriptBtn').addEventListener('click', async () => {
+      const statusDiv = document.getElementById('actionStatus');
+      statusDiv.innerHTML = '<span class="loading">⏳ Se elimină scriptul...</span>';
+      
+      try {
+        const response = await fetch('/dashboard/remove-script', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ shop: '<%= shopDomain %>' })
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+          statusDiv.innerHTML = '<span class="success">✅ Script eliminat cu succes!</span>';
+        } else {
+          statusDiv.innerHTML = '<span class="error">❌ Eroare: ' + result.error + '</span>';
+        }
+      } catch (error) {
+        statusDiv.innerHTML = '<span class="error">❌ Eroare: ' + error.message + '</span>';
+      }
+    });
+  </script>
+</body>
+</html>
