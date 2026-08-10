@@ -1,0 +1,139 @@
+<%- include('layout', { title: 'Dashboard - Brand Tone Checker', body: `
+<div class="page-header">
+  <h1>Dashboard</h1>
+  <p>Istoric analize și statistici</p>
+</div>
+
+<div class="dashboard-stats">
+  <div class="stat-card">
+    <h3>Total Analize</h3>
+    <p id="totalAnalyses">0</p>
+  </div>
+  
+  <div class="stat-card">
+    <h3>Scor Mediu</h3>
+    <p id="averageScore">0%</p>
+  </div>
+  
+  <div class="stat-card">
+    <h3>Cea Mai Recentă</h3>
+    <p id="lastAnalysis">-</p>
+  </div>
+</div>
+
+<div class="history-section">
+  <h2>Istoric Analize</h2>
+  <div id="historyList" class="history-list">
+    <!-- Se va popula dinamic -->
+  </div>
+</div>
+
+<script>
+  // Încarcă istoricul și calculează statisticile
+  async function loadDashboard() {
+    try {
+      const response = await fetch('/api/analysis/history?limit=50');
+      const history = await response.json();
+      
+      // Calculează statistici
+      document.getElementById('totalAnalyses').textContent = history.length;
+      
+      if (history.length > 0) {
+        const avgScore = Math.round(
+          history.reduce((sum, item) => sum + item.score, 0) / history.length
+        );
+        document.getElementById('averageScore').textContent = avgScore + '%';
+        
+        const lastDate = new Date(history[0].created_at).toLocaleDateString('ro-RO');
+        document.getElementById('lastAnalysis').textContent = lastDate;
+      }
+      
+      // Afișează istoricul
+      const container = document.getElementById('historyList');
+      if (history.length === 0) {
+        container.innerHTML = '<p>Nu există analize în istoric.</p>';
+      } else {
+        container.innerHTML = history.map(item => \`
+          <div class="history-item">
+            <div class="history-header">
+              <span class="score-badge score-\${getScoreClass(item.score)}">\${item.score}%</span>
+              <span class="brand-name">\${item.brand_tone_name || 'Nedefinit'}</span>
+              <span class="date">\${new Date(item.created_at).toLocaleString('ro-RO')}</span>
+            </div>
+            <div class="history-content">
+              <p class="text-preview">\${truncateText(item.text_content, 150)}</p>
+              <p class="feedback-preview">\${truncateText(item.feedback, 100)}</p>
+            </div>
+            <div class="history-actions">
+              <button class="btn btn-sm" onclick="viewDetails(\${item.id})">Vezi detalii</button>
+              <button class="btn btn-sm btn-danger" onclick="deleteAnalysis(\${item.id})">Șterge</button>
+            </div>
+          </div>
+        \`).join('');
+      }
+    } catch (error) {
+      console.error('Eroare la încărcarea dashboard-ului:', error);
+    }
+  }
+
+  // Obține clasa pentru scor
+  function getScoreClass(score) {
+    if (score >= 80) return 'high';
+    if (score >= 60) return 'medium';
+    return 'low';
+  }
+
+  // Trunchiază textul
+  function truncateText(text, maxLength) {
+    if (!text) return '';
+    if (text.length <= maxLength) return text;
+    return text.substring(0, maxLength) + '...';
+  }
+
+  // Vezi detalii analiză
+  async function viewDetails(id) {
+    try {
+      const response = await fetch(\`/api/analysis/history/\${id}\`);
+      const analysis = await response.json();
+      
+      const suggestions = Array.isArray(analysis.suggestions) 
+        ? analysis.suggestions.join('\\n• ') 
+        : analysis.suggestions;
+      
+      alert(
+        'TEXT: ' + analysis.text_content + '\\n\\n' +
+        'SCORE: ' + analysis.score + '%\\n\\n' +
+        'FEEDBACK: ' + analysis.feedback + '\\n\\n' +
+        'SUGESTII:\\n• ' + suggestions
+      );
+    } catch (error) {
+      alert('Eroare la încărcarea detaliilor: ' + error.message);
+    }
+  }
+
+  // Șterge analiză
+  async function deleteAnalysis(id) {
+    if (!confirm('Ești sigur că vrei să ștergi această analiză?')) {
+      return;
+    }
+
+    try {
+      const response = await fetch(\`/api/analysis/history/\${id}\`, {
+        method: 'DELETE'
+      });
+
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || 'Eroare la ștergere');
+      }
+
+      loadDashboard();
+    } catch (error) {
+      alert('Eroare: ' + error.message);
+    }
+  }
+
+  // Inițializare
+  loadDashboard();
+</script>
+` }) %>
