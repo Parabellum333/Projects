@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %> - Shopify Bundle App</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+    
+    .container {
+      max-width: 600px;
+      background: white;
+      border-radius: 20px;
+      padding: 3rem;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      text-align: center;
+    }
+    
+    .logo {
+      font-size: 4rem;
+      margin-bottom: 1rem;
+    }
+    
+    h1 {
+      font-size: 2rem;
+      color: #1a1a2e;
+      margin-bottom: 0.5rem;
+    }
+    
+    .subtitle {
+      color: #666;
+      font-size: 1.1rem;
+      margin-bottom: 2rem;
+    }
+    
+    .features {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 1rem;
+      margin: 2rem 0;
+      text-align: left;
+    }
+    
+    .feature {
+      padding: 1rem;
+      background: #f8f9fa;
+      border-radius: 10px;
+      border-left: 4px solid #008060;
+    }
+    
+    .feature-icon {
+      font-size: 1.5rem;
+      margin-bottom: 0.5rem;
+    }
+    
+    .feature-title {
+      font-weight: 600;
+      color: #1a1a2e;
+      font-size: 0.9rem;
+    }
+    
+    .install-form {
+      margin-top: 2rem;
+    }
+    
+    .shop-input {
+      width: 100%;
+      padding: 1rem;
+      border: 2px solid #e0e0e0;
+      border-radius: 10px;
+      font-size: 1rem;
+      margin-bottom: 1rem;
+      transition: border-color 0.2s;
+    }
+    
+    .shop-input:focus {
+      outline: none;
+      border-color: #008060;
+    }
+    
+    .btn-install {
+      width: 100%;
+      padding: 1rem;
+      background: #008060;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    
+    .btn-install:hover {
+      background: #006e52;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0, 128, 96, 0.3);
+    }
+    
+    .divider {
+      margin: 2rem 0;
+      border-top: 1px solid #e0e0e0;
+      position: relative;
+    }
+    
+    .divider-text {
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: white;
+      padding: 0 1rem;
+      color: #999;
+      font-size: 0.9rem;
+    }
+    
+    .demo-link {
+      color: #667eea;
+      text-decoration: none;
+      font-weight: 500;
+    }
+    
+    .demo-link:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="logo">📦</div>
+    <h1>Shopify Bundle App</h1>
+    <p class="subtitle">Create powerful product bundles and increase your average order value</p>
+    
+    <div class="features">
+      <div class="feature">
+        <div class="feature-icon">🎁</div>
+        <div class="feature-title">BOGO Offers</div>
+        <small>Buy X Get Y Free deals</small>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">🏗️</div>
+        <div class="feature-title">Build-a-Box</div>
+        <small>Custom product boxes</small>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">🤝</div>
+        <div class="feature-title">Sold Together</div>
+        <small>Product recommendations</small>
+      </div>
+    </div>
+    
+    <div class="install-form">
+      <% if (shop) { %>
+        <p style="margin-bottom: 1rem; color: #666;">Ready to install on <strong><%= shop %></strong>?</p>
+      <% } %>
+      <form action="/auth" method="GET">
+        <input 
+          type="text" 
+          name="shop" 
+          class="shop-input" 
+          placeholder="your-store.myshopify.com"
+          value="<%= shop || '' %>"
+          required
+        >
+        <button type="submit" class="btn-install">Install App</button>
+      </form>
+    </div>
+    
+    <div class="divider">
+      <span class="divider-text">OR</span>
+    </div>
+    
+    <p>
+      <a href="/admin/dashboard" class="demo-link">Continue as Demo (No Installation)</a>
+    </p>
+  </div>
+  
+  <script>
+    // Auto-submit if shop is in URL
+    document.addEventListener('DOMContentLoaded', function() {
+      const urlParams = new URLSearchParams(window.location.search);
+      const shop = urlParams.get('shop');
+      
+      if (shop) {
+        setTimeout(() => {
+          document.querySelector('.install-form form').submit();
+        }, 1000);
+      }
+    });
+  </script>
+</body>
+</html>
