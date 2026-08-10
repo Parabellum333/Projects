@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Budget Allocator</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <%- include('partials/header') %>
+  
+  <main class="container">
+    <div class="dashboard">
+      <h2>Dashboard Overview</h2>
+
+      <% if (typeof error !== 'undefined') { %>
+        <div class="alert alert-error"><%= error %></div>
+      <% } %>
+
+      <!-- Model Status -->
+      <div class="card model-status">
+        <h3>🤖 ML Model Status</h3>
+        <div class="status-indicator <%= modelStatus.isTrained ? 'trained' : 'not-trained' %>">
+          <span class="dot"></span>
+          <span><%= modelStatus.isTrained ? 'Model Trained & Ready' : 'Model Not Trained' %></span>
+        </div>
+        <button onclick="trainModel()" class="btn btn-primary" <%= modelStatus.isTrained ? 'disabled' : '' %>>
+          <%= modelStatus.isTrained ? '✓ Trained' : 'Train Model' %>
+        </button>
+      </div>
+
+      <!-- Quick Stats -->
+      <div class="stats-grid">
+        <% aggregatedData.forEach(channel => { %>
+          <div class="stat-card <%= channel.channel %>">
+            <h4><%= channel.channel === 'google_ads' ? 'Google Ads' : channel.channel === 'meta' ? 'Meta' : 'TikTok' %></h4>
+            <div class="stat-value">$<%= channel.total_spend ? channel.total_spend.toFixed(2) : '0.00' %></div>
+            <p>Total Spend</p>
+            <div class="stat-detail">
+              <span>ROAS: <%= channel.total_revenue && channel.total_spend ? (channel.total_revenue / channel.total_spend).toFixed(2) : '0.00' %></span>
+              <span>Conversions: <%= channel.total_conversions || 0 %></span>
+            </div>
+          </div>
+        <% }) %>
+      </div>
+
+      <!-- Charts -->
+      <div class="charts-grid">
+        <div class="chart-container">
+          <h3>Spend by Channel</h3>
+          <canvas id="spendChart"></canvas>
+        </div>
+        <div class="chart-container">
+          <h3>Daily Revenue Trend</h3>
+          <canvas id="revenueChart"></canvas>
+        </div>
+      </div>
+
+      <% if (latestPrediction) { %>
+      <!-- Latest Prediction -->
+      <div class="card latest-prediction">
+        <h3>📈 Latest Prediction</h3>
+        <div class="prediction-details">
+          <div class="budget-info">
+            <strong>Total Budget:</strong> $<%= latestPrediction.total_budget.toFixed(2) %>
+          </div>
+          <div class="allocation-grid">
+            <div class="allocation-item google">
+              <span>Google Ads:</span>
+              <strong>$<%= latestPrediction.google_ads_allocation.toFixed(2) %></strong>
+            </div>
+            <div class="allocation-item meta">
+              <span>Meta:</span>
+              <strong>$<%= latestPrediction.meta_allocation.toFixed(2) %></strong>
+            </div>
+            <div class="allocation-item tiktok">
+              <span>TikTok:</span>
+              <strong>$<%= latestPrediction.tiktok_allocation.toFixed(2) %></strong>
+            </div>
+          </div>
+          <div class="predicted-revenue">
+            <strong>Predicted Revenue: $<%= latestPrediction.predicted_revenue.toFixed(2) %></strong>
+          </div>
+        </div>
+      </div>
+      <% } %>
+
+      <!-- Quick Actions -->
+      <div class="quick-actions">
+        <a href="/predict" class="btn btn-primary">Make New Prediction</a>
+        <a href="/export" class="btn btn-secondary">Export Data</a>
+        <button onclick="importData('all')" class="btn btn-success">Import All Data</button>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <p>&copy; 2024 Budget Allocator. All rights reserved.</p>
+  </footer>
+
+  <script src="/js/app.js"></script>
+  <script>
+    // Initialize charts
+    const aggregatedData = <%- JSON.stringify(aggregatedData) %>;
+    const dailyStats = <%- JSON.stringify(dailyStats) %>;
+
+    // Spend by Channel Chart
+    const spendCtx = document.getElementById('spendChart').getContext('2d');
+    new Chart(spendCtx, {
+      type: 'bar',
+      data: {
+        labels: aggregatedData.map(d => d.channel === 'google_ads' ? 'Google' : d.channel === 'meta' ? 'Meta' : 'TikTok'),
+        datasets: [{
+          label: 'Total Spend ($)',
+          data: aggregatedData.map(d => d.total_spend),
+          backgroundColor: ['#4285F4', '#1877F2', '#00F5FF']
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: { display: false }
+        }
+      }
+    });
+
+    // Revenue Trend Chart
+    const revenueCtx = document.getElementById('revenueChart').getContext('2d');
+    const dailyRevenue = {};
+    dailyStats.forEach(stat => {
+      if (!dailyRevenue[stat.date]) dailyRevenue[stat.date] = 0;
+      dailyRevenue[stat.date] += stat.revenue || 0;
+    });
+
+    new Chart(revenueCtx, {
+      type: 'line',
+      data: {
+        labels: Object.keys(dailyRevenue),
+        datasets: [{
+          label: 'Daily Revenue ($)',
+          data: Object.values(dailyRevenue),
+          borderColor: '#10B981',
+          tension: 0.4,
+          fill: true,
+          backgroundColor: 'rgba(16, 185, 129, 0.1)'
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: { display: false }
+        }
+      }
+    });
+
+    async function trainModel() {
+      try {
+        const response = await fetch('/train', { method: 'POST' });
+        const result = await response.json();
+        
+        if (result.success) {
+          alert('Model trained successfully! Loss: ' + result.finalLoss.toFixed(4));
+          location.reload();
+        } else {
+          alert('Training failed: ' + result.error);
+        }
+      } catch (error) {
+        alert('Error training model: ' + error.message);
+      }
+    }
+
+    async function importData(platform) {
+      try {
+        const response = await fetch('/import/' + platform, { method: 'POST' });
+        const result = await response.json();
+        
+        if (result.success) {
+          alert('Successfully imported ' + result.count + ' records!');
+          location.reload();
+        } else {
+          alert('Import failed: ' + result.error);
+        }
+      } catch (error) {
+        alert('Error importing data: ' + error.message);
+      }
+    }
+  </script>
+</body>
+</html>

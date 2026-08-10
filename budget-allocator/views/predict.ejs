@@ -1,0 +1,228 @@
+<%- include('../layouts/main', { body: `
+<div class="predict-page">
+  <h2>🔮 Budget Allocation Prediction</h2>
+  <p class="page-description">Enter your total budget to get AI-powered allocation recommendations across channels.</p>
+
+  <div class="prediction-form">
+    <form id="budgetForm" onsubmit="submitPrediction(event)">
+      <div class="form-group">
+        <label for="budget">Total Budget ($)</label>
+        <input 
+          type="number" 
+          id="budget" 
+          name="budget" 
+          min="100" 
+          step="100" 
+          placeholder="e.g., 5000" 
+          required
+        />
+      </div>
+      <button type="submit" class="btn btn-primary btn-large">
+        Get Allocation Recommendation
+      </button>
+    </form>
+  </div>
+
+  <div id="prediction-result" class="prediction-result"></div>
+
+  <div class="allocation-visual" id="allocationVisual"></div>
+
+  <div class="recommendations" id="recommendations"></div>
+
+  <div class="history-section">
+    <h3>📜 Recent Predictions</h3>
+    <div id="predictions-history"></div>
+  </div>
+</div>
+
+<script>
+  let predictionsHistory = [];
+
+  async function submitPrediction(event) {
+    event.preventDefault();
+    
+    const budget = document.getElementById('budget').value;
+    const resultDiv = document.getElementById('prediction-result');
+    
+    if (!budget || budget <= 0) {
+      resultDiv.innerHTML = '<div class="alert alert-error">Please enter a valid budget amount</div>';
+      return;
+    }
+
+    resultDiv.innerHTML = '<div class="loading">Calculating optimal allocation...</div>';
+
+    try {
+      const response = await fetch('/predict', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ budget: parseFloat(budget) })
+      });
+
+      const result = await response.json();
+      
+      if (result.success) {
+        displayResults(result.allocation, result.roasValues);
+        loadPredictionsHistory();
+      } else {
+        resultDiv.innerHTML = '<div class="alert alert-error">Prediction failed: ' + result.error + '</div>';
+      }
+    } catch (error) {
+      resultDiv.innerHTML = '<div class="alert alert-error">Error: ' + error.message + '</div>';
+    }
+  }
+
+  function displayResults(allocation, roasValues) {
+    const resultDiv = document.getElementById('prediction-result');
+    const visualDiv = document.getElementById('allocationVisual');
+    const recommendationsDiv = document.getElementById('recommendations');
+
+    const totalBudget = allocation.total_budget;
+    const googlePercent = ((allocation.google_ads / totalBudget) * 100).toFixed(1);
+    const metaPercent = ((allocation.meta / totalBudget) * 100).toFixed(1);
+    const tiktokPercent = ((allocation.tiktok / totalBudget) * 100).toFixed(1);
+    const predictedROAS = (allocation.predicted_revenue / totalBudget).toFixed(2);
+
+    resultDiv.innerHTML = \`
+      <div class="alert alert-success">
+        <h3>✨ Optimal Allocation Found!</h3>
+        <div class="summary-stats">
+          <div class="stat">
+            <span class="label">Total Budget:</span>
+            <span class="value">$\${totalBudget.toLocaleString()}</span>
+          </div>
+          <div class="stat">
+            <span class="label">Predicted Revenue:</span>
+            <span class="value">$\${allocation.predicted_revenue.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</span>
+          </div>
+          <div class="stat">
+            <span class="label">Expected ROAS:</span>
+            <span class="value">\${predictedROAS}x</span>
+          </div>
+        </div>
+      </div>
+    \`;
+
+    visualDiv.innerHTML = \`
+      <h3>Budget Distribution</h3>
+      <div class="allocation-bars">
+        <div class="allocation-bar-item">
+          <div class="bar-label">
+            <span class="channel-name google">Google Ads</span>
+            <span class="percentage">\${googlePercent}%</span>
+          </div>
+          <div class="bar-container">
+            <div class="bar bar-google" style="width: \${googlePercent}%"></div>
+          </div>
+          <div class="bar-value">$\${allocation.google_ads.toLocaleString(undefined, {minimumFractionDigits: 2})}</div>
+        </div>
+
+        <div class="allocation-bar-item">
+          <div class="bar-label">
+            <span class="channel-name meta">Meta</span>
+            <span class="percentage">\${metaPercent}%</span>
+          </div>
+          <div class="bar-container">
+            <div class="bar bar-meta" style="width: \${metaPercent}%"></div>
+          </div>
+          <div class="bar-value">$\${allocation.meta.toLocaleString(undefined, {minimumFractionDigits: 2})}</div>
+        </div>
+
+        <div class="allocation-bar-item">
+          <div class="bar-label">
+            <span class="channel-name tiktok">TikTok</span>
+            <span class="percentage">\${tiktokPercent}%</span>
+          </div>
+          <div class="bar-container">
+            <div class="bar bar-tiktok" style="width: \${tiktokPercent}%"></div>
+          </div>
+          <div class="bar-value">$\${allocation.tiktok.toLocaleString(undefined, {minimumFractionDigits: 2})}</div>
+        </div>
+      </div>
+    \`;
+
+    // Generate recommendations
+    const bestChannel = Object.entries(roasValues).reduce((a, b) => 
+      a[1] > b[1] ? a : b
+    )[0];
+
+    const channelNames = {
+      google_ads: 'Google Ads',
+      meta: 'Meta',
+      tiktok: 'TikTok'
+    };
+
+    recommendationsDiv.innerHTML = \`
+      <h3>💡 Recommendations</h3>
+      <div class="recommendation-cards">
+        <div class="rec-card">
+          <div class="rec-icon">🎯</div>
+          <div class="rec-content">
+            <strong>Best Performing Channel</strong>
+            <p>\${channelNames[bestChannel]} shows the highest ROAS (\${roasValues[bestChannel]?.toFixed(2)}x). Consider increasing budget here.</p>
+          </div>
+        </div>
+        <div class="rec-card">
+          <div class="rec-icon">⚖️</div>
+          <div class="rec-content">
+            <strong>Diversification</strong>
+            <p>Your budget is distributed across \${Object.keys(roasValues).length} channels, reducing dependency risk.</p>
+          </div>
+        </div>
+        <div class="rec-card">
+          <div class="rec-icon">📈</div>
+          <div class="rec-content">
+            <strong>Growth Opportunity</strong>
+            <p>Based on historical data, this allocation could generate $\${allocation.predicted_revenue.toLocaleString(undefined, {maximumFractionDigits: 0})} in revenue.</p>
+          </div>
+        </div>
+      </div>
+    \`;
+  }
+
+  async function loadPredictionsHistory() {
+    try {
+      const response = await fetch('/predictions');
+      predictionsHistory = await response.json();
+      
+      const historyDiv = document.getElementById('predictions-history');
+      
+      if (predictionsHistory.length === 0) {
+        historyDiv.innerHTML = '<p class="no-data">No predictions yet. Make your first prediction above!</p>';
+        return;
+      }
+
+      historyDiv.innerHTML = \`
+        <table class="predictions-table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Total Budget</th>
+              <th>Google Ads</th>
+              <th>Meta</th>
+              <th>TikTok</th>
+              <th>Predicted Revenue</th>
+            </tr>
+          </thead>
+          <tbody>
+            \${predictionsHistory.slice(0, 10).map(p => \`
+              <tr>
+                <td>\${new Date(p.created_at).toLocaleDateString()}</td>
+                <td>$\${p.total_budget.toLocaleString()}</td>
+                <td>$\${p.google_ads_allocation.toFixed(2)}</td>
+                <td>$\${p.meta_allocation.toFixed(2)}</td>
+                <td>$\${p.tiktok_allocation.toFixed(2)}</td>
+                <td>$\${p.predicted_revenue.toFixed(2)}</td>
+              </tr>
+            \`).join('')}
+          </tbody>
+        </table>
+      \`;
+    } catch (error) {
+      console.error('Error loading history:', error);
+    }
+  }
+
+  // Load history on page load
+  loadPredictionsHistory();
+</script>
+` }) %>
