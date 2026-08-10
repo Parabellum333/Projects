@@ -2,7 +2,10 @@
 # Dependencies
 node_modules/
 
-# Environment variables
+# Database
+omnichannel-chat/database/omnichannel.db
+
+# Environment
 .env
 .env.local
 *.env.*
@@ -10,37 +13,26 @@ node_modules/
 # Logs
 *.log
 
-# IDE files
+# Editor/IDE
 .vscode/
 .idea/
-
-# OS files
-.DS_Store
-Thumbs.db
+*.swp
+*.swo
+*.tmp
 
 # Build artifacts
 dist/
 build/
 target/
 
-# Python cache
+# Python
 __pycache__/
 *.pyc
 *.pyo
 *.pyd
-
-# Temporary files
-*.tmp
-*.swp
-*.swo
-
-# Coverage reports
-coverage/
-htmlcov/
-.coverage
-
-# Package manager caches
-.npm/
-.yarn/
-.pnpm-store/
+*.py.class
+.Python
+venv/
+.venv/
+.env
 ```
