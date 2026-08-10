@@ -1,31 +1,47 @@
 ```
-# Dependencies
-node_modules/
+# Database files
+*.db
 
-# Database
-database/*.db
-
-# Environment
+# Environment files
 .env
 .env.local
 *.env.*
 
-# Logs
-*.log
+# Dependencies
+node_modules/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.egg-info/
+.egg/
 
-# Editor/IDE
+# Build artifacts
+dist/
+build/
+*.so
+*.dylib
+*.dll
+
+# Editors
 .vscode/
 .idea/
 *.swp
 *.swo
-*.tmp
 
 # OS
 .DS_Store
 Thumbs.db
 
-# Build outputs
-dist/
-build/
-target/
+# Logs
+*.log
+
+# Coverage
+.coverage
+coverage/
+htmlcov/
+
+# Temporary files
+*.tmp
+*.temp
 ```
