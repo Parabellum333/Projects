@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %> - Influencer Discovery</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container">
+      <a href="/" class="logo">🎯 InfluencerDiscovery</a>
+      <ul class="nav-links">
+        <li><a href="/">Dashboard</a></li>
+        <li><a href="/search">Search</a></li>
+        <li><a href="/outreach">Outreach</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="container">
+    <h1><%= title %></h1>
+
+    <% if (typeof error !== 'undefined' && error) { %>
+      <div class="alert alert-error"><%= error %></div>
+    <% } %>
+
+    <% if (messages && messages.length > 0) { %>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Influencer</th>
+            <th>Platform</th>
+            <th>Message Preview</th>
+            <th>Status</th>
+            <th>Date</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% messages.forEach(msg => { %>
+            <tr>
+              <td>
+                <a href="/influencers/<%= msg.influencer_id %>"><%= msg.display_name || msg.username %></a>
+              </td>
+              <td><span class="badge badge-<%= msg.platform %>"><%= msg.platform %></span></td>
+              <td class="message-preview-cell"><%= msg.message.substring(0, 100) %>...</td>
+              <td>
+                <span class="badge badge-<%= msg.status %>"><%= msg.status %></span>
+              </td>
+              <td><%= new Date(msg.created_at).toLocaleDateString() %></td>
+              <td>
+                <button class="btn btn-sm btn-secondary" onclick="viewMessage('<%= msg.id %>')">View</button>
+                <% if (msg.status !== 'sent') { %>
+                  <button class="btn btn-sm btn-success" onclick="markAsSent(<%= msg.id %>)">Mark Sent</button>
+                <% } %>
+                <button class="btn btn-sm btn-danger" onclick="deleteMessage(<%= msg.id %>)">Delete</button>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    <% } else { %>
+      <div class="alert alert-info">No outreach messages yet. Generate one from an influencer's profile page.</div>
+    <% } %>
+
+    <div class="quick-actions">
+      <a href="/search" class="btn btn-primary">Find Influencers</a>
+    </div>
+  </main>
+
+  <!-- View Message Modal -->
+  <div id="messageModal" class="modal" style="display: none;">
+    <div class="modal-content modal-large">
+      <span class="close" onclick="closeMessageModal()">&times;</span>
+      <h2>Outreach Message</h2>
+      <div id="fullMessage"></div>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" onclick="copyFullMessage()">Copy to Clipboard</button>
+        <button class="btn btn-primary" onclick="closeMessageModal()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="container">
+      <p>&copy; 2024 Influencer Discovery. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="/js/main.js"></script>
+  <script>
+    let currentMessageId = null;
+    let currentMessageText = '';
+
+    function viewMessage(id) {
+      currentMessageId = id;
+      // In a real app, fetch the full message from the server
+      // For now, we'll just show a placeholder
+      fetch(`/outreach/${id}`)
+        .then(res => res.json())
+        .then(data => {
+          if (data.success) {
+            currentMessageText = data.message.message;
+            document.getElementById('fullMessage').innerHTML = `<div class="message-full">${currentMessageText}</div>`;
+            document.getElementById('messageModal').style.display = 'block';
+          }
+        })
+        .catch(err => {
+          console.error('Error fetching message:', err);
+        });
+    }
+
+    function closeMessageModal() {
+      document.getElementById('messageModal').style.display = 'none';
+    }
+
+    function copyFullMessage() {
+      if (currentMessageText) {
+        navigator.clipboard.writeText(currentMessageText).then(() => {
+          alert('Message copied to clipboard!');
+        }).catch(err => {
+          alert('Failed to copy message');
+        });
+      }
+    }
+
+    function markAsSent(id) {
+      if (confirm('Mark this message as sent?')) {
+        fetch(`/outreach/${id}/status`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ status: 'sent' })
+        })
+        .then(res => res.json())
+        .then(data => {
+          if (data.success) {
+            location.reload();
+          } else {
+            alert('Error: ' + data.error);
+          }
+        })
+        .catch(err => {
+          alert('Error updating status');
+        });
+      }
+    }
+
+    function deleteMessage(id) {
+      if (confirm('Are you sure you want to delete this message?')) {
+        fetch(`/outreach/${id}`, {
+          method: 'DELETE'
+        })
+        .then(res => res.json())
+        .then(data => {
+          if (data.success) {
+            location.reload();
+          } else {
+            alert('Error: ' + data.error);
+          }
+        })
+        .catch(err => {
+          alert('Error deleting message');
+        });
+      }
+    }
+
+    // Close modal when clicking outside
+    window.onclick = function(event) {
+      const modal = document.getElementById('messageModal');
+      if (event.target === modal) {
+        closeMessageModal();
+      }
+    }
+  </script>
+</body>
+</html>
