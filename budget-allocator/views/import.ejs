@@ -1,0 +1,72 @@
+<%- include('../layouts/main', { body: `
+<div class="import-page">
+  <h2>📥 Import Historical Data</h2>
+  <p class="page-description">Import campaign data from advertising platforms to train the ML model.</p>
+
+  <div class="import-grid">
+    <div class="import-card google-ads">
+      <div class="platform-icon">🔍</div>
+      <h3>Google Ads</h3>
+      <p>Import campaign performance data from Google Ads API</p>
+      <button onclick="importFromPlatform('google')" class="btn btn-primary">Import Google Ads</button>
+    </div>
+
+    <div class="import-card meta-ads">
+      <div class="platform-icon">📘</div>
+      <h3>Meta Ads</h3>
+      <p>Import campaign data from Facebook & Instagram</p>
+      <button onclick="importFromPlatform('meta')" class="btn btn-primary">Import Meta Ads</button>
+    </div>
+
+    <div class="import-card tiktok-ads">
+      <div class="platform-icon">🎵</div>
+      <h3>TikTok Ads</h3>
+      <p>Import campaign data from TikTok Ads Manager</p>
+      <button onclick="importFromPlatform('tiktok')" class="btn btn-primary">Import TikTok Ads</button>
+    </div>
+  </div>
+
+  <div class="import-all">
+    <button onclick="importFromPlatform('all')" class="btn btn-success btn-large">
+      🚀 Import From All Platforms
+    </button>
+  </div>
+
+  <div id="import-status" class="import-status"></div>
+
+  <div class="data-info">
+    <h3>ℹ️ Data Requirements</h3>
+    <ul>
+      <li>Minimum 10 historical records per channel for training</li>
+      <li>Data includes: spend, impressions, clicks, conversions, revenue</li>
+      <li>Last 30 days of data will be imported</li>
+    </ul>
+  </div>
+</div>
+
+<script>
+  async function importFromPlatform(platform) {
+    const statusDiv = document.getElementById('import-status');
+    statusDiv.innerHTML = '<div class="loading">Importing data...</div>';
+
+    try {
+      const response = await fetch('/import/' + platform, { method: 'POST' });
+      const result = await response.json();
+      
+      if (result.success) {
+        statusDiv.innerHTML = \`
+          <div class="alert alert-success">
+            ✓ Successfully imported \${result.count} records!
+            <br>
+            <a href="/">Go to Dashboard</a> | <a href="/predict">Make Prediction</a>
+          </div>
+        \`;
+      } else {
+        statusDiv.innerHTML = '<div class="alert alert-error">Import failed: ' + result.error + '</div>';
+      }
+    } catch (error) {
+      statusDiv.innerHTML = '<div class="alert alert-error">Error: ' + error.message + '</div>';
+    }
+  }
+</script>
+` }) %>
