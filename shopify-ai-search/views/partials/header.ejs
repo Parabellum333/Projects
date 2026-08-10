@@ -1,0 +1,13 @@
+<header class="header">
+  <div class="header-content">
+    <h1 class="logo">🔍 AI Search Pro</h1>
+    <% if (typeof shop !== 'undefined' && shop) { %>
+      <nav class="nav">
+        <a href="/admin/dashboard" class="<%= typeof active === 'undefined' || active === 'dashboard' ? 'active' : '' %>">Dashboard</a>
+        <a href="/admin/products" class="<%= typeof active !== 'undefined' && active === 'products' ? 'active' : '' %>">Products</a>
+        <a href="/auth/logout" class="logout">Logout</a>
+      </nav>
+      <span class="shop-badge"><%= shop %></span>
+    <% } %>
+  </div>
+</header>
