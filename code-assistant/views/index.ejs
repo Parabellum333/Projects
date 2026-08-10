@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Code Assistant - Asistență Cod cu AI</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🤖 Code Assistant</h1>
+      <p class="subtitle">Asistență cod alimentată de OpenAI</p>
+    </header>
+
+    <% if (error) { %>
+      <div class="alert alert-error"><%= error %></div>
+    <% } %>
+
+    <main>
+      <!-- Tab Navigation -->
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="complete">Completează Cod</button>
+        <button class="tab-btn" data-tab="debug">Debughează Cod</button>
+        <button class="tab-btn" data-tab="explain">Explică Cod</button>
+      </div>
+
+      <!-- Complete Code Tab -->
+      <div id="complete-tab" class="tab-content active">
+        <form id="complete-form" class="code-form">
+          <div class="form-group">
+            <label for="complete-prompt">Descrie ce cod vrei să generezi:</label>
+            <textarea id="complete-prompt" rows="4" placeholder="Ex: Creează o funcție care calculează factorialul..." required></textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="complete-language">Limbaj:</label>
+            <select id="complete-language" required>
+              <% supportedLanguages.forEach(lang => { %>
+                <option value="<%= lang %>"><%= lang %></option>
+              <% }) %>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="complete-existing">Cod existent (opțional):</label>
+            <textarea id="complete-existing" rows="6" placeholder="Lipește codul pe care vrei să-l completezi..."></textarea>
+          </div>
+
+          <button type="submit" class="btn btn-primary">
+            <span class="btn-text">Generează Cod</span>
+            <span class="loading" style="display: none;">Se generează...</span>
+          </button>
+        </form>
+
+        <div id="complete-result" class="result-section" style="display: none;">
+          <h3>Cod Generat:</h3>
+          <pre><code id="complete-output"></code></pre>
+          <button class="btn btn-secondary copy-btn" data-target="complete-output">Copiază Cod</button>
+        </div>
+      </div>
+
+      <!-- Debug Code Tab -->
+      <div id="debug-tab" class="tab-content">
+        <form id="debug-form" class="code-form">
+          <div class="form-group">
+            <label for="debug-code">Cod de debuguit:</label>
+            <textarea id="debug-code" rows="10" placeholder="Lipește codul cu erori..." required></textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="debug-language">Limbaj:</label>
+            <select id="debug-language" required>
+              <% supportedLanguages.forEach(lang => { %>
+                <option value="<%= lang %>"><%= lang %></option>
+              <% }) %>
+            </select>
+          </div>
+
+          <button type="submit" class="btn btn-primary">
+            <span class="btn-text">Debughează</span>
+            <span class="loading" style="display: none;">Se debughează...</span>
+          </button>
+        </form>
+
+        <div id="debug-result" class="result-section" style="display: none;">
+          <h3>Erori Identificate:</h3>
+          <div id="debug-errors" class="errors-box"></div>
+          
+          <h3>Cod Corectat:</h3>
+          <pre><code id="debug-output"></code></pre>
+          <button class="btn btn-secondary copy-btn" data-target="debug-output">Copiază Cod</button>
+        </div>
+      </div>
+
+      <!-- Explain Code Tab -->
+      <div id="explain-tab" class="tab-content">
+        <form id="explain-form" class="code-form">
+          <div class="form-group">
+            <label for="explain-code">Cod de explicat:</label>
+            <textarea id="explain-code" rows="10" placeholder="Lipește codul pe care vrei să-l înțelegi..." required></textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="explain-language">Limbaj:</label>
+            <select id="explain-language" required>
+              <% supportedLanguages.forEach(lang => { %>
+                <option value="<%= lang %>"><%= lang %></option>
+              <% }) %>
+            </select>
+          </div>
+
+          <button type="submit" class="btn btn-primary">
+            <span class="btn-text">Explică Cod</span>
+            <span class="loading" style="display: none;">Se explică...</span>
+          </button>
+        </form>
+
+        <div id="explain-result" class="result-section" style="display: none;">
+          <h3>Explicație:</h3>
+          <div id="explain-output" class="explanation-box"></div>
+        </div>
+      </div>
+
+      <!-- History Section -->
+      <section class="history-section">
+        <div class="history-header">
+          <h2>Istoric</h2>
+          <button id="clear-history" class="btn btn-danger">Șterge Tot</button>
+        </div>
+
+        <% if (history.length === 0) { %>
+          <p class="no-history">Nu există istoric încă.</p>
+        <% } else { %>
+          <table class="history-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Data</th>
+                <th>Acțiune</th>
+                <th>Limbaj</th>
+                <th>Prompt</th>
+                <th>Acțiuni</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% history.forEach(item => { %>
+                <tr>
+                  <td><%= item.id %></td>
+                  <td><%= new Date(item.created_at).toLocaleString('ro-RO') %></td>
+                  <td><span class="badge badge-<%= item.action_type %>"><%= item.action_type %></span></td>
+                  <td><%= item.language %></td>
+                  <td class="truncate"><%= item.prompt.substring(0, 50) %></td>
+                  <td>
+                    <button class="btn btn-small btn-view" onclick="viewHistory(<%= item.id %>)">Vezi</button>
+                    <button class="btn btn-small btn-delete" onclick="deleteHistory(<%= item.id %>)">Șterge</button>
+                  </td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        <% } %>
+      </section>
+    </main>
+
+    <!-- History Modal -->
+    <div id="history-modal" class="modal" style="display: none;">
+      <div class="modal-content">
+        <span class="close-modal">&times;</span>
+        <h2 id="modal-title">Detalii Istoric</h2>
+        <div id="modal-body"></div>
+      </div>
+    </div>
+
+    <footer>
+      <p>&copy; 2024 Code Assistant. Powered by OpenAI API.</p>
+    </footer>
+  </div>
+
+  <script src="/js/app.js"></script>
+</body>
+</html>
