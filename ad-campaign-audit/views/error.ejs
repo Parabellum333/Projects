@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Error</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container">
+      <a href="/" class="logo">AdAudit</a>
+      <ul class="nav-links">
+        <li><a href="/">Home</a></li>
+        <li><a href="/campaigns">Campaigns</a></li>
+        <li><a href="/reports">Reports</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="container">
+    <div class="error-page">
+      <h1>Oops! Something went wrong</h1>
+      <p class="error-message"><%= message || 'An unexpected error occurred' %></p>
+      <% if (typeof error !== 'undefined' && error.stack) { %>
+        <pre class="error-stack"><%= error.stack %></pre>
+      <% } %>
+      <a href="/" class="btn btn-primary">Go Home</a>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>&copy; 2024 Ad Campaign Audit Tool. All rights reserved.</p>
+    </div>
+  </footer>
+</body>
+</html>

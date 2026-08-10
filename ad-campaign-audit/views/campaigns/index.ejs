@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container">
+      <a href="/" class="logo">AdAudit</a>
+      <ul class="nav-links">
+        <li><a href="/">Home</a></li>
+        <li><a href="/campaigns">Campaigns</a></li>
+        <li><a href="/reports">Reports</a></li>
+        <li><a href="/api/export/csv">Export CSV</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="container">
+    <div class="dashboard-header">
+      <h1><%= title %></h1>
+      <div class="filter-buttons">
+        <a href="/campaigns" class="btn <%= typeof filterPlatform === 'undefined' ? 'btn-primary' : '' %>">All</a>
+        <a href="/campaigns/platform/google" class="btn <%= typeof filterPlatform !== 'undefined' && filterPlatform === 'google' ? 'btn-primary' : '' %>">Google Ads</a>
+        <a href="/campaigns/platform/meta" class="btn <%= typeof filterPlatform !== 'undefined' && filterPlatform === 'meta' ? 'btn-primary' : '' %>">Meta Ads</a>
+      </div>
+    </div>
+
+    <% if (typeof error !== 'undefined') { %>
+      <div class="alert alert-error"><%= error %></div>
+    <% } %>
+
+    <div class="metrics-grid">
+      <div class="metric-card">
+        <h3>Total Campaigns</h3>
+        <p class="metric-value"><%= totalCampaigns || 0 %></p>
+      </div>
+      <div class="metric-card">
+        <h3>Total Cost</h3>
+        <p class="metric-value">$<%= totalCost || '0.00' %></p>
+      </div>
+      <div class="metric-card">
+        <h3>Total Conversions</h3>
+        <p class="metric-value"><%= totalConversions || 0 %></p>
+      </div>
+      <div class="metric-card">
+        <h3>Avg ROAS</h3>
+        <p class="metric-value"><%= avgRoas || '0.00' %>x</p>
+      </div>
+      <div class="metric-card">
+        <h3>Avg CTR</h3>
+        <p class="metric-value"><%= avgCtr || '0.00' %>%</p>
+      </div>
+    </div>
+
+    <div class="export-buttons">
+      <a href="/api/export/csv" class="btn btn-success">📥 Export to CSV</a>
+      <a href="/reports/generate-pdf" class="btn btn-info">📄 Generate PDF Report</a>
+    </div>
+
+    <div class="table-container">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Campaign Name</th>
+            <th>Platform</th>
+            <th>Status</th>
+            <th>Cost</th>
+            <th>Clicks</th>
+            <th>Conversions</th>
+            <th>ROAS</th>
+            <th>CTR</th>
+            <th>CPC</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% campaigns.forEach(campaign => { %>
+            <tr>
+              <td><strong><%= campaign.name %></strong></td>
+              <td><span class="badge badge-<%= campaign.platform %>"><%= campaign.platform.toUpperCase() %></span></td>
+              <td><span class="status status-<%= campaign.status.toLowerCase() %>"><%= campaign.status %></span></td>
+              <td>$<%= campaign.cost.toFixed(2) %></td>
+              <td><%= campaign.clicks.toLocaleString() %></td>
+              <td><%= campaign.conversions.toLocaleString() %></td>
+              <td><span class="roas <%= parseFloat(campaign.roas) >= 3 ? 'good' : (parseFloat(campaign.roas) >= 2 ? 'medium' : 'bad') %>"><%= campaign.roas %>x</span></td>
+              <td><%= campaign.ctr_percent %>%</td>
+              <td>$<%= campaign.cpc %></td>
+              <td>
+                <a href="/campaigns/<%= campaign.campaign_id %>" class="btn btn-sm">View</a>
+              </td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+
+    <% if (campaigns.length === 0) { %>
+      <div class="empty-state">
+        <p>No campaigns found. Make sure your API credentials are configured correctly.</p>
+      </div>
+    <% } %>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>&copy; 2024 Ad Campaign Audit Tool. All rights reserved.</p>
+    </div>
+  </footer>
+</body>
+</html>
