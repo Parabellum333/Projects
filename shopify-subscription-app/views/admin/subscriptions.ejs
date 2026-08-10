@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Subscriptions - Subscription App</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f5f7fa; }
+    
+    .navbar {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 15px 30px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    .navbar h1 { font-size: 20px; }
+    .navbar a { color: white; text-decoration: none; margin-left: 20px; }
+    
+    .container { max-width: 1200px; margin: 30px auto; padding: 0 20px; }
+    
+    .nav-links { margin-bottom: 20px; }
+    .nav-links a { margin-right: 15px; color: #667eea; text-decoration: none; }
+    .nav-links a:hover { text-decoration: underline; }
+    
+    .section {
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      padding: 25px;
+    }
+    
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 12px; text-align: left; border-bottom: 1px solid #eee; }
+    th { background: #f8f9fa; color: #666; font-weight: 600; }
+    tr:hover { background: #f8f9fa; }
+    
+    .status { padding: 5px 10px; border-radius: 15px; font-size: 12px; font-weight: 600; }
+    .status-active { background: #d4edda; color: #155724; }
+    .status-paused { background: #fff3cd; color: #856404; }
+    .status-cancelled { background: #f8d7da; color: #721c24; }
+    
+    .btn { padding: 6px 12px; border-radius: 5px; border: none; cursor: pointer; font-size: 13px; margin-right: 5px; }
+    .btn-primary { background: #667eea; color: white; }
+    .btn-danger { background: #e74c3c; color: white; }
+    .btn-warning { background: #f39c12; color: white; }
+    .btn-success { background: #27ae60; color: white; }
+    
+    a.btn { text-decoration: none; display: inline-block; }
+  </style>
+</head>
+<body>
+  <div class="navbar">
+    <h1>🛍️ Subscription Manager - All Subscriptions</h1>
+    <div>
+      <span><%= shop %></span>
+      <a href="/auth/logout">Logout</a>
+    </div>
+  </div>
+  
+  <div class="container">
+    <div class="nav-links">
+      <a href="/admin/dashboard">📊 Dashboard</a>
+      <a href="/admin/products">📦 Products</a>
+      <a href="/admin/subscriptions">🔄 Subscriptions</a>
+    </div>
+    
+    <div class="section">
+      <h2>All Subscriptions</h2>
+      
+      <% if (subscriptions.length === 0) { %>
+        <p style="color: #666;">No subscriptions found.</p>
+      <% } else { %>
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Customer ID</th>
+              <th>Product ID</th>
+              <th>Frequency</th>
+              <th>Discount</th>
+              <th>Status</th>
+              <th>Next Charge</th>
+              <th>Created</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% subscriptions.forEach(sub => { %>
+              <tr>
+                <td>#<%= sub.id %></td>
+                <td><%= sub.customer_id %></td>
+                <td><%= sub.product_id %></td>
+                <td><%= sub.frequency %></td>
+                <td><%= sub.discount_percent %>%</td>
+                <td>
+                  <span class="status status-<%= sub.status %>">
+                    <%= sub.status %>
+                  </span>
+                </td>
+                <td><%= sub.next_charge_date || 'N/A' %></td>
+                <td><%= new Date(sub.created_at).toLocaleDateString() %></td>
+                <td>
+                  <a href="/admin/subscriptions/<%= sub.id %>" class="btn btn-primary">View</a>
+                  
+                  <% if (sub.status === 'active') { %>
+                    <button class="btn btn-warning" onclick="updateStatus(<%= sub.id %>, 'pause')">Pause</button>
+                    <button class="btn btn-danger" onclick="updateStatus(<%= sub.id %>, 'cancel')">Cancel</button>
+                  <% } else if (sub.status === 'paused') { %>
+                    <button class="btn btn-success" onclick="updateStatus(<%= sub.id %>, 'resume')">Resume</button>
+                  <% } %>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      <% } %>
+    </div>
+  </div>
+  
+  <script>
+    async function updateStatus(id, action) {
+      if (!confirm('Are you sure you want to ' + action + ' this subscription?')) {
+        return;
+      }
+      
+      let url = '';
+      switch(action) {
+        case 'pause':
+          url = `/admin/subscriptions/${id}/pause`;
+          break;
+        case 'resume':
+          url = `/admin/subscriptions/${id}/resume`;
+          break;
+        case 'cancel':
+          url = `/admin/subscriptions/${id}/cancel`;
+          break;
+      }
+      
+      try {
+        const response = await fetch(url, { method: 'POST' });
+        if (response.ok) {
+          location.reload();
+        } else {
+          const data = await response.json();
+          alert('Error: ' + data.error);
+        }
+      } catch (error) {
+        alert('Error: ' + error.message);
+      }
+    }
+  </script>
+</body>
+</html>
