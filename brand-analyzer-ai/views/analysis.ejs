@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container">
+      <a href="/" class="logo">🎯 Brand Analyzer AI</a>
+      <ul class="nav-links">
+        <li><a href="/">Dashboard</a></li>
+        <li><a href="/new">Adaugă Brand</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="container">
+    <div class="analysis-header">
+      <a href="/" class="btn btn-outline btn-sm">← Înapoi</a>
+      <h1><%= title %> - <%= brand.name %></h1>
+    </div>
+
+    <% if (error) { %>
+      <div class="alert alert-error"><%= error %></div>
+    <% } %>
+
+    <div id="analysis-loading" class="loading-state" style="display: none;">
+      <div class="spinner"></div>
+      <p>Se analizează brandul cu AI...</p>
+      <small>Acest proces poate dura câteva secunde</small>
+    </div>
+
+    <% if (!analysis) { %>
+      <div class="no-analysis">
+        <h2>Nu există analiză disponibilă</h2>
+        <p>Apasă butonul de mai jos pentru a genera o analiză completă cu AI.</p>
+        <button id="start-analysis" class="btn btn-primary btn-lg">🚀 Generează Analiză AI</button>
+      </div>
+    <% } else { %>
+      <div class="analysis-results">
+        <!-- Analiza Brandului -->
+        <% if (analysis.brandAnalysis && !analysis.brandAnalysis.error) { %>
+          <section class="analysis-section">
+            <h2>📊 Analiza Brandului</h2>
+            <div class="cards-grid">
+              <div class="card">
+                <h3>Ton</h3>
+                <p class="highlight"><%= analysis.brandAnalysis.tone %></p>
+              </div>
+              <div class="card">
+                <h3>Stil</h3>
+                <p class="highlight"><%= analysis.brandAnalysis.style %></p>
+              </div>
+            </div>
+            
+            <div class="card">
+              <h3>Subiecte Principale</h3>
+              <div class="tags">
+                <% if (analysis.brandAnalysis.mainTopics) { %>
+                  <% analysis.brandAnalysis.mainTopics.forEach(topic => { %>
+                    <span class="tag"><%= topic %></span>
+                  <% }) %>
+                <% } %>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3>Valori</h3>
+              <div class="tags">
+                <% if (analysis.brandAnalysis.values) { %>
+                  <% analysis.brandAnalysis.values.forEach(value => { %>
+                    <span class="tag tag-value"><%= value %></span>
+                  <% }) %>
+                <% } %>
+              </div>
+            </div>
+
+            <% if (analysis.brandAnalysis.description) { %>
+              <div class="card">
+                <h3>Descriere Detaliată</h3>
+                <p><%= analysis.brandAnalysis.description %></p>
+              </div>
+            <% } %>
+          </section>
+        <% } %>
+
+        <!-- Recomandări LLM -->
+        <% if (analysis.llmRecommendations && !analysis.llmRecommendations.error) { %>
+          <section class="analysis-section">
+            <h2>🤖 Recomandări LLM</h2>
+            <div class="cards-grid">
+              <% if (analysis.llmRecommendations.socialMedia) { %>
+                <div class="card llm-card">
+                  <h3>📱 Social Media</h3>
+                  <p class="model-name"><%= analysis.llmRecommendations.socialMedia.model %></p>
+                  <p><%= analysis.llmRecommendations.socialMedia.reason %></p>
+                </div>
+              <% } %>
+              
+              <% if (analysis.llmRecommendations.customerSupport) { %>
+                <div class="card llm-card">
+                  <h3>💬 Customer Support</h3>
+                  <p class="model-name"><%= analysis.llmRecommendations.customerSupport.model %></p>
+                  <p><%= analysis.llmRecommendations.customerSupport.reason %></p>
+                </div>
+              <% } %>
+              
+              <% if (analysis.llmRecommendations.blogContent) { %>
+                <div class="card llm-card">
+                  <h3>📝 Blog Content</h3>
+                  <p class="model-name"><%= analysis.llmRecommendations.blogContent.model %></p>
+                  <p><%= analysis.llmRecommendations.blogContent.reason %></p>
+                </div>
+              <% } %>
+              
+              <% if (analysis.llmRecommendations.sentimentAnalysis) { %>
+                <div class="card llm-card">
+                  <h3>📈 Sentiment Analysis</h3>
+                  <p class="model-name"><%= analysis.llmRecommendations.sentimentAnalysis.model %></p>
+                  <p><%= analysis.llmRecommendations.sentimentAnalysis.reason %></p>
+                </div>
+              <% } %>
+              
+              <% if (analysis.llmRecommendations.translations) { %>
+                <div class="card llm-card">
+                  <h3>🌍 Traduceri</h3>
+                  <p class="model-name"><%= analysis.llmRecommendations.translations.model %></p>
+                  <p><%= analysis.llmRecommendations.translations.reason %></p>
+                </div>
+              <% } %>
+            </div>
+          </section>
+        <% } %>
+
+        <!-- Prompt-uri Recomandate -->
+        <% if (analysis.promptRecommendations && !analysis.promptRecommendations.error) { %>
+          <section class="analysis-section">
+            <h2>💡 Prompt-uri Recomandate</h2>
+            
+            <% if (analysis.promptRecommendations.socialMediaPosts) { %>
+              <div class="prompt-category">
+                <h3>Postări Social Media</h3>
+                <div class="prompts-list">
+                  <% analysis.promptRecommendations.socialMediaPosts.forEach((prompt, i) => { %>
+                    <div class="prompt-item">
+                      <span class="prompt-number"><%= i + 1 %></span>
+                      <p><%= prompt %></p>
+                    </div>
+                  <% }) %>
+                </div>
+              </div>
+            <% } %>
+
+            <% if (analysis.promptRecommendations.emailResponses) { %>
+              <div class="prompt-category">
+                <h3>Răspunsuri Email</h3>
+                <div class="prompts-list">
+                  <% analysis.promptRecommendations.emailResponses.forEach((prompt, i) => { %>
+                    <div class="prompt-item">
+                      <span class="prompt-number"><%= i + 1 %></span>
+                      <p><%= prompt %></p>
+                    </div>
+                  <% }) %>
+                </div>
+              </div>
+            <% } %>
+
+            <% if (analysis.promptRecommendations.blogArticles) { %>
+              <div class="prompt-category">
+                <h3>Articole Blog</h3>
+                <div class="prompts-list">
+                  <% analysis.promptRecommendations.blogArticles.forEach((prompt, i) => { %>
+                    <div class="prompt-item">
+                      <span class="prompt-number"><%= i + 1 %></span>
+                      <p><%= prompt %></p>
+                    </div>
+                  <% }) %>
+                </div>
+              </div>
+            <% } %>
+          </section>
+        <% } %>
+
+        <!-- Plan de Producție -->
+        <% if (analysis.productionPlan && !analysis.productionPlan.error) { %>
+          <section class="analysis-section">
+            <h2>📋 Plan de Producție AI</h2>
+            
+            <div class="timeline">
+              <% if (analysis.productionPlan.shortTerm) { %>
+                <div class="timeline-phase">
+                  <h3>⏱️ Termen Scurt (1 lună)</h3>
+                  <ul class="task-list">
+                    <% analysis.productionPlan.shortTerm.forEach(task => { %>
+                      <li class="task-item priority-<%= task.priority %>">
+                        <strong><%= task.task %></strong>
+                        <span class="task-time"><%= task.estimatedTime %></span>
+                      </li>
+                    <% }) %>
+                  </ul>
+                </div>
+              <% } %>
+
+              <% if (analysis.productionPlan.mediumTerm) { %>
+                <div class="timeline-phase">
+                  <h3>📅 Termen Mediu (3 luni)</h3>
+                  <ul class="task-list">
+                    <% analysis.productionPlan.mediumTerm.forEach(task => { %>
+                      <li class="task-item priority-<%= task.priority %>">
+                        <strong><%= task.task %></strong>
+                        <span class="task-time"><%= task.estimatedTime %></span>
+                      </li>
+                    <% }) %>
+                  </ul>
+                </div>
+              <% } %>
+
+              <% if (analysis.productionPlan.longTerm) { %>
+                <div class="timeline-phase">
+                  <h3>🎯 Termen Lung (6 luni)</h3>
+                  <ul class="task-list">
+                    <% analysis.productionPlan.longTerm.forEach(task => { %>
+                      <li class="task-item priority-<%= task.priority %>">
+                        <strong><%= task.task %></strong>
+                        <span class="task-time"><%= task.estimatedTime %></span>
+                      </li>
+                    <% }) %>
+                  </ul>
+                </div>
+              <% } %>
+            </div>
+
+            <% if (analysis.productionPlan.resources) { %>
+              <div class="card">
+                <h3>🛠️ Resurse Necesare</h3>
+                <ul class="resources-list">
+                  <% analysis.productionPlan.resources.forEach(resource => { %>
+                    <li><%= resource %></li>
+                  <% }) %>
+                </ul>
+              </div>
+            <% } %>
+
+            <% if (analysis.productionPlan.kpis) { %>
+              <div class="card">
+                <h3>📊 KPI-uri</h3>
+                <ul class="kpis-list">
+                  <% analysis.productionPlan.kpis.forEach(kpi => { %>
+                    <li><%= kpi %></li>
+                  <% }) %>
+                </ul>
+              </div>
+            <% } %>
+
+            <% if (analysis.productionPlan.workflow) { %>
+              <div class="card">
+                <h3>⚙️ Workflow Recomandat</h3>
+                <ol class="workflow-list">
+                  <% analysis.productionPlan.workflow.forEach(step => { %>
+                    <li><%= step %></li>
+                  <% }) %>
+                </ol>
+              </div>
+            <% } %>
+          </section>
+        <% } %>
+
+        <div class="analysis-actions">
+          <button id="regenerate-analysis" class="btn btn-primary">🔄 Regenerează Analiza</button>
+          <a href="/brands/<%= brand.id %>" class="btn btn-outline">Vezi Detalii Brand</a>
+        </div>
+      </div>
+    <% } %>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>&copy; 2024 Brand Analyzer AI. Toate drepturile rezervate.</p>
+    </div>
+  </footer>
+
+  <script>
+    const brandId = '<%= brand.id %>';
+
+    // Start analysis button
+    const startBtn = document.getElementById('start-analysis');
+    if (startBtn) {
+      startBtn.addEventListener('click', async () => {
+        document.querySelector('.no-analysis').style.display = 'none';
+        document.getElementById('analysis-loading').style.display = 'block';
+
+        try {
+          const response = await fetch(`/api/analyze/${brandId}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' }
+          });
+
+          const result = await response.json();
+          
+          if (result.success) {
+            location.reload();
+          } else {
+            alert('Eroare: ' + result.error);
+            location.reload();
+          }
+        } catch (error) {
+          alert('Eroare la conexiune');
+          location.reload();
+        }
+      });
+    }
+
+    // Regenerate analysis button
+    const regenBtn = document.getElementById('regenerate-analysis');
+    if (regenBtn) {
+      regenBtn.addEventListener('click', async () => {
+        if (!confirm('Sigur vrei să regenerezi analiza?')) return;
+
+        document.getElementById('analysis-loading').style.display = 'block';
+        document.querySelector('.analysis-results').style.display = 'none';
+
+        try {
+          const response = await fetch(`/api/analyze/${brandId}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' }
+          });
+
+          const result = await response.json();
+          
+          if (result.success) {
+            location.reload();
+          } else {
+            alert('Eroare: ' + result.error);
+            location.reload();
+          }
+        } catch (error) {
+          alert('Eroare la conexiune');
+          location.reload();
+        }
+      });
+    }
+  </script>
+</body>
+</html>

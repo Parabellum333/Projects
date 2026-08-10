@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container">
+      <a href="/" class="logo">🎯 Brand Analyzer AI</a>
+      <ul class="nav-links">
+        <li><a href="/">Dashboard</a></li>
+        <li><a href="/new">Adaugă Brand</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="container">
+    <h1><%= title %></h1>
+
+    <% if (error) { %>
+      <div class="alert alert-error"><%= error %></div>
+    <% } %>
+
+    <form action="/brands" method="POST" enctype="multipart/form-data" class="brand-form">
+      <div class="form-group">
+        <label for="name">Nume Brand *</label>
+        <input type="text" id="name" name="name" required placeholder="Ex: Nike, Apple, Coca-Cola">
+      </div>
+
+      <div class="form-group">
+        <label for="websiteUrl">URL Website</label>
+        <input type="url" id="websiteUrl" name="websiteUrl" placeholder="https://exemplu.com">
+        <small>Vom extrage automat conținutul de pe website</small>
+      </div>
+
+      <div class="form-group">
+        <label for="socialLinks">Link-uri Social Media</label>
+        <textarea id="socialLinks" name="socialLinks" rows="4" placeholder="https://facebook.com/brandul-tau&#10;https://instagram.com/brandul-tau&#10;https://linkedin.com/company/brandul-tau"></textarea>
+        <small>Adaugă câte un link pe fiecare rând</small>
+      </div>
+
+      <div class="form-group">
+        <label for="files">Upload Fișiere Brand</label>
+        <div class="file-upload">
+          <input type="file" id="files" name="files" multiple accept=".txt,.md,.pdf,.doc,.docx,.jpg,.jpeg,.png,.gif">
+          <small>Formate acceptate: TXT, MD, PDF, DOC, DOCX, JPG, PNG, GIF (max 10MB per fișier)</small>
+        </div>
+        <div id="file-list" class="file-list"></div>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary btn-lg">Creează și Analizează Brand</button>
+        <a href="/" class="btn btn-outline">Anulează</a>
+      </div>
+    </form>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>&copy; 2024 Brand Analyzer AI. Toate drepturile rezervate.</p>
+    </div>
+  </footer>
+
+  <script>
+    // Afișare fișiere selectate
+    document.getElementById('files').addEventListener('change', function(e) {
+      const fileList = document.getElementById('file-list');
+      fileList.innerHTML = '';
+      
+      if (this.files.length > 0) {
+        const ul = document.createElement('ul');
+        for (let i = 0; i < this.files.length; i++) {
+          const li = document.createElement('li');
+          li.textContent = `${this.files[i].name} (${(this.files[i].size / 1024).toFixed(2)} KB)`;
+          ul.appendChild(li);
+        }
+        fileList.appendChild(ul);
+      }
+    });
+  </script>
+</body>
+</html>
