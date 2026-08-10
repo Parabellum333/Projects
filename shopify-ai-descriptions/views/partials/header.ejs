@@ -1,0 +1,19 @@
+<header class="header">
+  <div class="container header-content">
+    <a href="/dashboard" class="logo">
+      <span class="logo-icon">✨</span>
+      <span class="logo-text">AI Descriptions</span>
+    </a>
+    
+    <nav class="nav">
+      <a href="/dashboard" class="nav-link">Dashboard</a>
+      <a href="/generator" class="nav-link">Generator</a>
+      <a href="/history" class="nav-link">Istoric</a>
+    </nav>
+    
+    <div class="user-menu">
+      <span class="shop-name"><%= typeof shopDomain !== 'undefined' ? shopDomain : 'Magazin' %></span>
+      <a href="/logout" class="btn btn-sm btn-outline">Deconectare</a>
+    </div>
+  </div>
+</header>
