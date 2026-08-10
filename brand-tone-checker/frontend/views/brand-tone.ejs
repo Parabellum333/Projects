@@ -1,0 +1,172 @@
+<%- include('layout', { title: 'Ton Brand - Brand Tone Checker', body: `
+<div class="page-header">
+  <h1>Gestionează Tonul Brandului</h1>
+  <p>Definește și actualizează tonul brandului tău</p>
+</div>
+
+<div class="brand-tone-form">
+  <form id="brandToneForm">
+    <input type="hidden" id="brandToneId">
+    
+    <div class="form-group">
+      <label for="name">Nume Brand *</label>
+      <input type="text" id="name" class="form-control" required placeholder="Ex: Brandul Meu">
+    </div>
+
+    <div class="form-group">
+      <label for="description">Descriere Ton</label>
+      <textarea id="description" class="form-control" rows="3" placeholder="Descrie tonul brandului tău (ex: prietenos, profesional, etc.)"></textarea>
+    </div>
+
+    <div class="form-group">
+      <label for="keywords">Cuvinte Cheie</label>
+      <input type="text" id="keywords" class="form-control" placeholder="Separate prin virgulă (ex: prietenos,clar,profesional)">
+    </div>
+
+    <div class="form-group">
+      <label for="examples">Exemple de Text</label>
+      <textarea id="examples" class="form-control" rows="5" placeholder="Exemple de texte care reflectă tonul brandului tău"></textarea>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Salvează</button>
+      <button type="button" id="cancelBtn" class="btn btn-secondary" style="display: none;">Anulează</button>
+    </div>
+  </form>
+</div>
+
+<div class="brand-tone-list">
+  <h2>Tonuri de Brand Existente</h2>
+  <div id="brandTonesList" class="cards-grid">
+    <!-- Se va popula dinamic -->
+  </div>
+</div>
+
+<script>
+  let isEditing = false;
+
+  // Încarcă toate brand tone-urile
+  async function loadBrandTones() {
+    try {
+      const response = await fetch('/api/brand-tone');
+      const brandTones = await response.json();
+      
+      const container = document.getElementById('brandTonesList');
+      if (brandTones.length === 0) {
+        container.innerHTML = '<p>Nu există tonuri de brand definite.</p>';
+      } else {
+        container.innerHTML = brandTones.map(bt => \`
+          <div class="card">
+            <h3>\${bt.name}</h3>
+            <p><strong>Descriere:</strong> \${bt.description || 'Nedefinită'}</p>
+            <p><strong>Cuvinte cheie:</strong> \${bt.keywords || 'Nedefinite'}</p>
+            <div class="card-actions">
+              <button class="btn btn-sm" onclick="editBrandTone(\${bt.id})">Editează</button>
+              <button class="btn btn-sm btn-danger" onclick="deleteBrandTone(\${bt.id})">Șterge</button>
+            </div>
+          </div>
+        \`).join('');
+      }
+    } catch (error) {
+      console.error('Eroare la încărcarea brand tone-urilor:', error);
+    }
+  }
+
+  // Salvează brand tone
+  document.getElementById('brandToneForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    
+    const id = document.getElementById('brandToneId').value;
+    const data = {
+      name: document.getElementById('name').value,
+      description: document.getElementById('description').value,
+      keywords: document.getElementById('keywords').value,
+      examples: document.getElementById('examples').value
+    };
+
+    try {
+      const url = id ? \"/api/brand-tone/\${id}\" : '/api/brand-tone';
+      const method = id ? 'PUT' : 'POST';
+      
+      const response = await fetch(url, {
+        method: method,
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
+
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || 'Eroare la salvare');
+      }
+
+      // Reset form și reîncarcă lista
+      resetForm();
+      loadBrandTones();
+      alert('Brand tone salvat cu succes!');
+    } catch (error) {
+      alert('Eroare: ' + error.message);
+    }
+  });
+
+  // Editează brand tone
+  async function editBrandTone(id) {
+    try {
+      const response = await fetch(\`/api/brand-tone/\${id}\`);
+      const bt = await response.json();
+      
+      document.getElementById('brandToneId').value = bt.id;
+      document.getElementById('name').value = bt.name;
+      document.getElementById('description').value = bt.description;
+      document.getElementById('keywords').value = bt.keywords;
+      document.getElementById('examples').value = bt.examples;
+      
+      isEditing = true;
+      document.getElementById('cancelBtn').style.display = 'inline-block';
+      window.scrollTo(0, 0);
+    } catch (error) {
+      alert('Eroare la încărcarea datelor: ' + error.message);
+    }
+  }
+
+  // Șterge brand tone
+  async function deleteBrandTone(id) {
+    if (!confirm('Ești sigur că vrei să ștergi acest ton de brand?')) {
+      return;
+    }
+
+    try {
+      const response = await fetch(\`/api/brand-tone/\${id}\`, {
+        method: 'DELETE'
+      });
+
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.error || 'Eroare la ștergere');
+      }
+
+      loadBrandTones();
+      if (isEditing) {
+        resetForm();
+      }
+    } catch (error) {
+      alert('Eroare: ' + error.message);
+    }
+  }
+
+  // Reset form
+  function resetForm() {
+    document.getElementById('brandToneForm').reset();
+    document.getElementById('brandToneId').value = '';
+    isEditing = false;
+    document.getElementById('cancelBtn').style.display = 'none';
+  }
+
+  // Buton anulare
+  document.getElementById('cancelBtn').addEventListener('click', resetForm);
+
+  // Inițializare
+  loadBrandTones();
+</script>
+` }) %>

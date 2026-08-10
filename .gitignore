@@ -3,9 +3,9 @@
 node_modules/
 
 # Database
-omnichannel-chat/database/omnichannel.db
+database/*.db
 
-# Environment
+# Environment variables
 .env
 .env.local
 *.env.*
@@ -13,26 +13,33 @@ omnichannel-chat/database/omnichannel.db
 # Logs
 *.log
 
-# Editor/IDE
+# OS generated files
+.DS_Store
+Thumbs.db
+
+# IDE files
 .vscode/
 .idea/
 *.swp
 *.swo
-*.tmp
 
-# Build artifacts
+# Build outputs
 dist/
 build/
 target/
 
-# Python
+# Python cache (if any Python components added later)
 __pycache__/
 *.pyc
 *.pyo
 *.pyd
-*.py.class
-.Python
-venv/
-.venv/
-.env
+
+# Coverage reports
+coverage/
+htmlcov/
+.coverage
+
+# Temporary files
+*.tmp
+*.temp
 ```
