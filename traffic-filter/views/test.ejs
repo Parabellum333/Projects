@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Traffic Filter - Test</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🧪 Traffic Filter - Testare</h1>
+      <p class="subtitle">Testează manual filtrarea traficului</p>
+    </header>
+
+    <section class="test-form">
+      <h2>Trimite Date pentru Analiză</h2>
+      <form id="analyzeForm">
+        <div class="form-group">
+          <label for="sessionId">Session ID:</label>
+          <input type="text" id="sessionId" name="sessionId" placeholder="ex: abc123" required>
+        </div>
+
+        <div class="form-group">
+          <label for="userAgent">User Agent:</label>
+          <textarea id="userAgent" name="userAgent" rows="3" placeholder="Mozilla/5.0..."></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="ipAddress">IP Address:</label>
+          <input type="text" id="ipAddress" name="ipAddress" placeholder="ex: 192.168.1.1">
+        </div>
+
+        <div class="form-group">
+          <label for="clickTimestamps">Click Timestamps (JSON array):</label>
+          <textarea id="clickTimestamps" name="clickTimestamps" rows="3" placeholder='[1704067200000, 1704067200500, 1704067201200]'></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="browserData">Browser Data (JSON):</label>
+          <textarea id="browserData" name="browserData" rows="5" placeholder='{
+  "webdriver": false,
+  "plugins": 5,
+  "languages": ["ro-RO", "en-US"],
+  "screenWidth": 1920,
+  "screenHeight": 1080
+}'></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary">🔍 Analizează Trafic</button>
+      </form>
+    </section>
+
+    <% if (result) { %>
+    <section class="test-result">
+      <h2>Rezultat Analiză</h2>
+      <div class="result-card <%= result.isBot ? 'result-bot' : 'result-human' %>">
+        <div class="result-status">
+          <span class="status-icon"><%= result.isBot ? '🤖' : '✅' %></span>
+          <span class="status-text"><%= result.isBot ? 'BOT DETECTAT' : 'TRAFIC UMAN' %></span>
+        </div>
+        <div class="result-details">
+          <p><strong>Human Signal:</strong> <%= result.humanSignal ? 'DA' : 'NU' %></p>
+          <p><strong>Confidence:</strong> <%= (result.confidence * 100).toFixed(0) %>%</p>
+          <p><strong>Motive:</strong> <%= result.reasons.length > 0 ? result.reasons.join(', ') : 'Niciunul' %></p>
+          <p><strong>Session ID:</strong> <%= result.sessionId %></p>
+        </div>
+      </div>
+    </section>
+    <% } %>
+
+    <section class="examples">
+      <h2>Exemple Predefinite</h2>
+      <div class="example-buttons">
+        <button onclick="loadExample('human')" class="btn btn-success">👤 Exemplu Uman</button>
+        <button onclick="loadExample('bot')" class="btn btn-warning">🤖 Exemplu Bot</button>
+        <button onclick="loadExample('headless')" class="btn btn-danger">💀 Exemplu Headless</button>
+      </div>
+    </section>
+
+    <footer>
+      <p><a href="/">← Înapoi la Dashboard</a></p>
+    </footer>
+  </div>
+
+  <script>
+    const examples = {
+      human: {
+        sessionId: 'human-' + Date.now(),
+        userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+        ipAddress: '86.123.45.67',
+        clickTimestamps: (() => {
+          const timestamps = [];
+          let time = Date.now();
+          for (let i = 0; i < 10; i++) {
+            time += Math.floor(Math.random() * 500) + 200;
+            timestamps.push(time);
+          }
+          return JSON.stringify(timestamps);
+        })(),
+        browserData: JSON.stringify({
+          webdriver: false,
+          plugins: 5,
+          languages: ['ro-RO', 'en-US'],
+          screenWidth: 1920,
+          screenHeight: 1080
+        }, null, 2)
+      },
+      bot: {
+        sessionId: 'bot-' + Date.now(),
+        userAgent: 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)',
+        ipAddress: '45.33.32.156',
+        clickTimestamps: (() => {
+          const timestamps = [];
+          let time = Date.now();
+          for (let i = 0; i < 10; i++) {
+            time += 50; // Timing uniform
+            timestamps.push(time);
+          }
+          return JSON.stringify(timestamps);
+        })(),
+        browserData: JSON.stringify({
+          webdriver: true,
+          plugins: 0,
+          languages: ['en-US'],
+          screenWidth: 1920,
+          screenHeight: 1080
+        }, null, 2)
+      },
+      headless: {
+        sessionId: 'headless-' + Date.now(),
+        userAgent: 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/120.0.0.0 Safari/537.36',
+        ipAddress: '185.123.45.67',
+        clickTimestamps: (() => {
+          const timestamps = [];
+          let time = Date.now();
+          for (let i = 0; i < 10; i++) {
+            time += Math.floor(Math.random() * 100) + 50;
+            timestamps.push(time);
+          }
+          return JSON.stringify(timestamps);
+        })(),
+        browserData: JSON.stringify({
+          webdriver: true,
+          plugins: 0,
+          languages: [],
+          screenWidth: 1920,
+          screenHeight: 1080
+        }, null, 2)
+      }
+    };
+
+    function loadExample(type) {
+      const example = examples[type];
+      document.getElementById('sessionId').value = example.sessionId;
+      document.getElementById('userAgent').value = example.userAgent;
+      document.getElementById('ipAddress').value = example.ipAddress;
+      document.getElementById('clickTimestamps').value = example.clickTimestamps;
+      document.getElementById('browserData').value = example.browserData;
+    }
+
+    document.getElementById('analyzeForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const formData = {
+        sessionId: document.getElementById('sessionId').value,
+        userAgent: document.getElementById('userAgent').value,
+        ipAddress: document.getElementById('ipAddress').value,
+        clickTimestamps: JSON.parse(document.getElementById('clickTimestamps').value || '[]'),
+        browserData: JSON.parse(document.getElementById('browserData').value || '{}')
+      };
+
+      try {
+        const response = await fetch('/api/analyze', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(formData)
+        });
+        
+        const result = await response.json();
+        
+        if (response.ok) {
+          // Reîncarcă pagina cu rezultatul
+          window.location.href = '/test?result=' + encodeURIComponent(JSON.stringify(result));
+        } else {
+          alert('Eroare: ' + result.error);
+        }
+      } catch (error) {
+        alert('Eroare la trimitere: ' + error.message);
+      }
+    });
+
+    // Parsează rezultatul din URL dacă există
+    const urlParams = new URLSearchParams(window.location.search);
+    const resultParam = urlParams.get('result');
+    if (resultParam) {
+      const result = JSON.parse(decodeURIComponent(resultParam));
+      // Afișează rezultatul într-un mod mai vizibil
+      alert(`Rezultat:\nStatus: ${result.isBot ? 'BOT' : 'UMAN'}\nConfidence: ${(result.confidence * 100).toFixed(0)}%\nMotive: ${result.reasons.join(', ') || 'Niciunul'}`);
+    }
+  </script>
+</body>
+</html>
