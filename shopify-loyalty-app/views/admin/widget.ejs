@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %> - Loyalty App</title>
+  <link rel="stylesheet" href="/public/css/style.css">
+</head>
+<body class="admin-page">
+  <div class="admin-layout">
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <h2>🎁 Loyalty App</h2>
+        <p class="shop-name"><%= shop.shop_domain %></p>
+      </div>
+      <nav class="sidebar-nav">
+        <a href="/admin/dashboard" class="nav-item">📊 Dashboard</a>
+        <a href="/admin/settings" class="nav-item">⚙️ Settings</a>
+        <a href="/admin/widget" class="nav-item active">🎨 Widget</a>
+        <a href="/admin/customers" class="nav-item">👥 Customers</a>
+        <a href="/admin/rewards" class="nav-item">🎁 Rewards</a>
+        <a href="/auth/logout" class="nav-item logout">🚪 Logout</a>
+      </nav>
+    </aside>
+
+    <main class="admin-content">
+      <header class="content-header">
+        <h1><%= title %></h1>
+      </header>
+
+      <% if (req.query.success) { %>
+        <div class="alert alert-success" style="background:#d1fae5; color:#059669; padding:1rem; border-radius:8px; margin-bottom:1.5rem;">Widget settings saved successfully!</div>
+      <% } %>
+
+      <form action="/admin/widget" method="POST" class="settings-form">
+        <div class="form-section" style="background:white; padding:1.5rem; border-radius:8px; margin-bottom:1.5rem;">
+          <h2>Widget Appearance</h2>
+          
+          <div class="form-group">
+            <label for="primary_color">Primary Color</label>
+            <input type="color" id="primary_color" name="primary_color" value="<%= settings.primary_color || '#3b82f6' %>" style="width:100%; height:50px; cursor:pointer;">
+          </div>
+
+          <div class="form-group">
+            <label for="secondary_color">Secondary Color (Hover)</label>
+            <input type="color" id="secondary_color" name="secondary_color" value="<%= settings.secondary_color || '#1e40af' %>" style="width:100%; height:50px; cursor:pointer;">
+          </div>
+
+          <div class="form-group">
+            <label for="position">Widget Position</label>
+            <select id="position" name="position">
+              <option value="bottom-right" <%= settings.position === 'bottom-right' ? 'selected' : '' %>>Bottom Right</option>
+              <option value="bottom-left" <%= settings.position === 'bottom-left' ? 'selected' : '' %>>Bottom Left</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="custom_message">Button Text</label>
+            <input type="text" id="custom_message" name="custom_message" value="<%= settings.custom_message || 'Earn Rewards' %>" placeholder="e.g., Earn Rewards, Get Points">
+          </div>
+        </div>
+
+        <div class="form-section" style="background:white; padding:1.5rem; border-radius:8px; margin-bottom:1.5rem;">
+          <h2>Display Settings</h2>
+          
+          <div class="form-group checkbox-group">
+            <input type="checkbox" id="show_on_homepage" name="show_on_homepage" <%= settings.show_on_homepage ? 'checked' : '' %>>
+            <label for="show_on_homepage">Show on Homepage</label>
+          </div>
+
+          <div class="form-group checkbox-group">
+            <input type="checkbox" id="show_on_product_pages" name="show_on_product_pages" <%= settings.show_on_product_pages ? 'checked' : '' %>>
+            <label for="show_on_product_pages">Show on Product Pages</label>
+          </div>
+
+          <div class="form-group checkbox-group">
+            <input type="checkbox" id="show_on_cart_page" name="show_on_cart_page" <%= settings.show_on_cart_page ? 'checked' : '' %>>
+            <label for="show_on_cart_page">Show on Cart Page</label>
+          </div>
+
+          <div class="form-group checkbox-group" style="margin-top:1rem;">
+            <input type="checkbox" id="active" name="active" <%= settings.active ? 'checked' : '' %>>
+            <label for="active">Enable Widget</label>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Save Widget Settings</button>
+      </form>
+
+      <div class="widget-preview" style="margin-top:2rem; background:white; padding:1.5rem; border-radius:8px;">
+        <h2>Widget Script</h2>
+        <p style="color:#666; margin-bottom:1rem;">Add this script to your Shopify theme's <code>&lt;head&gt;</code> section:</p>
+        <pre style="background:#f5f5f5; padding:1rem; border-radius:6px; overflow-x:auto; font-size:0.85rem;"><code>&lt;script src="<%= process.env.APP_URL || 'http://localhost:3000' %>/widget/<%= shop.shop_domain %>.js&quot;&gt;&lt;/script&gt;</code></pre>
+      </div>
+    </main>
+  </div>
+</body>
+</html>
