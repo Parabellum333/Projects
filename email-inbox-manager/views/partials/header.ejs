@@ -1,0 +1,29 @@
+<header class="header">
+  <div class="container header-content">
+    <a href="/" class="logo">
+      <span class="logo-icon">📧</span>
+      <span class="logo-text">Inbox Manager</span>
+    </a>
+    
+    <% if (typeof isAuthenticated !== 'undefined' && isAuthenticated) { %>
+      <nav class="nav">
+        <a href="/dashboard" class="nav-link <%= typeof title !== 'undefined' && title === 'Dashboard' ? 'active' : '' %>">Dashboard</a>
+        <a href="/inbox/all" class="nav-link <%= typeof currentCategory !== 'undefined' && currentCategory === 'all' ? 'active' : '' %>">Inbox</a>
+        <a href="/inbox/urgent" class="nav-link <%= typeof currentCategory !== 'undefined' && currentCategory === 'urgent' ? 'active' : '' %>">Urgent</a>
+        <a href="/inbox/social" class="nav-link <%= typeof currentCategory !== 'undefined' && currentCategory === 'social' ? 'active' : '' %>">Social</a>
+        <a href="/inbox/promotions" class="nav-link <%= typeof currentCategory !== 'undefined' && currentCategory === 'promotions' ? 'active' : '' %>">Promotions</a>
+        <a href="/inbox/spam" class="nav-link <%= typeof currentCategory !== 'undefined' && currentCategory === 'spam' ? 'active' : '' %>">Spam</a>
+        <a href="/statistics" class="nav-link <%= typeof title !== 'undefined' && title === 'Statistics' ? 'active' : '' %>">Statistics</a>
+      </nav>
+      
+      <div class="user-menu">
+        <span class="user-email"><%= user.email %></span>
+        <a href="/auth/logout" class="btn btn-outline">Logout</a>
+      </div>
+    <% } else { %>
+      <div class="auth-buttons">
+        <a href="/auth/google" class="btn btn-primary">Connect Gmail</a>
+      </div>
+    <% } %>
+  </div>
+</header>
