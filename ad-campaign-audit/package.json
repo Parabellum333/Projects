@@ -1,0 +1,34 @@
+{
+  "name": "ad-campaign-audit",
+  "version": "1.0.0",
+  "description": "Web application for auditing Google Ads and Meta Ads campaigns",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js",
+    "dev": "nodemon app.js"
+  },
+  "keywords": [
+    "google-ads",
+    "meta-ads",
+    "advertising",
+    "audit",
+    "analytics"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.18.2",
+    "ejs": "^3.1.9",
+    "sqlite3": "^5.1.6",
+    "dotenv": "^16.3.1",
+    "axios": "^1.6.0",
+    "pdfkit": "^0.14.0",
+    "csv-writer": "^1.6.0",
+    "express-session": "^1.17.3",
+    "connect-flash": "^0.1.1",
+    "moment": "^2.29.4"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.1"
+  }
+}
