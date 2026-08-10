@@ -1,0 +1,134 @@
+<div class="form-header">
+  <h1><%= mode === 'new' ? 'Create New Bundle' : 'Edit Bundle' %></h1>
+  <a href="/admin/bundles" class="btn btn-secondary">← Back to Bundles</a>
+</div>
+
+<form id="bundleForm" class="bundle-form" method="POST" action="<%= mode === 'new' ? '/admin/bundles' : `/admin/bundles/${bundle.id}` %>">
+  <% if (mode === 'edit') { %>
+    <input type="hidden" name="_method" value="PUT">
+  <% } %>
+  
+  <div class="form-grid">
+    <div class="form-section">
+      <h3>Basic Information</h3>
+      
+      <div class="form-group">
+        <label for="name">Bundle Name *</label>
+        <input type="text" id="name" name="name" required 
+               value="<%= bundle ? bundle.name : '' %>"
+               placeholder="e.g., Summer Sale Bundle">
+      </div>
+      
+      <div class="form-group">
+        <label for="type">Bundle Type *</label>
+        <select id="type" name="type" required>
+          <option value="">Select type...</option>
+          <option value="bogo" <%= bundle && bundle.type === 'bogo' ? 'selected' : '' %>>🎁 BOGO (Buy X Get Y Free)</option>
+          <option value="build-a-box" <%= bundle && bundle.type === 'build-a-box' ? 'selected' : '' %>>🏗️ Build-a-Box (Custom Box)</option>
+          <option value="sold-together" <%= bundle && bundle.type === 'sold-together' ? 'selected' : '' %>>🤝 Sold Together (Recommendations)</option>
+        </select>
+      </div>
+      
+      <div class="form-group">
+        <label for="title">Display Title</label>
+        <input type="text" id="title" name="title" 
+               value="<%= bundle ? bundle.title || '' : '' %>"
+               placeholder="Shown on product page">
+      </div>
+      
+      <div class="form-group">
+        <label for="description">Description</label>
+        <textarea id="description" name="description" rows="3" 
+                  placeholder="<%= bundle ? bundle.description || '' : '' %>"><%= bundle && bundle.description ? bundle.description : '' %></textarea>
+      </div>
+    </div>
+    
+    <div class="form-section">
+      <h3>Discount Settings</h3>
+      
+      <div class="form-group">
+        <label for="discountType">Discount Type</label>
+        <select id="discountType" name="discountType">
+          <option value="">No Discount</option>
+          <option value="percentage" <%= bundle && bundle.discount_type === 'percentage' ? 'selected' : '' %>>Percentage (%)</option>
+          <option value="fixed_amount" <%= bundle && bundle.discount_type === 'fixed_amount' ? 'selected' : '' %>>Fixed Amount ($)</option>
+          <option value="free_item" <%= bundle && bundle.discount_type === 'free_item' ? 'selected' : '' %>>Free Item</option>
+        </select>
+      </div>
+      
+      <div class="form-group">
+        <label for="discountValue">Discount Value</label>
+        <input type="number" id="discountValue" name="discountValue" step="0.01" min="0"
+               value="<%= bundle ? bundle.discount_value : '' %>"
+               placeholder="e.g., 10 for 10% or $10">
+      </div>
+      
+      <div class="form-group">
+        <label for="minQuantity">Minimum Quantity</label>
+        <input type="number" id="minQuantity" name="minQuantity" min="2"
+               value="<%= bundle ? bundle.min_quantity : '2' %>">
+        <small>Minimum items needed to trigger bundle</small>
+      </div>
+      
+      <div class="form-group">
+        <label for="maxQuantity">Maximum Quantity (optional)</label>
+        <input type="number" id="maxQuantity" name="maxQuantity" min="1"
+               value="<%= bundle ? bundle.max_quantity || '' : '' %>">
+        <small>Limit bundle applications per order</small>
+      </div>
+      
+      <div class="form-group checkbox-group">
+        <label>
+          <input type="checkbox" name="isActive" <%= !bundle || bundle.is_active ? 'checked' : '' %>>
+          Active Bundle
+        </label>
+      </div>
+    </div>
+  </div>
+  
+  <div class="form-section">
+    <h3>Bundle Products</h3>
+    <p class="help-text">Select products that will be part of this bundle</p>
+    
+    <div class="product-selector">
+      <div class="product-list">
+        <% if (products && products.length > 0) { %>
+          <% products.forEach((product, index) => { %>
+            <label class="product-item">
+              <input type="checkbox" name="productIds" value="<%= product.id %>"
+                     <%= bundle && bundle.items && bundle.items.some(i => i.product_id === product.id) ? 'checked' : '' %>>
+              <div class="product-info">
+                <% if (product.images && product.images.length > 0 && product.images[0].src) { %>
+                  <img src="<%= product.images[0].src %>" alt="<%= product.title %>" class="product-thumb">
+                <% } else { %>
+                  <div class="product-thumb-placeholder">📦</div>
+                <% } %>
+                <span class="product-title"><%= product.title %></span>
+                <span class="product-price"><%= product.variants && product.variants.length > 0 ? '$' + (product.variants[0].price / 100).toFixed(2) : 'N/A' %></span>
+              </div>
+            </label>
+          <% }) %>
+        <% } else { %>
+          <p class="no-products">No products found in your store.</p>
+        <% } %>
+      </div>
+    </div>
+  </div>
+  
+  <div class="form-actions">
+    <button type="submit" class="btn btn-primary btn-large">
+      <%= mode === 'new' ? 'Create Bundle' : 'Save Changes' %>
+    </button>
+    <a href="/admin/bundles" class="btn btn-secondary">Cancel</a>
+  </div>
+</form>
+
+<script>
+document.getElementById('bundleForm').addEventListener('submit', function(e) {
+  const selectedProducts = document.querySelectorAll('input[name="productIds"]:checked');
+  if (selectedProducts.length === 0) {
+    e.preventDefault();
+    alert('Please select at least one product for the bundle.');
+  }
+});
+</script>

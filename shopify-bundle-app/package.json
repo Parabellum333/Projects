@@ -1,0 +1,31 @@
+{
+  "name": "shopify-bundle-app",
+  "version": "1.0.0",
+  "description": "Shopify Bundle App - Create and manage product bundles (BOGO, Build-a-Box, Sold Together)",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js",
+    "dev": "nodemon app.js"
+  },
+  "keywords": [
+    "shopify",
+    "bundle",
+    "bogo",
+    "ecommerce"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "@shopify/shopify-api": "^11.2.0",
+    "better-sqlite3": "^9.2.2",
+    "cookie-parser": "^1.4.6",
+    "dotenv": "^16.3.1",
+    "ejs": "^3.1.9",
+    "express": "^4.18.2",
+    "express-session": "^1.17.3",
+    "node-fetch": "^2.7.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.2"
+  }
+}
