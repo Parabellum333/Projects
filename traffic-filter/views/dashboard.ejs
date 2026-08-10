@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Traffic Filter - Dashboard</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🛡️ Traffic Filter Dashboard</h1>
+      <p class="subtitle">Detectare trafic sintetic și botnet-uri</p>
+      <p class="last-updated">Ultima actualizare: <%= lastUpdated %></p>
+    </header>
+
+    <% if (typeof error !== 'undefined') { %>
+      <div class="alert alert-error"><%= error %></div>
+    <% } %>
+
+    <!-- Statistici principale -->
+    <section class="stats-grid">
+      <div class="stat-card stat-total">
+        <div class="stat-icon">📊</div>
+        <div class="stat-content">
+          <h3>Total Trafic</h3>
+          <p class="stat-value"><%= totalTraffic %></p>
+        </div>
+      </div>
+
+      <div class="stat-card stat-human">
+        <div class="stat-icon">✅</div>
+        <div class="stat-content">
+          <h3>Trafic Uman</h3>
+          <p class="stat-value"><%= humanTraffic %></p>
+          <p class="stat-percentage"><%= humanPercentage %>%</p>
+        </div>
+      </div>
+
+      <div class="stat-card stat-bot">
+        <div class="stat-icon">🤖</div>
+        <div class="stat-content">
+          <h3>Trafic Bot</h3>
+          <p class="stat-value"><%= botTraffic %></p>
+          <p class="stat-percentage"><%= botPercentage %>%</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Grafic distribuție -->
+    <section class="chart-section">
+      <h2>Distribuție Trafic</h2>
+      <div class="chart-container">
+        <div class="bar-chart">
+          <div class="bar-label">Trafic Uman</div>
+          <div class="bar-wrapper">
+            <div class="bar bar-human" style="width: <%= humanPercentage %>%;"></div>
+          </div>
+          <div class="bar-value"><%= humanPercentage %>%</div>
+        </div>
+        <div class="bar-chart">
+          <div class="bar-label">Trafic Bot</div>
+          <div class="bar-wrapper">
+            <div class="bar bar-bot" style="width: <%= botPercentage %>%;"></div>
+          </div>
+          <div class="bar-value"><%= botPercentage %>%</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Motive detectare bot -->
+    <% if (Object.keys(botReasons).length > 0) { %>
+    <section class="reasons-section">
+      <h2>Motive Detectare Bot</h2>
+      <div class="reasons-grid">
+        <% for (const [reason, count] of Object.entries(botReasons)) { %>
+          <div class="reason-card">
+            <span class="reason-name"><%= reason %></span>
+            <span class="reason-count"><%= count %></span>
+          </div>
+        <% } %>
+      </div>
+    </section>
+    <% } %>
+
+    <!-- Tabel trafic recent -->
+    <section class="recent-section">
+      <h2>Trafic Recent</h2>
+      <div class="table-container">
+        <table class="traffic-table">
+          <thead>
+            <tr>
+              <th>Session ID</th>
+              <th>User Agent</th>
+              <th>IP Address</th>
+              <th>Status</th>
+              <th>Motiv</th>
+              <th>Data</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (recentTraffic.length === 0) { %>
+              <tr>
+                <td colspan="6" class="no-data">Nu există date de trafic</td>
+              </tr>
+            <% } else { %>
+              <% for (const row of recentTraffic) { %>
+                <tr class="<%= row.is_bot ? 'row-bot' : 'row-human' %>">
+                  <td class="session-id"><%= row.session_id.substring(0, 8) %>...</td>
+                  <td class="user-agent" title="<%= row.user_agent %>"><%= row.user_agent.substring(0, 50) %><%= row.user_agent.length > 50 ? '...' : '' %></td>
+                  <td class="ip-address"><%= row.ip_address %></td>
+                  <td class="status">
+                    <span class="badge <%= row.is_bot ? 'badge-bot' : 'badge-human' %>">
+                      <%= row.is_bot ? 'BOT' : 'UMAN' %>
+                    </span>
+                  </td>
+                  <td class="reason"><%= row.bot_reason || '-' %></td>
+                  <td class="timestamp"><%= new Date(row.created_at).toLocaleString('ro-RO') %></td>
+                </tr>
+              <% } %>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Acțiuni -->
+    <section class="actions-section">
+      <h2>Acțiuni</h2>
+      <div class="action-buttons">
+        <button onclick="clearData()" class="btn btn-danger">🗑️ Șterge Toate Datele</button>
+        <button onclick="simulateHumanTraffic()" class="btn btn-success">👤 Simulează Trafic Uman</button>
+        <button onclick="simulateBotTraffic()" class="btn btn-warning">🤖 Simulează Trafic Bot</button>
+        <button onclick="location.reload()" class="btn btn-primary">🔄 Reîmprospătează</button>
+      </div>
+    </section>
+
+    <!-- API Info -->
+    <section class="api-section">
+      <h2>API Endpoints</h2>
+      <div class="api-endpoints">
+        <div class="endpoint">
+          <code class="method post">POST</code>
+          <code class="url">/api/analyze</code>
+          <span>- Analizează o sesiune de trafic</span>
+        </div>
+        <div class="endpoint">
+          <code class="method post">POST</code>
+          <code class="url">/api/batch-analyze</code>
+          <span>- Analizează un lot de date</span>
+        </div>
+        <div class="endpoint">
+          <code class="method get">GET</code>
+          <code class="url">/api/human-signals</code>
+          <span>- Obține doar semnale umane</span>
+        </div>
+        <div class="endpoint">
+          <code class="method get">GET</code>
+          <code class="url">/api/report</code>
+          <span>- Obține raport detaliat</span>
+        </div>
+        <div class="endpoint">
+          <code class="method delete">DELETE</code>
+          <code class="url">/api/clear-data</code>
+          <span>- Șterge toate datele</span>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <p>Traffic Filter &copy; 2024 | Detectare botnet-uri și AI agents</p>
+    </footer>
+  </div>
+
+  <script>
+    async function clearData() {
+      if (!confirm('Ești sigur că vrei să ștergi toate datele?')) return;
+      
+      try {
+        const response = await fetch('/api/clear-data', { method: 'DELETE' });
+        const result = await response.json();
+        if (result.success) {
+          alert('Datele au fost șterse cu succes!');
+          location.reload();
+        }
+      } catch (error) {
+        alert('Eroare la ștergerea datelor: ' + error.message);
+      }
+    }
+
+    async function simulateHumanTraffic() {
+      try {
+        const response = await fetch('/api/simulate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ type: 'human', count: 10 })
+        });
+        const result = await response.json();
+        if (result.success) {
+          alert(result.message);
+          location.reload();
+        }
+      } catch (error) {
+        alert('Eroare la simulare: ' + error.message);
+      }
+    }
+
+    async function simulateBotTraffic() {
+      try {
+        const response = await fetch('/api/simulate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ type: 'bot', count: 10 })
+        });
+        const result = await response.json();
+        if (result.success) {
+          alert(result.message);
+          location.reload();
+        }
+      } catch (error) {
+        alert('Eroare la simulare: ' + error.message);
+      }
+    }
+  </script>
+</body>
+</html>
