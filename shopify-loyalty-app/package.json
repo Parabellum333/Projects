@@ -1,0 +1,35 @@
+{
+  "name": "shopify-loyalty-app",
+  "version": "1.0.0",
+  "description": "Shopify Loyalty Program App - Similar to Smile.io",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js",
+    "dev": "nodemon app.js",
+    "init-db": "node database/init.js"
+  },
+  "keywords": [
+    "shopify",
+    "loyalty",
+    "rewards",
+    "points",
+    "ecommerce"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "@shopify/shopify-api": "^8.1.1",
+    "bcryptjs": "^2.4.3",
+    "cookie-parser": "^1.4.6",
+    "dotenv": "^16.3.1",
+    "ejs": "^3.1.9",
+    "express": "^4.18.2",
+    "express-session": "^1.17.3",
+    "better-sqlite3": "^9.2.2",
+    "crypto": "^1.0.1",
+    "axios": "^1.6.2"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.2"
+  }
+}

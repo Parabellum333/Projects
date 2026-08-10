@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %> - Loyalty App</title>
+  <link rel="stylesheet" href="/public/css/style.css">
+</head>
+<body class="admin-page">
+  <div class="admin-layout">
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <h2>🎁 Loyalty App</h2>
+        <p class="shop-name"><%= shop.shop_domain %></p>
+      </div>
+      <nav class="sidebar-nav">
+        <a href="/admin/dashboard" class="nav-item active">📊 Dashboard</a>
+        <a href="/admin/settings" class="nav-item">⚙️ Settings</a>
+        <a href="/admin/widget" class="nav-item">🎨 Widget</a>
+        <a href="/admin/customers" class="nav-item">👥 Customers</a>
+        <a href="/admin/rewards" class="nav-item">🎁 Rewards</a>
+        <a href="/auth/logout" class="nav-item logout">🚪 Logout</a>
+      </nav>
+    </aside>
+
+    <main class="admin-content">
+      <header class="content-header">
+        <h1><%= title %></h1>
+      </header>
+
+      <div class="dashboard-grid">
+        <div class="stat-card">
+          <div class="stat-icon">👥</div>
+          <div class="stat-info">
+            <span class="stat-value"><%= stats.total_customers || 0 %></span>
+            <span class="stat-label">Total Customers</span>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon">⭐</div>
+          <div class="stat-info">
+            <span class="stat-value"><%= (stats.total_outstanding_points || 0).toLocaleString() %></span>
+            <span class="stat-label">Outstanding Points</span>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon">💰</div>
+          <div class="stat-info">
+            <span class="stat-value"><%= (stats.total_lifetime_points || 0).toLocaleString() %></span>
+            <span class="stat-label">Lifetime Points</span>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon">🔄</div>
+          <div class="stat-info">
+            <span class="stat-value"><%= (stats.total_redeemed || 0).toLocaleString() %></span>
+            <span class="stat-label">Points Redeemed</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="dashboard-sections">
+        <section class="dashboard-section">
+          <h2>Top Customers</h2>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Customer</th>
+                <th>Email</th>
+                <th>Tier</th>
+                <th>Points</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% topCustomers.forEach(customer => { %>
+                <tr>
+                  <td><%= customer.first_name || '' %> <%= customer.last_name || '' %></td>
+                  <td><%= customer.email %></td>
+                  <td><span class="tier-badge tier-<%= customer.tier %>"><%= customer.tier %></span></td>
+                  <td><strong><%= customer.total_points %></strong></td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </section>
+
+        <section class="dashboard-section">
+          <h2>Program Settings</h2>
+          <div class="settings-summary">
+            <div class="setting-item">
+              <span class="setting-label">Points per $1:</span>
+              <span class="setting-value"><%= settings.points_per_dollar %></span>
+            </div>
+            <div class="setting-item">
+              <span class="setting-label">Review Bonus:</span>
+              <span class="setting-value"><%= settings.points_for_review %> pts</span>
+            </div>
+            <div class="setting-item">
+              <span class="setting-label">Referral Bonus:</span>
+              <span class="setting-value"><%= settings.points_for_referral %> pts</span>
+            </div>
+            <div class="setting-item">
+              <span class="setting-label">Birthday Bonus:</span>
+              <span class="setting-value"><%= settings.points_for_birthday %> pts</span>
+            </div>
+            <div class="setting-item">
+              <span class="setting-label">Status:</span>
+              <span class="setting-value status-<%= settings.active ? 'active' : 'inactive' %>">
+                <%= settings.active ? '✅ Active' : '❌ Inactive' %>
+              </span>
+            </div>
+          </div>
+          <a href="/admin/settings" class="btn btn-secondary">Edit Settings</a>
+        </section>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

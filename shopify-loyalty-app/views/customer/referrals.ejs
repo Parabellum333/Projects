@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %> - Loyalty App</title>
+  <link rel="stylesheet" href="/public/css/style.css">
+</head>
+<body class="customer-page">
+  <div class="portal-container">
+    <header class="portal-header">
+      <h1>👥 Refer Friends</h1>
+      <p>Earn <%= (typeof settings !== 'undefined' && settings.points_for_referral) ? settings.points_for_referral : 100 %> points for each friend who makes a purchase!</p>
+    </header>
+
+    <nav class="portal-nav" style="display:flex; gap:1rem; margin-bottom:2rem; justify-content:center;">
+      <a href="/customer/portal" class="btn btn-secondary">← Back to Portal</a>
+      <a href="/customer/logout" class="btn btn-secondary">Sign Out</a>
+    </nav>
+
+    <section class="referral-section" style="background:white; padding:2rem; border-radius:12px; margin-bottom:2rem;">
+      <h2>Your Referral Link</h2>
+      <p style="color:#666; margin-bottom:1rem;">Share this link with your friends:</p>
+      
+      <div style="display:flex; gap:0.5rem; margin-bottom:1.5rem;">
+        <input type="text" id="referralLink" value="<%= referralLink %>" readonly 
+             style="flex:1; padding:0.75rem; border:2px solid #e5e7eb; border-radius:8px; background:#f9fafb;">
+        <button class="btn btn-primary" onclick="copyLink()">Copy</button>
+      </div>
+
+      <h3>Invite by Email</h3>
+      <form action="/customer/refer" method="POST" style="margin-top:1rem;">
+        <div class="form-group">
+          <label for="referee_email">Friend's Email</label>
+          <input type="email" id="referee_email" name="referee_email" required placeholder="friend@example.com">
+        </div>
+        <button type="submit" class="btn btn-primary">Send Invitation</button>
+      </form>
+    </section>
+
+    <section class="referral-stats" style="background:white; padding:2rem; border-radius:12px;">
+      <h2>Your Referrals</h2>
+      
+      <% if (referrals.length === 0) { %>
+        <p style="color:#666;">You haven't referred anyone yet. Start sharing your link!</p>
+      <% } else { %>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Email</th>
+              <th>Status</th>
+              <th>Date</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% referrals.forEach(ref => { %>
+              <tr>
+                <td><%= ref.referee_email %></td>
+                <td>
+                  <span class="tier-badge tier-<%= ref.status === 'converted' ? 'gold' : 'bronze' %>">
+                    <%= ref.status %>
+                  </span>
+                </td>
+                <td><%= new Date(ref.created_at).toLocaleDateString() %></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      <% } %>
+    </section>
+  </div>
+
+  <script>
+    function copyLink() {
+      const input = document.getElementById('referralLink');
+      input.select();
+      document.execCommand('copy');
+      alert('Referral link copied to clipboard!');
+    }
+  </script>
+</body>
+</html>

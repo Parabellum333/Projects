@@ -7,38 +7,40 @@ node_modules/
 .env.local
 .env.*
 
-# IDE files
+# IDE specific
 .vscode/
 .idea/
 
 # Logs
 *.log
 
-# Build artifacts
+# Temporary files
+*.tmp
+
+# Build outputs
 dist/
 build/
 target/
 
-# Python cache
+# Python specific (if applicable)
 __pycache__/
 *.pyc
 *.pyo
 *.pyd
-
-# Temporary files
-*.tmp
-*.swp
-*~
-
-# OS generated files
-.DS_Store
-Thumbs.db
-
-# Coverage reports
-coverage/
-htmlcov/
+.Python
+env/
+venv/
+.venv/
+pip-log.txt
+pip-delete-this-directory.txt
+.tox/
 .coverage
-
-# Package lock files (already in your changes)
-package-lock.json
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+*.log
+.git/refs/original/
+.DS_Store
 ```

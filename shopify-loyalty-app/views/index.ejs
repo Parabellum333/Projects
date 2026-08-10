@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/public/css/style.css">
+</head>
+<body class="landing-page">
+  <div class="container">
+    <header class="header">
+      <h1>🎁 Loyalty Rewards App</h1>
+      <p class="subtitle">Boost customer retention with a powerful loyalty program</p>
+    </header>
+
+    <main class="main-content">
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="feature-icon">⭐</div>
+          <h3>Earn Points</h3>
+          <p>Customers earn points for purchases, reviews, referrals, and birthdays</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🎯</div>
+          <h3>Redeem Rewards</h3>
+          <p>Convert points into discounts, free products, or exclusive perks</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">📊</div>
+          <h3>Analytics Dashboard</h3>
+          <p>Track customer engagement and program performance in real-time</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🎨</div>
+          <h3>Customizable Widget</h3>
+          <p>Beautiful, branded widget that integrates seamlessly with your store</p>
+        </div>
+      </div>
+
+      <div class="install-section">
+        <% if (shop) { %>
+          <a href="/auth/authorize?shop=<%= shop %>" class="btn btn-primary btn-large">
+            Install App
+          </a>
+        <% } else { %>
+          <form action="/install" method="GET" class="install-form">
+            <input type="text" name="shop" placeholder="your-store.myshopify.com" required>
+            <button type="submit" class="btn btn-primary btn-large">Install App</button>
+          </form>
+        <% } %>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <p>&copy; 2024 Loyalty App. All rights reserved.</p>
+    </footer>
+  </div>
+</body>
+</html>
