@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Error - Ad Copy Generator</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container">
+      <a href="/" class="logo">📝 Ad Copy Generator</a>
+      <ul class="nav-links">
+        <li><a href="/">Home</a></li>
+        <li><a href="/#campaigns">Campaigns</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="container">
+    <section class="error-section">
+      <h1>😕 Oops! Something went wrong</h1>
+      <div class="error-content">
+        <h2><%= message || 'Error' %></h2>
+        <% if (typeof error !== 'undefined' && error) { %>
+          <p class="error-details"><%= error %></p>
+        <% } %>
+      </div>
+      <a href="/" class="btn btn-primary">Go Back Home</a>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>&copy; 2024 Ad Copy Generator. Powered by OpenAI.</p>
+    </div>
+  </footer>
+</body>
+</html>

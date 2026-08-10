@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= campaign.product_name %> - Ad Variants</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container">
+      <a href="/" class="logo">📝 Ad Copy Generator</a>
+      <ul class="nav-links">
+        <li><a href="/">Home</a></li>
+        <li><a href="/#campaigns">Campaigns</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="container">
+    <div class="page-header">
+      <a href="/" class="back-link">← Back to Campaigns</a>
+      <h1><%= campaign.product_name %></h1>
+      <div class="campaign-info">
+        <span class="badge badge-<%= campaign.platform.toLowerCase().replace(' ', '-') %>">
+          <%= campaign.platform %>
+        </span>
+        <p class="target-audience"><strong>Target:</strong> <%= campaign.target_audience %></p>
+      </div>
+    </div>
+
+    <% if (locals.message) { %>
+      <div class="alert alert-success">
+        <%= message %>
+      </div>
+    <% } %>
+
+    <% if (error) { %>
+      <div class="alert alert-error">
+        <%= error %>
+      </div>
+    <% } %>
+
+    <section class="variants-section">
+      <div class="variants-header">
+        <h2>Ad Variants (<%= variants.length %>)</h2>
+        <form action="/campaigns/<%= campaign.id %>/determine-winner" method="POST" style="display: inline;">
+          <button type="submit" class="btn btn-primary">🏆 Determine Winner</button>
+        </form>
+      </div>
+
+      <div class="variants-grid">
+        <% variants.forEach((variant, index) => { %>
+          <div class="variant-card <%= variant.is_winner ? 'winner' : '' %>">
+            <% if (variant.is_winner) { %>
+              <div class="winner-badge">🏆 Winner</div>
+            <% } %>
+            
+            <div class="variant-number">#<%= index + 1 %></div>
+            
+            <div class="variant-content">
+              <div class="variant-headline">
+                <strong>Headline:</strong>
+                <p><%= variant.headline %></p>
+              </div>
+              <div class="variant-description">
+                <strong>Description:</strong>
+                <p><%= variant.description %></p>
+              </div>
+            </div>
+
+            <div class="variant-metrics">
+              <h4>Performance Metrics</h4>
+              <div class="metrics-grid">
+                <div class="metric">
+                  <span class="metric-label">Impressions</span>
+                  <span class="metric-value"><%= variant.impressions %></span>
+                </div>
+                <div class="metric">
+                  <span class="metric-label">Clicks</span>
+                  <span class="metric-value"><%= variant.clicks %></span>
+                </div>
+                <div class="metric">
+                  <span class="metric-label">Conversions</span>
+                  <span class="metric-value"><%= variant.conversions %></span>
+                </div>
+                <div class="metric">
+                  <span class="metric-label">CTR</span>
+                  <span class="metric-value"><%= variant.ctr %>%</span>
+                </div>
+                <div class="metric">
+                  <span class="metric-label">Conv. Rate</span>
+                  <span class="metric-value"><%= variant.conversionRate %>%</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="variant-actions">
+              <button onclick="toggleUpdateForm(<%= variant.id %>)" class="btn btn-secondary">
+                Update Metrics
+              </button>
+              <button onclick="copyVariant(<%= variant.id %>)" class="btn btn-secondary">
+                Copy
+              </button>
+            </div>
+
+            <div id="update-form-<%= variant.id %>" class="update-form" style="display: none;">
+              <h4>Add Performance Data</h4>
+              <form onsubmit="updatePerformance(event, <%= variant.id %>)">
+                <div class="form-row">
+                  <div class="form-group-small">
+                    <label>Clicks</label>
+                    <input type="number" name="clicks" min="0" value="0" required>
+                  </div>
+                  <div class="form-group-small">
+                    <label>Impressions</label>
+                    <input type="number" name="impressions" min="0" value="0" required>
+                  </div>
+                  <div class="form-group-small">
+                    <label>Conversions</label>
+                    <input type="number" name="conversions" min="0" value="0" required>
+                  </div>
+                </div>
+                <button type="submit" class="btn btn-primary btn-small">Update</button>
+              </form>
+            </div>
+          </div>
+        <% }) %>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>&copy; 2024 Ad Copy Generator. Powered by OpenAI.</p>
+    </div>
+  </footer>
+
+  <script>
+    function toggleUpdateForm(variantId) {
+      const form = document.getElementById(`update-form-${variantId}`);
+      form.style.display = form.style.display === 'none' ? 'block' : 'none';
+    }
+
+    async function updatePerformance(event, variantId) {
+      event.preventDefault();
+      const form = event.target;
+      const formData = new FormData(form);
+      
+      try {
+        const response = await fetch(`/campaigns/variant/${variantId}/performance`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            clicks: parseInt(formData.get('clicks')),
+            impressions: parseInt(formData.get('impressions')),
+            conversions: parseInt(formData.get('conversions'))
+          })
+        });
+
+        if (response.ok) {
+          location.reload();
+        } else {
+          alert('Failed to update metrics');
+        }
+      } catch (error) {
+        console.error('Error:', error);
+        alert('Failed to update metrics');
+      }
+    }
+
+    function copyVariant(variantId) {
+      // Find the variant card and copy headline + description
+      const card = event.target.closest('.variant-card');
+      const headline = card.querySelector('.variant-headline p').textContent;
+      const description = card.querySelector('.variant-description p').textContent;
+      
+      const text = `${headline}\n${description}`;
+      navigator.clipboard.writeText(text).then(() => {
+        alert('Copied to clipboard!');
+      }).catch(err => {
+        console.error('Failed to copy:', err);
+        alert('Failed to copy to clipboard');
+      });
+    }
+  </script>
+</body>
+</html>
