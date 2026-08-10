@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <%- include('../partials/header') %>
+
+  <main class="main-content">
+    <div class="container">
+      <div class="page-header">
+        <h1><%= title %></h1>
+      </div>
+
+      <!-- Category Filter -->
+      <div class="category-filter">
+        <a href="/inbox/all" class="filter-btn <%= currentCategory === 'all' ? 'active' : '' %>">All</a>
+        <a href="/inbox/urgent" class="filter-btn <%= currentCategory === 'urgent' ? 'active' : '' %>">Urgent</a>
+        <a href="/inbox/social" class="filter-btn <%= currentCategory === 'social' ? 'active' : '' %>">Social</a>
+        <a href="/inbox/promotions" class="filter-btn <%= currentCategory === 'promotions' ? 'active' : '' %>">Promotions</a>
+        <a href="/inbox/spam" class="filter-btn <%= currentCategory === 'spam' ? 'active' : '' %>">Spam</a>
+      </div>
+
+      <!-- Email List -->
+      <% if (emails && emails.length > 0) { %>
+        <div class="email-list full-list">
+          <% emails.forEach(email => { %>
+            <a href="/email/<%= email.id %>" class="email-item priority-<%= email.priorityScore >= 70 ? 'high' : email.priorityScore >= 40 ? 'medium' : 'low' %>">
+              <div class="email-priority-indicator" style="--priority-score: <%= email.priorityScore %>"></div>
+              <div class="email-content">
+                <div class="email-header">
+                  <span class="email-sender"><%= email.sender %></span>
+                  <span class="email-date"><%= new Date(email.received_at).toLocaleDateString() %></span>
+                </div>
+                <div class="email-subject">
+                  <%= email.subject || '(No subject)' %>
+                  <span class="badge badge-<%= email.category %>"><%= email.category %></span>
+                  <span class="badge urgency-<%= email.urgencyLevel %>"><%= email.urgencyLevel %></span>
+                </div>
+                <div class="email-preview"><%= email.body.substring(0, 150) %><%= email.body.length > 150 ? '...' : '' %></div>
+              </div>
+              <div class="email-meta">
+                <% if (!email.is_read) { %>
+                  <span class="unread-indicator">●</span>
+                <% } %>
+                <span class="priority-score">Score: <%= email.priorityScore %></span>
+              </div>
+            </a>
+          <% }) %>
+        </div>
+      <% } else { %>
+        <div class="empty-state">
+          <div class="empty-icon">📭</div>
+          <p>No emails in this category.</p>
+          <a href="/inbox/all" class="btn btn-primary">View All Emails</a>
+        </div>
+      <% } %>
+    </div>
+  </main>
+
+  <%- include('../partials/footer') %>
+</body>
+</html>

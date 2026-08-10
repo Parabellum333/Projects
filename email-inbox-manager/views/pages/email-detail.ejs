@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <%- include('../partials/header') %>
+
+  <main class="main-content">
+    <div class="container">
+      <div class="email-detail-container">
+        <a href="/dashboard" class="back-link">← Back to Dashboard</a>
+
+        <div class="email-detail-header">
+          <h1><%= email.subject || '(No subject)' %></h1>
+          <div class="email-meta-row">
+            <span class="badge badge-<%= email.category %>"><%= email.category %></span>
+            <span class="badge urgency-<%= email.urgencyLevel %>"><%= email.urgencyLevel %> priority</span>
+            <span class="priority-score-badge">Score: <%= typeof email.priorityScore !== 'undefined' ? email.priorityScore : 'N/A' %></span>
+          </div>
+        </div>
+
+        <div class="email-info-grid">
+          <div class="info-item">
+            <label>From:</label>
+            <span><%= email.sender %></span>
+          </div>
+          <div class="info-item">
+            <label>To:</label>
+            <span><%= email.recipient %></span>
+          </div>
+          <div class="info-item">
+            <label>Date:</label>
+            <span><%= new Date(email.received_at).toLocaleString() %></span>
+          </div>
+          <% if (email.is_read) { %>
+            <div class="info-item">
+              <label>Status:</label>
+              <span class="status-read">✓ Read</span>
+            </div>
+          <% } else { %>
+            <div class="info-item">
+              <label>Status:</label>
+              <span class="status-unread">● Unread</span>
+            </div>
+          <% } %>
+        </div>
+
+        <div class="email-body">
+          <h3>Message</h3>
+          <div class="email-content-text">
+            <%= email.body.replace(/\n/g, '<br>') %>
+          </div>
+        </div>
+
+        <% if (autoResponse) { %>
+          <div class="auto-response-section">
+            <h3>🤖 Suggested Auto-Response</h3>
+            <div class="auto-response-preview">
+              <%= autoResponse.replace(/\n/g, '<br>') %>
+            </div>
+            <form id="responseForm" class="response-form">
+              <label for="responseText">Edit Response (optional):</label>
+              <textarea id="responseText" name="responseText" rows="6"><%= autoResponse %></textarea>
+              <button type="submit" class="btn btn-primary">
+                <span class="btn-icon">✉️</span> Send Response
+              </button>
+            </form>
+          </div>
+        <% } %>
+
+        <div class="email-actions">
+          <a href="mailto:<%= email.sender.split('<').pop().replace('>', '') %>?subject=Re: <%= encodeURIComponent(email.subject) %>" class="btn btn-secondary">
+            <span class="btn-icon">✉️</span> Open in Email Client
+          </a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <%- include('../partials/footer') %>
+
+  <script>
+    document.getElementById('responseForm')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const responseText = document.getElementById('responseText').value;
+      const emailId = '<%= email.id %>';
+      
+      try {
+        const response = await fetch(`/email/${emailId}/respond`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ responseText })
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+          alert('Response sent successfully!');
+          window.location.reload();
+        } else {
+          alert('Failed to send response: ' + (result.error || 'Unknown error'));
+        }
+      } catch (error) {
+        alert('Error sending response: ' + error.message);
+      }
+    });
+  </script>
+</body>
+</html>
