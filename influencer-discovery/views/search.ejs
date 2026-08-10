@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %> - Influencer Discovery</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container">
+      <a href="/" class="logo">🎯 InfluencerDiscovery</a>
+      <ul class="nav-links">
+        <li><a href="/">Dashboard</a></li>
+        <li><a href="/search">Search</a></li>
+        <li><a href="/outreach">Outreach</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="container">
+    <h1><%= title %></h1>
+
+    <% if (typeof error !== 'undefined' && error) { %>
+      <div class="alert alert-error"><%= error %></div>
+    <% } %>
+
+    <form action="/search/search" method="POST" class="search-form">
+      <div class="form-group">
+        <label for="query">Search Query</label>
+        <input type="text" id="query" name="query" placeholder="e.g., fitness, tech, beauty" value="<%= filters.query || '' %>" required>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="platform">Platform</label>
+          <select id="platform" name="platform">
+            <option value="all" <%= filters.platform === 'all' ? 'selected' : '' %>>All Platforms</option>
+            <option value="youtube" <%= filters.platform === 'youtube' ? 'selected' : '' %>>YouTube</option>
+            <option value="tiktok" <%= filters.platform === 'tiktok' ? 'selected' : '' %>>TikTok</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="niche">Niche</label>
+          <select id="niche" name="niche">
+            <option value="">All Niches</option>
+            <% niches.forEach(niche => { %>
+              <option value="<%= niche %>" <%= filters.niche === niche ? 'selected' : '' %>><%= niche %></option>
+            <% }) %>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="country">Country</label>
+          <select id="country" name="country">
+            <option value="">All Countries</option>
+            <% countries.forEach(country => { %>
+              <option value="<%= country %>" <%= filters.country === country ? 'selected' : '' %>><%= country %></option>
+            <% }) %>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="minFollowers">Min Followers</label>
+          <input type="number" id="minFollowers" name="minFollowers" placeholder="e.g., 10000" value="<%= filters.minFollowers || '' %>">
+        </div>
+
+        <div class="form-group">
+          <label for="maxFollowers">Max Followers</label>
+          <input type="number" id="maxFollowers" name="maxFollowers" placeholder="e.g., 1000000" value="<%= filters.maxFollowers || '' %>">
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary">Search Influencers</button>
+    </form>
+
+    <% if (results && results.length > 0) { %>
+      <section class="results-section">
+        <h2>Results (<%= results.length %> influencers found)</h2>
+        
+        <div class="influencer-grid">
+          <% results.forEach(influencer => { %>
+            <div class="influencer-card">
+              <img src="<%= influencer.avatar_url || '/images/default-avatar.png' %>" alt="<%= influencer.display_name || influencer.username %>" class="avatar">
+              <div class="influencer-info">
+                <h3><%= influencer.display_name || influencer.username %></h3>
+                <p class="username">@<%= influencer.username %></p>
+                <div class="influencer-meta">
+                  <span class="badge badge-<%= influencer.platform %>"><%= influencer.platform %></span>
+                  <% if (influencer.niche) { %>
+                    <span class="badge badge-niche"><%= influencer.niche %></span>
+                  <% } %>
+                  <% if (influencer.country) { %>
+                    <span class="badge badge-country"><%= influencer.country %></span>
+                  <% } %>
+                </div>
+                <div class="influencer-stats">
+                  <div class="stat">
+                    <strong><%= influencer.followers?.toLocaleString() || '0' %></strong>
+                    <span>Followers</span>
+                  </div>
+                  <div class="stat">
+                    <strong><%= influencer.avg_views?.toLocaleString() || '0' %></strong>
+                    <span>Avg Views</span>
+                  </div>
+                  <div class="stat">
+                    <strong><%= influencer.engagement_rate || '0' %>%</strong>
+                    <span>Engagement</span>
+                  </div>
+                </div>
+                <div class="influencer-actions">
+                  <a href="/influencers/<%= influencer.id %>" class="btn btn-sm btn-secondary">View Details</a>
+                  <button class="btn btn-sm btn-primary" onclick="showFitScoreModal(<%= influencer.id %>, '<%= influencer.display_name || influencer.username %>')">Calculate Fit</button>
+                </div>
+              </div>
+            </div>
+          <% }) %>
+        </div>
+      </section>
+    <% } else if (filters.query) { %>
+      <div class="alert alert-info">No influencers found matching your criteria.</div>
+    <% } %>
+  </main>
+
+  <!-- Fit Score Modal -->
+  <div id="fitScoreModal" class="modal" style="display: none;">
+    <div class="modal-content">
+      <span class="close" onclick="closeFitScoreModal()">&times;</span>
+      <h2>Calculate Fit Score</h2>
+      <p id="modalInfluencerName"></p>
+      <form id="fitScoreForm">
+        <input type="hidden" id="influencerId">
+        <div class="form-group">
+          <label for="campaignCriteria">Campaign Criteria</label>
+          <textarea id="campaignCriteria" name="campaignCriteria" rows="4" placeholder="Describe your campaign requirements (e.g., Looking for fitness influencers with 50k-500k followers in the US for a protein supplement launch)"></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">Calculate Score</button>
+      </form>
+      <div id="fitScoreResult" style="display: none;"></div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="container">
+      <p>&copy; 2024 Influencer Discovery. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="/js/main.js"></script>
+  <script>
+    function showFitScoreModal(id, name) {
+      document.getElementById('fitScoreModal').style.display = 'block';
+      document.getElementById('influencerId').value = id;
+      document.getElementById('modalInfluencerName').textContent = 'For: ' + name;
+    }
+
+    function closeFitScoreModal() {
+      document.getElementById('fitScoreModal').style.display = 'none';
+      document.getElementById('fitScoreResult').style.display = 'none';
+    }
+
+    document.getElementById('fitScoreForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const influencerId = document.getElementById('influencerId').value;
+      const campaignCriteria = document.getElementById('campaignCriteria').value;
+
+      try {
+        const response = await fetch(`/influencers/${influencerId}/fit-score`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ campaignCriteria })
+        });
+
+        const result = await response.json();
+        
+        if (result.success) {
+          document.getElementById('fitScoreResult').innerHTML = `
+            <div class="fit-score-display">
+              <div class="score-circle fit-score-${Math.floor(result.fitScore.score / 20)}">${Math.round(result.fitScore.score)}</div>
+              <p><strong>Reasoning:</strong> ${result.fitScore.reasoning}</p>
+              <div class="breakdown">
+                <h4>Breakdown:</h4>
+                <ul>
+                  <li>Niche Match: ${result.fitScore.breakdown.niche_match}</li>
+                  <li>Audience Size: ${result.fitScore.breakdown.audience_size}</li>
+                  <li>Engagement: ${result.fitScore.breakdown.engagement}</li>
+                  <li>Location: ${result.fitScore.breakdown.location}</li>
+                </ul>
+              </div>
+            </div>
+          `;
+          document.getElementById('fitScoreResult').style.display = 'block';
+        } else {
+          alert('Error: ' + result.error);
+        }
+      } catch (error) {
+        alert('Error calculating fit score: ' + error.message);
+      }
+    });
+
+    // Close modal when clicking outside
+    window.onclick = function(event) {
+      const modal = document.getElementById('fitScoreModal');
+      if (event.target === modal) {
+        closeFitScoreModal();
+      }
+    }
+  </script>
+</body>
+</html>

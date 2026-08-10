@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= influencer.display_name || influencer.username %> - Influencer Discovery</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container">
+      <a href="/" class="logo">🎯 InfluencerDiscovery</a>
+      <ul class="nav-links">
+        <li><a href="/">Dashboard</a></li>
+        <li><a href="/search">Search</a></li>
+        <li><a href="/outreach">Outreach</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="container">
+    <a href="/search" class="back-link">← Back to Search</a>
+
+    <div class="influencer-detail">
+      <div class="influencer-header">
+        <img src="<%= influencer.avatar_url || '/images/default-avatar.png' %>" alt="<%= influencer.display_name || influencer.username %>" class="avatar-large">
+        <div class="influencer-header-info">
+          <h1><%= influencer.display_name || influencer.username %></h1>
+          <p class="username">@<%= influencer.username %></p>
+          <div class="influencer-meta">
+            <span class="badge badge-<%= influencer.platform %>"><%= influencer.platform %></span>
+            <% if (influencer.niche) { %>
+              <span class="badge badge-niche"><%= influencer.niche %></span>
+            <% } %>
+            <% if (influencer.country) { %>
+              <span class="badge badge-country"><%= influencer.country %></span>
+            <% } %>
+          </div>
+          <a href="<%= influencer.profile_url %>" target="_blank" class="btn btn-secondary">View Profile</a>
+        </div>
+      </div>
+
+      <div class="influencer-stats-grid">
+        <div class="stat-card">
+          <h3>Followers</h3>
+          <p class="stat-number"><%= influencer.followers?.toLocaleString() || '0' %></p>
+        </div>
+        <div class="stat-card">
+          <h3>Avg Views</h3>
+          <p class="stat-number"><%= influencer.avg_views?.toLocaleString() || '0' %></p>
+        </div>
+        <div class="stat-card">
+          <h3>Engagement Rate</h3>
+          <p class="stat-number"><%= influencer.engagement_rate || '0' %>%</p>
+        </div>
+      </div>
+
+      <% if (bestFit) { %>
+        <section class="fit-score-section">
+          <h2>Best Fit Score</h2>
+          <div class="fit-score-display">
+            <div class="score-circle fit-score-<%= Math.floor(bestFit.fit_score / 20) %>"><%= Math.round(bestFit.fit_score) %></div>
+            <p>Campaign: <%= bestFit.campaign_criteria %></p>
+            <% if (bestFit.score_breakdown) { %>
+              <div class="breakdown">
+                <% const breakdown = JSON.parse(bestFit.score_breakdown); %>
+                <ul>
+                  <li>Niche Match: <%= breakdown.niche_match %></li>
+                  <li>Audience Size: <%= breakdown.audience_size %></li>
+                  <li>Engagement: <%= breakdown.engagement %></li>
+                  <li>Location: <%= breakdown.location %></li>
+                </ul>
+              </div>
+            <% } %>
+          </div>
+        </section>
+      <% } %>
+
+      <section class="outreach-section">
+        <h2>Generate Outreach Message</h2>
+        <form id="outreachForm">
+          <input type="hidden" id="influencerId" value="<%= influencer.id %>">
+          <div class="form-group">
+            <label for="campaignDetails">Campaign Details</label>
+            <textarea id="campaignDetails" name="campaignDetails" rows="4" placeholder="Describe your campaign (e.g., We're launching a new fitness app and looking for influencers to promote it...)"></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary">Generate Message with AI</button>
+        </form>
+
+        <div id="generatedMessage" style="display: none; margin-top: 20px;">
+          <h3>Generated Message</h3>
+          <div class="message-preview" id="messagePreview"></div>
+          <form id="saveMessageForm">
+            <input type="hidden" id="messageToSave">
+            <button type="submit" class="btn btn-success">Save Message</button>
+            <button type="button" class="btn btn-secondary" onclick="copyMessage()">Copy to Clipboard</button>
+          </form>
+        </div>
+      </section>
+
+      <% if (fitScores && fitScores.length > 0) { %>
+        <section class="fit-scores-history">
+          <h2>Fit Score History</h2>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Campaign Criteria</th>
+                <th>Score</th>
+                <th>Date</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% fitScores.forEach(score => { %>
+                <tr>
+                  <td><%= score.campaign_criteria %></td>
+                  <td>
+                    <div class="fit-score-badge fit-score-<%= Math.floor(score.fit_score / 20) %>">
+                      <%= Math.round(score.fit_score) %>
+                    </div>
+                  </td>
+                  <td><%= new Date(score.created_at).toLocaleDateString() %></td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </section>
+      <% } %>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>&copy; 2024 Influencer Discovery. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="/js/main.js"></script>
+  <script>
+    document.getElementById('outreachForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const influencerId = document.getElementById('influencerId').value;
+      const campaignDetails = document.getElementById('campaignDetails').value;
+
+      try {
+        const response = await fetch('/outreach/generate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ influencerId, campaignDetails })
+        });
+
+        const result = await response.json();
+        
+        if (result.success) {
+          document.getElementById('messagePreview').textContent = result.message;
+          document.getElementById('messageToSave').value = result.message;
+          document.getElementById('generatedMessage').style.display = 'block';
+        } else {
+          alert('Error: ' + result.error);
+        }
+      } catch (error) {
+        alert('Error generating message: ' + error.message);
+      }
+    });
+
+    document.getElementById('saveMessageForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const influencerId = document.getElementById('influencerId').value;
+      const message = document.getElementById('messageToSave').value;
+
+      try {
+        const response = await fetch('/outreach/save', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ influencerId, message })
+        });
+
+        const result = await response.json();
+        
+        if (result.success) {
+          alert('Message saved successfully!');
+          window.location.href = '/outreach';
+        } else {
+          alert('Error: ' + result.error);
+        }
+      } catch (error) {
+        alert('Error saving message: ' + error.message);
+      }
+    });
+
+    function copyMessage() {
+      const message = document.getElementById('messageToSave').value;
+      navigator.clipboard.writeText(message).then(() => {
+        alert('Message copied to clipboard!');
+      }).catch(err => {
+        alert('Failed to copy message');
+      });
+    }
+  </script>
+</body>
+</html>

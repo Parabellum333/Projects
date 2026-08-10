@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %> - Influencer Discovery</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container">
+      <a href="/" class="logo">🎯 InfluencerDiscovery</a>
+      <ul class="nav-links">
+        <li><a href="/">Dashboard</a></li>
+        <li><a href="/search">Search</a></li>
+        <li><a href="/outreach">Outreach</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="container">
+    <h1><%= title %></h1>
+    
+    <% if (typeof error !== 'undefined' && error) { %>
+      <div class="alert alert-error"><%= error %></div>
+    <% } %>
+
+    <div class="dashboard-stats">
+      <div class="stat-card">
+        <h3>Total Influencers</h3>
+        <p class="stat-number"><%= stats.totalInfluencers %></p>
+      </div>
+      <div class="stat-card">
+        <h3>YouTube</h3>
+        <p class="stat-number"><%= stats.youtubeCount %></p>
+      </div>
+      <div class="stat-card">
+        <h3>TikTok</h3>
+        <p class="stat-number"><%= stats.tiktokCount %></p>
+      </div>
+      <div class="stat-card">
+        <h3>Outreach Messages</h3>
+        <p class="stat-number"><%= stats.totalOutreach %></p>
+      </div>
+    </div>
+
+    <div class="dashboard-sections">
+      <section class="dashboard-section">
+        <h2>Recent Searches</h2>
+        <% if (recentSearches.length > 0) { %>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Query</th>
+                <th>Platform</th>
+                <th>Results</th>
+                <th>Date</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% recentSearches.forEach(search => { %>
+                <tr>
+                  <td><%= search.query || 'N/A' %></td>
+                  <td><span class="badge badge-<%= search.platform %>"><%= search.platform || 'all' %></span></td>
+                  <td><%= search.results_count %></td>
+                  <td><%= new Date(search.created_at).toLocaleDateString() %></td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        <% } else { %>
+          <p>No recent searches.</p>
+        <% } %>
+      </section>
+
+      <section class="dashboard-section">
+        <h2>Best Fit Scores</h2>
+        <% if (bestFitScores.length > 0) { %>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Influencer</th>
+                <th>Platform</th>
+                <th>Fit Score</th>
+                <th>Date</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% bestFitScores.forEach(score => { %>
+                <tr>
+                  <td><a href="/influencers/<%= score.influencer_id %>"><%= score.display_name || score.username %></a></td>
+                  <td><span class="badge badge-<%= score.platform %>"><%= score.platform %></span></td>
+                  <td>
+                    <div class="fit-score-badge fit-score-<%= Math.floor(score.fit_score / 20) %>">
+                      <%= Math.round(score.fit_score) %>
+                    </div>
+                  </td>
+                  <td><%= new Date(score.created_at).toLocaleDateString() %></td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        <% } else { %>
+          <p>No fit scores calculated yet.</p>
+        <% } %>
+      </section>
+    </div>
+
+    <div class="quick-actions">
+      <a href="/search" class="btn btn-primary">Search Influencers</a>
+      <a href="/outreach" class="btn btn-secondary">View Outreach</a>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>&copy; 2024 Influencer Discovery. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="/js/main.js"></script>
+</body>
+</html>
