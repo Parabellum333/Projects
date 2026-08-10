@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Istoric - AI Descriptions</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <%- include('partials/header') %>
+  
+  <div class="container main-content">
+    <div class="card">
+      <h2>📋 Istoric Generări</h2>
+      
+      <% if (history.length === 0) { %>
+        <p class="empty-state">Nu există descrieri generate încă.</p>
+      <% } else { %>
+        <div class="history-filters">
+          <input 
+            type="text" 
+            id="searchInput" 
+            placeholder="🔍 Caută după produs sau ton..."
+            class="search-input"
+          >
+        </div>
+        
+        <table class="data-table" id="historyTable">
+          <thead>
+            <tr>
+              <th>Produs</th>
+              <th>Ton</th>
+              <th>Descriere</th>
+              <th>Data</th>
+              <th>Acțiuni</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% history.forEach(item => { %>
+              <tr data-product="<%= item.product_name.toLowerCase() %>" data-tone="<%= item.tone.toLowerCase() %>">
+                <td><strong><%= item.product_name %></strong></td>
+                <td><span class="badge"><%= item.tone %></span></td>
+                <td class="description-preview"><%= item.description.substring(0, 100) %><%= item.description.length > 100 ? '...' : '' %></td>
+                <td><%= new Date(item.created_at).toLocaleDateString('ro-RO') %></td>
+                <td>
+                  <button class="btn btn-sm" onclick="viewFullDescription(this, '<%= item.description.replace(/'/g, "\\'") %>')">
+                    👁️ Vezi
+                  </button>
+                  <button class="btn btn-sm" onclick="copyText('<%= item.description.replace(/'/g, "\\'") %>')">
+                    📋 Copiază
+                  </button>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      <% } %>
+    </div>
+  </div>
+  
+  <!-- Modal for full description -->
+  <div id="modal" class="modal" style="display: none;">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Descriere Completă</h3>
+        <button class="close-btn" onclick="closeModal()">×</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-footer">
+        <button class="btn btn-primary" onclick="copyFromModal()">📋 Copiază</button>
+        <button class="btn" onclick="closeModal()">Închide</button>
+      </div>
+    </div>
+  </div>
+  
+  <script>
+    // Search functionality
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      const search = e.target.value.toLowerCase();
+      const rows = document.querySelectorAll('#historyTable tbody tr');
+      
+      rows.forEach(row => {
+        const product = row.dataset.product;
+        const tone = row.dataset.tone;
+        row.style.display = (product.includes(search) || tone.includes(search)) ? '' : 'none';
+      });
+    });
+    
+    function viewFullDescription(btn, text) {
+      const modal = document.getElementById('modal');
+      const modalBody = document.getElementById('modalBody');
+      modalBody.innerHTML = `<p>${text.replace(/\n/g, '<br>')}</p>`;
+      modal.style.display = 'flex';
+    }
+    
+    function closeModal() {
+      document.getElementById('modal').style.display = 'none';
+    }
+    
+    function copyText(text) {
+      navigator.clipboard.writeText(text);
+      alert('Descriere copiată!');
+    }
+    
+    function copyFromModal() {
+      const modalBody = document.getElementById('modalBody');
+      const text = modalBody.innerText;
+      copyText(text);
+    }
+    
+    // Close modal on outside click
+    window.onclick = function(event) {
+      const modal = document.getElementById('modal');
+      if (event.target === modal) {
+        closeModal();
+      }
+    }
+  </script>
+</body>
+</html>

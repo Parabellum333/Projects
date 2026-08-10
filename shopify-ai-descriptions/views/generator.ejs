@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Generator - AI Descriptions</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <%- include('partials/header') %>
+  
+  <div class="container main-content">
+    <div class="generator-layout">
+      <!-- Input Form -->
+      <div class="card generator-form-card">
+        <h2>📝 Detalii Produs</h2>
+        
+        <form id="generateForm" class="generator-form">
+          <div class="form-group">
+            <label for="productName">Nume Produs *</label>
+            <input 
+              type="text" 
+              id="productName" 
+              name="productName" 
+              placeholder="Ex: Ceas Smart Watch Pro"
+              required
+            >
+          </div>
+          
+          <div class="form-group">
+            <label for="features">Caracteristici Principale *</label>
+            <textarea 
+              id="features" 
+              name="features" 
+              rows="5"
+              placeholder="Ex: 
+- Ecran AMOLED 1.4 inch
+- Rezistență la apă 5ATM
+- Autonomie 7 zile
+- Monitorizare cardiacă
+- GPS integrat"
+              required
+            ></textarea>
+          </div>
+          
+          <div class="form-group">
+            <label for="targetAudience">Public Țintă</label>
+            <input 
+              type="text" 
+              id="targetAudience" 
+              name="targetAudience" 
+              placeholder="Ex: Tineri activi, profesioniști tech"
+            >
+          </div>
+          
+          <button type="submit" class="btn btn-primary btn-lg btn-block" id="generateBtn">
+            ✨ Generează 10 Descrieri
+          </button>
+        </form>
+      </div>
+      
+      <!-- Results -->
+      <div class="card generator-results-card">
+        <h2>🎯 Descrieri Generate</h2>
+        
+        <div id="loading" class="loading-state" style="display: none;">
+          <div class="spinner"></div>
+          <p>Se generează descrierile cu AI...</p>
+        </div>
+        
+        <div id="results" class="results-container">
+          <p class="empty-state">Completează formularul și apasă "Generează" pentru a vedea rezultatele.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <script>
+    let currentProductId = null;
+    
+    document.getElementById('generateForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const generateBtn = document.getElementById('generateBtn');
+      const loading = document.getElementById('loading');
+      const results = document.getElementById('results');
+      
+      // Show loading
+      generateBtn.disabled = true;
+      loading.style.display = 'block';
+      results.innerHTML = '';
+      
+      try {
+        const response = await fetch('/api/generate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            productName: document.getElementById('productName').value,
+            features: document.getElementById('features').value,
+            targetAudience: document.getElementById('targetAudience').value
+          })
+        });
+        
+        const data = await response.json();
+        
+        if (!response.ok) {
+          throw new Error(data.error || 'Generare eșuată');
+        }
+        
+        currentProductId = data.productId;
+        displayResults(data.descriptions);
+        
+      } catch (error) {
+        results.innerHTML = `<div class="alert alert-error">${error.message}</div>`;
+      } finally {
+        generateBtn.disabled = false;
+        loading.style.display = 'none';
+      }
+    });
+    
+    function displayResults(descriptions) {
+      const container = document.getElementById('results');
+      
+      const html = descriptions.map((desc, index) => `
+        <div class="description-card" data-tone="${desc.tone}">
+          <div class="description-header">
+            <span class="badge badge-tone">${desc.tone}</span>
+            <button class="btn btn-sm btn-icon" onclick="copyText(this)" title="Copiază">
+              📋
+            </button>
+          </div>
+          <div class="description-text">${escapeHtml(desc.description)}</div>
+          <div class="description-actions">
+            <button class="btn btn-sm" onclick="editDescription(this)">✏️ Editează</button>
+            <button class="btn btn-sm btn-primary" onclick="saveToShopify(this, '${desc.tone}')">💾 Salvează în Shopify</button>
+          </div>
+        </div>
+      `).join('');
+      
+      container.innerHTML = html;
+    }
+    
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML.replace(/\n/g, '<br>');
+    }
+    
+    function copyText(btn) {
+      const card = btn.closest('.description-card');
+      const text = card.querySelector('.description-text').innerText;
+      navigator.clipboard.writeText(text);
+      
+      const originalText = btn.textContent;
+      btn.textContent = '✅';
+      setTimeout(() => btn.textContent = originalText, 1500);
+    }
+    
+    function editDescription(btn) {
+      const card = btn.closest('.description-card');
+      const textEl = card.querySelector('.description-text');
+      const currentText = textEl.innerText;
+      
+      const textarea = document.createElement('textarea');
+      textarea.value = currentText;
+      textarea.rows = 6;
+      textarea.className = 'edit-textarea';
+      
+      const saveBtn = document.createElement('button');
+      saveBtn.textContent = '✓ Salvează';
+      saveBtn.className = 'btn btn-sm btn-primary';
+      saveBtn.onclick = () => {
+        textEl.innerHTML = escapeHtml(textarea.value);
+        textarea.remove();
+        saveBtn.remove();
+      };
+      
+      textEl.replaceWith(textarea);
+      btn.parentNode.insertBefore(saveBtn, btn.nextSibling);
+      textarea.focus();
+    }
+    
+    async function saveToShopify(btn, tone) {
+      const card = btn.closest('.description-card');
+      const description = card.querySelector('.description-text').innerText;
+      
+      // Get Shopify product ID (you might want to add a selector for this)
+      const shopifyProductId = prompt('Introdu ID-ul produsului Shopify:', '');
+      
+      if (!shopifyProductId) return;
+      
+      btn.disabled = true;
+      btn.textContent = '⏳ Se salvează...';
+      
+      try {
+        const response = await fetch('/api/save-to-shopify', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            productId: currentProductId,
+            description,
+            shopifyProductId
+          })
+        });
+        
+        const data = await response.json();
+        
+        if (!response.ok) {
+          throw new Error(data.error || 'Salvare eșuată');
+        }
+        
+        alert('✅ Descrierea a fost salvată în Shopify!');
+        
+      } catch (error) {
+        alert('❌ Eroare: ' + error.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '💾 Salvează în Shopify';
+      }
+    }
+  </script>
+</body>
+</html>
