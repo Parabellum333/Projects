@@ -12,6 +12,7 @@ const PORT = process.env.PORT || 3000;
 const DatabaseService = require('./models/DatabaseService');
 const AuthMiddleware = require('./middleware/auth');
 const SyncService = require('./services/SyncService');
+const AutomationService = require('./services/AutomationService');
 
 // Initialize database
 const dbPath = process.env.DATABASE_PATH || path.join(__dirname, 'data', 'database.sqlite');
@@ -49,9 +50,13 @@ const authRoutes = require('./routes/auth')(db, authMiddleware);
 const dashboardRoutes = require('./routes/dashboard')(db, authMiddleware);
 const settingsRoutes = require('./routes/settings')(db, authMiddleware);
 const webhookRoutes = require('./routes/webhooks')(db, authMiddleware);
+const ordersRoutes = require('./routes/orders')(db, authMiddleware);
+const reportsRoutes = require('./routes/reports')(db, authMiddleware);
 
 app.use('/auth', authRoutes);
 app.use('/dashboard', dashboardRoutes);
+app.use('/dashboard/orders', ordersRoutes);
+app.use('/dashboard/reports', reportsRoutes);
 app.use('/dashboard/settings', settingsRoutes);
 app.use('/webhooks', webhookRoutes);
 
@@ -90,11 +95,16 @@ app.use((err, req, res, next) => {
 const syncService = new SyncService(db);
 syncService.startSyncJobs();
 
+// Start automation service
+const automationService = new AutomationService(db);
+automationService.startAutomationJobs();
+
 // Start server
 app.listen(PORT, () => {
   console.log(`🚀 Dropshipping App running on port ${PORT}`);
   console.log(`📊 Environment: ${process.env.NODE_ENV || 'development'}`);
   console.log(`💾 Database: ${dbPath}`);
+  console.log(`⚙️  Automation jobs scheduled`);
 });
 
 module.exports = app;
