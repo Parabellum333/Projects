@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Request Return - Order #<%= order.order_number %></title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="header">
+    <div class="container">
+      <h1>Request Return</h1>
+      <a href="/customer?shop=<%= shopDomain %>&customer_id=<%= customerId %>" class="btn btn-secondary">Back to Orders</a>
+    </div>
+  </div>
+  
+  <div class="container">
+    <div class="card">
+      <h2>Order #<%= order.order_number %></h2>
+      <p><strong>Date:</strong> <%= new Date(order.created_at).toLocaleDateString() %></p>
+      <p><strong>Total:</strong> $<%= order.total_price %></p>
+    </div>
+
+    <form action="/customer/submit" method="POST" class="return-form">
+      <input type="hidden" name="shop" value="<%= shopDomain %>">
+      <input type="hidden" name="customer_id" value="<%= customerId %>">
+      <input type="hidden" name="customer_email" value="<%= order.customer.email %>">
+      <input type="hidden" name="customer_name" value="<%= order.customer.first_name %> <%= order.customer.last_name %>">
+      <input type="hidden" name="order_id" value="<%= order.id %>">
+
+      <div class="form-group">
+        <h3>Select Items to Return</h3>
+        <div class="items-list">
+          <% order.line_items.forEach((item, index) => { %>
+            <div class="item-checkbox">
+              <input type="checkbox" 
+                     name="selected_items[]" 
+                     value="<%= index %>" 
+                     data-item='<%= JSON.stringify({ 
+                       lineItemId: item.id, 
+                       name: item.title, 
+                       price: parseFloat(item.price), 
+                       quantity: 1,
+                       maxQuantity: item.quantity 
+                     }) %>'
+                     onchange="updateItemQuantity(this)">
+              <label>
+                <%= item.title %> (Qty: <%= item.quantity %>) - $<%= item.price %>
+              </label>
+              <input type="number" 
+                     name="item_quantity_<%= index %>" 
+                     value="1" 
+                     min="1" 
+                     max="<%= item.quantity %>"
+                     disabled
+                     class="quantity-input">
+            </div>
+          <% }) %>
+        </div>
+        <input type="hidden" name="items" id="items-json">
+      </div>
+
+      <div class="form-group">
+        <label for="reason">Return Reason</label>
+        <select name="reason" id="reason" required>
+          <option value="">Select a reason...</option>
+          <option value="wrong_size">Wrong Size</option>
+          <option value="wrong_color">Wrong Color</option>
+          <option value="defective">Defective/Damaged</option>
+          <option value="not_as_described">Not as Described</option>
+          <option value="dont_like">Don't Like It</option>
+          <option value="other">Other</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="refund_type">Refund Type</label>
+        <select name="refund_type" id="refund_type">
+          <option value="partial">Partial Refund</option>
+          <option value="full">Full Refund</option>
+        </select>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Submit Return Request</button>
+        <a href="/customer?shop=<%= shopDomain %>&customer_id=<%= customerId %>" class="btn btn-secondary">Cancel</a>
+      </div>
+    </form>
+  </div>
+
+  <script>
+    const selectedItems = {};
+
+    function updateItemQuantity(checkbox) {
+      const quantityInput = checkbox.nextElementSibling.nextElementSibling;
+      const itemData = JSON.parse(checkbox.dataset.item);
+      
+      if (checkbox.checked) {
+        quantityInput.disabled = false;
+        selectedItems[itemData.lineItemId] = {
+          ...itemData,
+          quantity: parseInt(quantityInput.value)
+        };
+      } else {
+        quantityInput.disabled = true;
+        delete selectedItems[itemData.lineItemId];
+      }
+      
+      // Update hidden field
+      document.getElementById('items-json').value = JSON.stringify(Object.values(selectedItems));
+    }
+
+    // Handle quantity changes
+    document.querySelectorAll('.quantity-input').forEach(input => {
+      input.addEventListener('change', function() {
+        const checkbox = this.previousElementSibling.previousElementSibling;
+        const itemData = JSON.parse(checkbox.dataset.item);
+        
+        if (checkbox.checked) {
+          selectedItems[itemData.lineItemId].quantity = parseInt(this.value);
+          document.getElementById('items-json').value = JSON.stringify(Object.values(selectedItems));
+        }
+      });
+    });
+
+    // Form validation
+    document.querySelector('.return-form').addEventListener('submit', function(e) {
+      if (Object.keys(selectedItems).length === 0) {
+        e.preventDefault();
+        alert('Please select at least one item to return.');
+      }
+    });
+  </script>
+</body>
+</html>

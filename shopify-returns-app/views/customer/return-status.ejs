@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Return Status</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="header">
+    <div class="container">
+      <h1>Return Status</h1>
+      <a href="/customer" class="btn btn-secondary">Back to Orders</a>
+    </div>
+  </div>
+  
+  <div class="container">
+    <div class="card">
+      <h2>Return Request #<%= returnRequest.request_id.substring(0, 8) %>...</h2>
+      
+      <div class="status-timeline">
+        <div class="timeline-item <%= returnRequest.status !== 'rejected' ? 'active' : '' %>">
+          <div class="timeline-marker">✓</div>
+          <p>Requested</p>
+          <small><%= new Date(returnRequest.created_at).toLocaleDateString() %></small>
+        </div>
+        
+        <div class="timeline-item <%= ['approved', 'completed'].includes(returnRequest.status) ? 'active' : '' %>">
+          <div class="timeline-marker"><%= returnRequest.status === 'pending' ? '⏳' : '✓' %></div>
+          <p>Approved</p>
+          <% if (returnRequest.status !== 'pending' && returnRequest.status !== 'rejected') { %>
+            <small><%= new Date(returnRequest.updated_at).toLocaleDateString() %></small>
+          <% } %>
+        </div>
+        
+        <div class="timeline-item <%= returnRequest.status === 'completed' ? 'active' : '' %>">
+          <div class="timeline-marker"><%= returnRequest.status === 'completed' ? '✓' : '⏳' %></div>
+          <p>Refund Processed</p>
+          <% if (returnRequest.status === 'completed') { %>
+            <small><%= new Date(returnRequest.updated_at).toLocaleDateString() %></small>
+          <% } %>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Current Status</h3>
+      <p class="status-large status-<%= returnRequest.status %>"><%= returnRequest.status.toUpperCase() %></p>
+      
+      <% if (returnRequest.tracking_number) { %>
+        <p><strong>Tracking Number:</strong> <%= returnRequest.tracking_number %></p>
+      <% } %>
+      
+      <% if (returnRequest.label_path) { %>
+        <a href="<%= returnRequest.label_path %>" class="btn btn-primary" target="_blank">Download Return Label</a>
+      <% } else if (returnRequest.status === 'pending') { %>
+        <p class="info-text">Your return request is pending approval. Once approved, you'll be able to download your return shipping label.</p>
+      <% } %>
+    </div>
+
+    <div class="card">
+      <h3>Return Details</h3>
+      <p><strong>Order ID:</strong> <%= returnRequest.order_id %></p>
+      <p><strong>Refund Amount:</strong> $<%= returnRequest.refund_amount.toFixed(2) %></p>
+      <p><strong>Shipping:</strong> <%= returnRequest.is_free_return ? 'FREE' : '$' + returnRequest.shipping_cost.toFixed(2) %></p>
+      <p><strong>Reason:</strong> <%= returnRequest.reason.replace('_', ' ').toUpperCase() %></p>
+      
+      <h4>Items:</h4>
+      <ul>
+        <% returnRequest.items.forEach(item => { %>
+          <li><%= item.quantity %>x <%= item.name %> - $<%= (item.price * item.quantity).toFixed(2) %></li>
+        <% }) %>
+      </ul>
+    </div>
+
+    <% if (returnRequest.status === 'rejected') { %>
+      <div class="card warning-card">
+        <h3>Return Rejected</h3>
+        <p>This return request has been rejected by the store admin.</p>
+        <p>Please contact customer support for more information.</p>
+      </div>
+    <% } %>
+  </div>
+</body>
+</html>
