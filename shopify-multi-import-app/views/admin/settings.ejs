@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <%- include('../partials/header') %>
+
+  <main class="admin-container">
+    <div class="admin-sidebar">
+      <nav class="admin-nav">
+        <a href="/admin/dashboard" class="admin-nav-link">📊 Dashboard</a>
+        <a href="/admin/products" class="admin-nav-link">📦 Products</a>
+        <a href="/admin/history" class="admin-nav-link">📜 History</a>
+        <a href="/admin/settings" class="admin-nav-link active">⚙️ Settings</a>
+      </nav>
+    </div>
+
+    <div class="admin-content">
+      <header class="admin-header">
+        <h1>Settings</h1>
+      </header>
+
+      <div class="dashboard-section">
+        <h2>Store Information</h2>
+        <div style="margin-bottom: 1rem;">
+          <strong>Connected Store:</strong> <%= shop.shop_domain %>
+        </div>
+        <div style="margin-bottom: 1rem;">
+          <strong>Store ID:</strong> <%= shop.id %>
+        </div>
+        <div style="margin-bottom: 1rem;">
+          <strong>Connected Since:</strong> <%= new Date(shop.created_at).toLocaleDateString() %>
+        </div>
+      </div>
+
+      <div class="dashboard-section">
+        <h2>Danger Zone</h2>
+        <p style="color: #666; margin-bottom: 1rem;">
+          Disconnecting will remove access to your Shopify store. All imported products will remain in your local library.
+        </p>
+        <form action="/logout" method="GET">
+          <button type="submit" class="btn btn-danger" style="background: #dc3545; color: white; border: none; padding: 0.75rem 1.5rem; border-radius: 5px; cursor: pointer;">
+            Disconnect Store
+          </button>
+        </form>
+      </div>
+
+      <div class="dashboard-section">
+        <h2>API Configuration</h2>
+        <p style="color: #666; margin-bottom: 1rem;">
+          Your Shopify API credentials are stored securely and used for all product operations.
+        </p>
+        <div style="background: #f5f7fa; padding: 1rem; border-radius: 5px;">
+          <strong>Scopes:</strong> <%= shop.scope || 'Not available' %>
+        </div>
+      </div>
+
+      <div class="dashboard-section">
+        <h2>Help & Support</h2>
+        <ul style="list-style: disc; padding-left: 1.5rem; line-height: 2;">
+          <li><a href="/admin/products">Import Products</a> - Start importing from supported platforms</li>
+          <li><a href="/admin/history">View History</a> - Check your import activity</li>
+          <li><a href="/" target="_blank">Documentation</a> - Read the full documentation</li>
+        </ul>
+      </div>
+    </div>
+  </main>
+</body>
+</html>
