@@ -1,0 +1,22 @@
+<header class="header">
+  <div class="header-content">
+    <div class="logo">
+      <h1>📦 Shopify Branding App</h1>
+    </div>
+    
+    <% if (typeof authenticated !== 'undefined' && authenticated) { %>
+      <nav class="nav">
+        <a href="/admin/dashboard" class="nav-link">Dashboard</a>
+        <a href="/admin/orders" class="nav-link">Orders</a>
+        <a href="/admin/branding" class="nav-link">Branding</a>
+      </nav>
+      
+      <div class="user-menu">
+        <span class="shop-name"><%= typeof shop !== 'undefined' ? shop : 'Shop' %></span>
+        <form action="/auth/logout" method="POST" style="display: inline;">
+          <button type="submit" class="btn btn-logout">Logout</button>
+        </form>
+      </div>
+    <% } %>
+  </div>
+</header>
