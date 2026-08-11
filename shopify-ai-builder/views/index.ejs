@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Store Builder - Create Your Dropshipping Store</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="landing-page">
+  <header class="header landing-header">
+    <div class="container header-content">
+      <a href="/" class="logo">
+        <span class="logo-icon">🚀</span>
+        <span class="logo-text">AI Store Builder</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="landing-main">
+    <section class="hero">
+      <div class="container">
+        <h1 class="hero-title">Build Your Shopify Store with AI</h1>
+        <p class="hero-subtitle">Generate a complete dropshipping store in minutes - products, descriptions, theme, and more!</p>
+        
+        <% if (error) { %>
+          <div class="alert alert-error"><%= error %></div>
+        <% } %>
+
+        <form class="shop-form" action="/initialize" method="POST">
+          <div class="form-group">
+            <label for="shop">Your Shopify Store Domain</label>
+            <div class="input-group">
+              <input 
+                type="text" 
+                id="shop" 
+                name="shop" 
+                placeholder="mystore" 
+                required
+                pattern="[a-zA-Z0-9-]+"
+                title="Only letters, numbers, and hyphens allowed"
+              >
+              <span class="input-suffix">.myshopify.com</span>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Select Your Niche</label>
+            <div class="niche-grid">
+              <% popularNiches.forEach(niche => { %>
+                <label class="niche-card">
+                  <input type="radio" name="niche" value="<%= niche.id %>" required>
+                  <span class="niche-icon"><%= niche.icon %></span>
+                  <span class="niche-name"><%= niche.name %></span>
+                </label>
+              <% }) %>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-lg btn-block">
+            <span>🤖</span> Generate My Store with AI
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <section class="features">
+      <div class="container">
+        <h2>What You Get</h2>
+        <div class="features-grid">
+          <div class="feature-card">
+            <span class="feature-icon">🏪</span>
+            <h3>Store Identity</h3>
+            <p>AI-generated store name, slogan, and compelling description</p>
+          </div>
+          <div class="feature-card">
+            <span class="feature-icon">📦</span>
+            <h3>30+ Products</h3>
+            <p>Curated products with SEO-optimized descriptions</p>
+          </div>
+          <div class="feature-card">
+            <span class="feature-icon">🎨</span>
+            <h3>Theme Setup</h3>
+            <p>Professional theme applied and configured</p>
+          </div>
+          <div class="feature-card">
+            <span class="feature-icon">📄</span>
+            <h3>Policy Pages</h3>
+            <p>Shipping, refund, privacy policies auto-generated</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>&copy; 2024 AI Store Builder. Powered by Shopify & OpenAI.</p>
+    </div>
+  </footer>
+
+  <script src="/js/main.js"></script>
+</body>
+</html>
