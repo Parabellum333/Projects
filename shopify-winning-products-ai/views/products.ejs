@@ -1,0 +1,200 @@
+<%
+const layout = 'layouts/main';
+const title = 'Toate Produsele';
+const activePage = 'products';
+%>
+
+<div class="products-page">
+  <div class="page-header">
+    <h1><i class="fas fa-box"></i> Toate Produsele</h1>
+    <p class="subtitle">Explorează toate produsele analizate de AI</p>
+  </div>
+  
+  <div class="filters-bar">
+    <div class="filter-group">
+      <label>Categorie:</label>
+      <select id="categoryFilter" class="form-select" onchange="filterProducts()">
+        <option value="">Toate Categoriile</option>
+        <option value="Electronics">Electronics</option>
+        <option value="Home Decor">Home Decor</option>
+        <option value="Beauty">Beauty</option>
+        <option value="Fashion">Fashion</option>
+        <option value="Health">Health</option>
+        <option value="Sports">Sports</option>
+        <option value="Kitchen">Kitchen</option>
+        <option value="Automotive">Automotive</option>
+      </select>
+    </div>
+    
+    <div class="filter-group">
+      <label>Sortare:</label>
+      <select id="sortFilter" class="form-select" onchange="filterProducts()">
+        <option value="created_at">Cele mai noi</option>
+        <option value="demand">Cerere (desc)</option>
+        <option value="competition">Competiție (asc)</option>
+        <option value="profit">Profit (desc)</option>
+        <option value="trending">Trending</option>
+      </select>
+    </div>
+    
+    <button class="btn btn-primary" onclick="triggerAnalysis()">
+      <i class="fas fa-magic"></i> Analizează Produse Noi
+    </button>
+  </div>
+  
+  <div class="products-grid" id="allProductsGrid">
+    <div class="loading-spinner">
+      <i class="fas fa-spinner fa-spin"></i>
+      <p>Se încarcă produsele...</p>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    loadAllProducts();
+  });
+  
+  async function loadAllProducts() {
+    const category = document.getElementById('categoryFilter').value;
+    const sort = document.getElementById('sortFilter').value;
+    const shop = new URLSearchParams(window.location.search).get('shop');
+    
+    let url = '/api/products?';
+    if (category) url += `category=${category}&`;
+    if (sort) url += `sort=${sort}&`;
+    if (shop) url += `shop=${shop}&`;
+    
+    try {
+      const response = await fetch(url);
+      const data = await response.json();
+      
+      if (data.success) {
+        renderProducts(data.products);
+      }
+    } catch (error) {
+      console.error('Error loading products:', error);
+    }
+  }
+  
+  function renderProducts(products) {
+    const container = document.getElementById('allProductsGrid');
+    
+    if (!products || products.length === 0) {
+      container.innerHTML = '<p class="no-data">Nu există produse. Click pe "Analizează Produse Noi" pentru a începe.</p>';
+      return;
+    }
+    
+    container.innerHTML = products.map(product => `
+      <div class="product-card" data-product-id="${product.id}">
+        <div class="product-image">
+          <img src="${product.image_url || '/images/placeholder.png'}" 
+               alt="${product.name}" 
+               onerror="this.src='/images/placeholder.png'">
+        </div>
+        <div class="product-info">
+          <h3>${escapeHtml(product.name)}</h3>
+          <p class="category">${escapeHtml(product.category || 'General')}</p>
+          <p class="source"><i class="fab fa-${getPlatformIcon(product.source_platform)}"></i> ${product.source_platform}</p>
+          
+          <div class="scores">
+            <div class="score-item">
+              <span class="score-label">Cerere</span>
+              <span class="score-value ${getScoreClass(product.demand_score)}">${product.demand_score}</span>
+            </div>
+            <div class="score-item">
+              <span class="score-label">Competiție</span>
+              <span class="score-value ${getScoreClass(product.competition_score, true)}">${product.competition_score}</span>
+            </div>
+            <div class="score-item">
+              <span class="score-label">Profit</span>
+              <span class="score-value ${getScoreClass(product.profit_potential)}">${product.profit_potential}</span>
+            </div>
+          </div>
+          
+          ${product.analysis_summary ? `<p class="analysis-summary">${escapeHtml(product.analysis_summary)}</p>` : ''}
+          
+          <div class="product-links">
+            ${product.aliexpress_link ? `<a href="${product.aliexpress_link}" target="_blank" rel="noopener" class="supplier-link"><i class="fas fa-shopping-cart"></i></a>` : ''}
+            ${product.alibaba_link ? `<a href="${product.alibaba_link}" target="_blank" rel="noopener" class="supplier-link"><i class="fas fa-industry"></i></a>` : ''}
+            ${product.temu_link ? `<a href="${product.temu_link}" target="_blank" rel="noopener" class="supplier-link"><i class="fas fa-store"></i></a>` : ''}
+          </div>
+          
+          <button class="btn btn-sm btn-primary" onclick="addToWatchlist(${product.id})">
+            <i class="${product.in_watchlist ? 'fas' : 'far'} fa-heart"></i> 
+            ${product.in_watchlist ? 'În Watchlist' : 'Adaugă în Watchlist'}
+          </button>
+        </div>
+      </div>
+    `).join('');
+  }
+  
+  function filterProducts() {
+    loadAllProducts();
+  }
+  
+  function getPlatformIcon(platform) {
+    const icons = {
+      'TikTok': 'tiktok',
+      'Instagram': 'instagram',
+      'Amazon': 'amazon',
+      'Shopify App Store': 'shopify'
+    };
+    return icons[platform] || 'globe';
+  }
+  
+  function getScoreClass(score, lowerIsBetter = false) {
+    if (lowerIsBetter) {
+      return score < 50 ? 'low' : (score < 70 ? 'medium' : 'high');
+    }
+    return score > 70 ? 'high' : (score > 40 ? 'medium' : 'low');
+  }
+  
+  function escapeHtml(text) {
+    if (!text) return '';
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+  }
+</script>
+
+<style>
+  .products-page {
+    background: white;
+    border-radius: 20px;
+    padding: 30px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+  }
+  
+  .filters-bar {
+    display: flex;
+    gap: 20px;
+    margin-bottom: 30px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  
+  .filter-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  
+  .filter-group label {
+    font-weight: 600;
+    color: #555;
+  }
+  
+  .source {
+    color: #667eea;
+    font-size: 14px;
+    margin-bottom: 10px;
+  }
+  
+  .analysis-summary {
+    font-size: 13px;
+    color: #666;
+    margin-bottom: 10px;
+    line-height: 1.5;
+  }
+</style>

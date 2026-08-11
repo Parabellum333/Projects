@@ -1,0 +1,191 @@
+<%
+const layout = 'layouts/main';
+const title = 'Watchlist-ul Meu';
+const activePage = 'watchlist';
+%>
+
+<div class="watchlist-page">
+  <div class="page-header">
+    <h1><i class="fas fa-heart"></i> Watchlist-ul Meu</h1>
+    <p class="subtitle">Produsele tale salvate pentru analiză ulterioară</p>
+  </div>
+  
+  <div class="products-grid" id="watchlistGrid">
+    <div class="loading-spinner">
+      <i class="fas fa-spinner fa-spin"></i>
+      <p>Se încarcă watchlist...</p>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    loadWatchlist();
+  });
+  
+  async function loadWatchlist() {
+    const shop = new URLSearchParams(window.location.search).get('shop');
+    
+    if (!shop) {
+      document.getElementById('watchlistGrid').innerHTML = 
+        '<p class="no-data">Te rugăm să te conectezi la magazinul tău Shopify.</p>';
+      return;
+    }
+    
+    try {
+      const response = await fetch(`/api/watchlist?shop=${shop}`);
+      const data = await response.json();
+      
+      if (data.success) {
+        renderWatchlist(data.watchlist);
+      }
+    } catch (error) {
+      console.error('Error loading watchlist:', error);
+    }
+  }
+  
+  function renderWatchlist(products) {
+    const container = document.getElementById('watchlistGrid');
+    
+    if (!products || products.length === 0) {
+      container.innerHTML = `
+        <div class="empty-state">
+          <i class="fas fa-heart-broken"></i>
+          <h3>Watchlist gol</h3>
+          <p>Nu ai adăugat încă niciun produs. Explorează produsele și adaugă-le aici!</p>
+          <a href="/products" class="btn btn-primary">
+            <i class="fas fa-box"></i> Vezi Produse
+          </a>
+        </div>
+      `;
+      return;
+    }
+    
+    container.innerHTML = products.map(product => `
+      <div class="product-card" data-product-id="${product.id}">
+        <button class="remove-btn" onclick="removeFromWatchlist(${product.id})" title="Elimină din watchlist">
+          <i class="fas fa-times"></i>
+        </button>
+        
+        <div class="product-image">
+          <img src="${product.image_url || '/images/placeholder.png'}" 
+               alt="${product.name}" 
+               onerror="this.src='/images/placeholder.png'">
+        </div>
+        <div class="product-info">
+          <h3>${escapeHtml(product.name)}</h3>
+          <p class="category">${escapeHtml(product.category || 'General')}</p>
+          
+          <div class="scores">
+            <div class="score-item">
+              <span class="score-label">Cerere</span>
+              <span class="score-value ${getScoreClass(product.demand_score)}">${product.demand_score}</span>
+            </div>
+            <div class="score-item">
+              <span class="score-label">Competiție</span>
+              <span class="score-value ${getScoreClass(product.competition_score, true)}">${product.competition_score}</span>
+            </div>
+            <div class="score-item">
+              <span class="score-label">Profit</span>
+              <span class="score-value ${getScoreClass(product.profit_potential)}">${product.profit_potential}</span>
+            </div>
+          </div>
+          
+          <div class="product-links">
+            ${product.aliexpress_link ? `<a href="${product.aliexpress_link}" target="_blank" rel="noopener" class="supplier-link"><i class="fas fa-shopping-cart"></i> AliExpress</a>` : ''}
+            ${product.alibaba_link ? `<a href="${product.alibaba_link}" target="_blank" rel="noopener" class="supplier-link"><i class="fas fa-industry"></i> Alibaba</a>` : ''}
+            ${product.temu_link ? `<a href="${product.temu_link}" target="_blank" rel="noopener" class="supplier-link"><i class="fas fa-store"></i> Temu</a>` : ''}
+          </div>
+          
+          <p class="added-date">Adăugat: ${new Date(product.added_at).toLocaleDateString('ro-RO')}</p>
+        </div>
+      </div>
+    `).join('');
+  }
+  
+  function getScoreClass(score, lowerIsBetter = false) {
+    if (lowerIsBetter) {
+      return score < 50 ? 'low' : (score < 70 ? 'medium' : 'high');
+    }
+    return score > 70 ? 'high' : (score > 40 ? 'medium' : 'low');
+  }
+  
+  function escapeHtml(text) {
+    if (!text) return '';
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+  }
+</script>
+
+<style>
+  .watchlist-page {
+    background: white;
+    border-radius: 20px;
+    padding: 30px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+  }
+  
+  .product-card {
+    position: relative;
+  }
+  
+  .remove-btn {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 35px;
+    height: 35px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(255, 255, 255, 0.9);
+    color: #ff6b6b;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    opacity: 0;
+    transition: all 0.3s ease;
+    z-index: 10;
+  }
+  
+  .product-card:hover .remove-btn {
+    opacity: 1;
+  }
+  
+  .remove-btn:hover {
+    background: #ff6b6b;
+    color: white;
+    transform: scale(1.1);
+  }
+  
+  .empty-state {
+    text-align: center;
+    padding: 80px 20px;
+    grid-column: 1 / -1;
+  }
+  
+  .empty-state i {
+    font-size: 80px;
+    color: #e0e0e0;
+    margin-bottom: 20px;
+  }
+  
+  .empty-state h3 {
+    font-size: 24px;
+    color: #333;
+    margin-bottom: 10px;
+  }
+  
+  .empty-state p {
+    color: #666;
+    margin-bottom: 25px;
+  }
+  
+  .added-date {
+    font-size: 12px;
+    color: #999;
+    margin-top: 10px;
+  }
+</style>
