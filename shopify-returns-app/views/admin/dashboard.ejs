@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Returns Management - Admin Dashboard</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <%- include('../partials/header', { shopDomain, shop }) %>
+  
+  <div class="container">
+    <h1>Dashboard</h1>
+    
+    <!-- Statistics Overview -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <h3>Total Returns</h3>
+        <p class="stat-value"><%= statistics.total_returns || 0 %></p>
+      </div>
+      <div class="stat-card">
+        <h3>Total Refunded</h3>
+        <p class="stat-value">$<%= (statistics.total_refund_amount || 0).toFixed(2) %></p>
+      </div>
+      <div class="stat-card">
+        <h3>Pending</h3>
+        <p class="stat-value"><%= statistics.pending_returns || 0 %></p>
+      </div>
+      <div class="stat-card">
+        <h3>Completed</h3>
+        <p class="stat-value"><%= statistics.completed_returns || 0 %></p>
+      </div>
+    </div>
+
+    <!-- Product Return Statistics -->
+    <div class="section">
+      <h2>Top Returned Products</h2>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Product</th>
+            <th>Return Count</th>
+            <th>Total Refunded</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if (productStats && productStats.length > 0) { %>
+            <% productStats.forEach(product => { %>
+              <tr>
+                <td><%= product.product_name %></td>
+                <td><%= product.return_count %></td>
+                <td>$<%= (product.total_refunded || 0).toFixed(2) %></td>
+              </tr>
+            <% }) %>
+          <% } else { %>
+            <tr>
+              <td colspan="3">No return data available</td>
+            </tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Return Requests -->
+    <div class="section">
+      <h2>Recent Return Requests</h2>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Request ID</th>
+            <th>Order ID</th>
+            <th>Customer</th>
+            <th>Amount</th>
+            <th>Status</th>
+            <th>Date</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if (returns && returns.length > 0) { %>
+            <% returns.forEach(ret => { %>
+              <tr>
+                <td><%= ret.request_id.substring(0, 8) %>...</td>
+                <td><%= ret.order_id %></td>
+                <td><%= ret.customer_name %></td>
+                <td>$<%= ret.refund_amount.toFixed(2) %></td>
+                <td><span class="status status-<%= ret.status %>"><%= ret.status %></span></td>
+                <td><%= new Date(ret.created_at).toLocaleDateString() %></td>
+                <td>
+                  <a href="/admin/returns/<%= ret.id %>" class="btn btn-sm">View</a>
+                </td>
+              </tr>
+            <% }) %>
+          <% } else { %>
+            <tr>
+              <td colspan="7">No return requests yet</td>
+            </tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Return Rules -->
+    <div class="section">
+      <h2>Automated Return Rules</h2>
+      <form action="/admin/rules" method="POST" class="rule-form">
+        <input type="hidden" name="shop" value="<%= shopDomain %>">
+        <div class="form-row">
+          <input type="text" name="name" placeholder="Rule Name" required>
+          <select name="conditionType">
+            <option value="order_total_gte">Order Total >=</option>
+            <option value="order_total_lte">Order Total <=</option>
+            <option value="order_total_gt">Order Total ></option>
+            <option value="order_total_lt">Order Total <</option>
+          </select>
+          <input type="number" name="conditionValue" placeholder="Value" step="0.01" required>
+          <select name="action">
+            <option value="free_return">Free Return</option>
+            <option value="standard">Standard Return</option>
+          </select>
+          <button type="submit" class="btn">Add Rule</button>
+        </div>
+      </form>
+
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Rule Name</th>
+            <th>Condition</th>
+            <th>Action</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if (rules && rules.length > 0) { %>
+            <% rules.forEach(rule => { %>
+              <tr>
+                <td><%= rule.rule_name %></td>
+                <td><%= rule.condition_type.replace('_', ' ') %> <%= rule.condition_value %></td>
+                <td><%= rule.action.replace('_', ' ').toUpperCase() %></td>
+                <td><%= rule.is_active ? 'Active' : 'Inactive' %></td>
+                <td>
+                  <button onclick="toggleRule(<%= rule.id %>)" class="btn btn-sm">Toggle</button>
+                  <button onclick="deleteRule(<%= rule.id %>)" class="btn btn-sm btn-danger">Delete</button>
+                </td>
+              </tr>
+            <% }) %>
+          <% } else { %>
+            <tr>
+              <td colspan="5">No rules configured</td>
+            </tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    async function toggleRule(id) {
+      await fetch(`/admin/rules/${id}/toggle`, { method: 'POST' });
+      location.reload();
+    }
+
+    async function deleteRule(id) {
+      if (confirm('Are you sure you want to delete this rule?')) {
+        await fetch(`/admin/rules/${id}`, { method: 'DELETE' });
+        location.reload();
+      }
+    }
+  </script>
+</body>
+</html>

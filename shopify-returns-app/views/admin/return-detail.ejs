@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Return Details - Admin</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <%- include('../partials/header') %>
+  
+  <div class="container">
+    <h1>Return Request Details</h1>
+    
+    <div class="card">
+      <h2>Request Information</h2>
+      <p><strong>Request ID:</strong> <%= returnRequest.request_id %></p>
+      <p><strong>Status:</strong> <span class="status status-<%= returnRequest.status %>"><%= returnRequest.status %></span></p>
+      <p><strong>Order ID:</strong> <%= returnRequest.order_id %></p>
+      <p><strong>Date:</strong> <%= new Date(returnRequest.created_at).toLocaleDateString() %></p>
+    </div>
+
+    <div class="card">
+      <h2>Customer Information</h2>
+      <p><strong>Name:</strong> <%= returnRequest.customer_name %></p>
+      <p><strong>Email:</strong> <%= returnRequest.customer_email %></p>
+      <p><strong>Customer ID:</strong> <%= returnRequest.customer_id %></p>
+    </div>
+
+    <div class="card">
+      <h2>Return Items</h2>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Product</th>
+            <th>Quantity</th>
+            <th>Price</th>
+            <th>Subtotal</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% returnRequest.items.forEach(item => { %>
+            <tr>
+              <td><%= item.name %></td>
+              <td><%= item.quantity %></td>
+              <td>$<%= item.price.toFixed(2) %></td>
+              <td>$<%= (item.price * item.quantity).toFixed(2) %></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>Refund Details</h2>
+      <p><strong>Refund Amount:</strong> $<%= returnRequest.refund_amount.toFixed(2) %></p>
+      <p><strong>Refund Type:</strong> <%= returnRequest.refund_type %></p>
+      <p><strong>Shipping Cost:</strong> <%= returnRequest.is_free_return ? 'FREE' : '$' + returnRequest.shipping_cost.toFixed(2) %></p>
+      <p><strong>Reason:</strong> <%= returnRequest.reason %></p>
+      <% if (returnRequest.tracking_number) { %>
+        <p><strong>Tracking Number:</strong> <%= returnRequest.tracking_number %></p>
+      <% } %>
+    </div>
+
+    <div class="actions">
+      <% if (returnRequest.status === 'pending') { %>
+        <button onclick="approveReturn()" class="btn btn-success">Approve & Generate Label</button>
+        <button onclick="rejectReturn()" class="btn btn-danger">Reject</button>
+      <% } else if (returnRequest.status === 'approved') { %>
+        <button onclick="processRefund()" class="btn btn-primary">Process Refund</button>
+      <% } %>
+      
+      <% if (returnRequest.label_path) { %>
+        <a href="<%= returnRequest.label_path %>" class="btn btn-secondary" target="_blank">Download Label</a>
+      <% } %>
+    </div>
+  </div>
+
+  <script>
+    async function approveReturn() {
+      const response = await fetch('/admin/returns/<%= returnRequest.id %>/approve', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+      });
+      
+      const result = await response.json();
+      
+      if (result.success) {
+        alert('Return approved! Label generated and notifications sent.');
+        location.reload();
+      } else {
+        alert('Error: ' + result.error);
+      }
+    }
+
+    async function rejectReturn() {
+      const reason = prompt('Enter rejection reason:');
+      if (!reason) return;
+
+      const response = await fetch('/admin/returns/<%= returnRequest.id %>/reject', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ reason }),
+      });
+      
+      const result = await response.json();
+      
+      if (result.success) {
+        alert('Return rejected.');
+        location.reload();
+      } else {
+        alert('Error: ' + result.error);
+      }
+    }
+
+    async function processRefund() {
+      if (!confirm('Are you sure you want to process the refund?')) return;
+
+      const response = await fetch('/admin/returns/<%= returnRequest.id %>/refund', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+      });
+      
+      const result = await response.json();
+      
+      if (result.success) {
+        alert('Refund processed successfully!');
+        location.reload();
+      } else {
+        alert('Error: ' + result.error);
+      }
+    }
+  </script>
+</body>
+</html>
