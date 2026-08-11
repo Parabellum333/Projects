@@ -1,0 +1,37 @@
+{
+  "name": "shopify-omnichannel-orders",
+  "version": "1.0.0",
+  "description": "Shopify app for syncing orders from multiple platforms (TikTok Shop, Amazon, eBay, Etsy)",
+  "main": "src/app.js",
+  "scripts": {
+    "start": "node src/app.js",
+    "dev": "nodemon src/app.js",
+    "init-db": "node src/models/init-db.js"
+  },
+  "keywords": [
+    "shopify",
+    "omnichannel",
+    "orders",
+    "tiktok",
+    "amazon",
+    "ebay",
+    "etsy"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.18.2",
+    "ejs": "^3.1.9",
+    "better-sqlite3": "^9.2.2",
+    "dotenv": "^16.3.1",
+    "axios": "^1.6.2",
+    "crypto": "^1.0.1",
+    "querystring": "^0.2.1",
+    "cookie-parser": "^1.4.6",
+    "express-session": "^1.17.3",
+    "uuid": "^9.0.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.2"
+  }
+}
