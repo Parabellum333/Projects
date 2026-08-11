@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-brand">Supplier Performance</div>
+    <ul class="nav-links">
+      <li><a href="/dashboard">Dashboard</a></li>
+      <li><a href="/suppliers">Furnizori</a></li>
+      <li><a href="/orders">Comenzi</a></li>
+      <li><a href="/compare">Comparare</a></li>
+      <li><a href="/alerts">Alerte</a></li>
+      <li><a href="/export/csv" class="btn-export">Export CSV</a></li>
+    </ul>
+  </nav>
+
+  <main class="container">
+    <h1><%= title %></h1>
+    
+    <% if (alerts.length > 0) { %>
+      <form action="/alerts/read-all" method="POST" style="margin-bottom: 20px;">
+        <button type="submit" class="btn">Marchează toate ca citite</button>
+      </form>
+    <% } %>
+    
+    <div class="alerts-list">
+      <% alerts.forEach(alert => { %>
+        <div class="alert-card <%= alert.is_read ? 'read' : 'unread' %>">
+          <div class="alert-icon">
+            <% if (alert.alert_type === 'slow_delivery') { %>
+              🐌
+            <% } else if (alert.alert_type === 'high_problem_rate') { %>
+              ⚠️
+            <% } else { %>
+              ℹ️
+            <% } %>
+          </div>
+          
+          <div class="alert-content">
+            <h3><%= alert.supplier_name %></h3>
+            <p><%= alert.message %></p>
+            <small><%= new Date(alert.created_at).toLocaleString('ro-RO') %></small>
+          </div>
+          
+          <div class="alert-actions">
+            <% if (!alert.is_read) { %>
+              <form action="/alerts/<%= alert.id %>/read" method="POST">
+                <button type="submit" class="btn btn-small">Marchează ca citită</button>
+              </form>
+            <% } %>
+            <form action="/alerts/<%= alert.id %>/delete" method="POST" onsubmit="return confirm('Ștergi această alertă?');">
+              <button type="submit" class="btn btn-small btn-danger">Șterge</button>
+            </form>
+          </div>
+        </div>
+      <% }) %>
+      
+      <% if (alerts.length === 0) { %>
+        <div class="empty-state">
+          <p>Nu există alerte.</p>
+        </div>
+      <% } %>
+    </div>
+  </main>
+
+  <footer>
+    <p>&copy; 2024 Supplier Performance Monitor</p>
+  </footer>
+</body>
+</html>

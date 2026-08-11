@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-brand">Supplier Performance</div>
+    <ul class="nav-links">
+      <li><a href="/dashboard">Dashboard</a></li>
+      <li><a href="/suppliers">Furnizori</a></li>
+      <li><a href="/orders">Comenzi</a></li>
+      <li><a href="/compare">Comparare</a></li>
+      <li><a href="/alerts">Alerte</a></li>
+      <li><a href="/export/csv" class="btn-export">Export CSV</a></li>
+    </ul>
+  </nav>
+
+  <main class="container">
+    <h1><%= title %></h1>
+    
+    <div class="comparison-table-container">
+      <table class="comparison-table">
+        <thead>
+          <tr>
+            <th>Furnizor</th>
+            <th>Scor General</th>
+            <th>Total Comenzi</th>
+            <th>Timp Mediu Livrare (zile)</th>
+            <th>Rata Probleme (%)</th>
+            <th>Cost Mediu Comandă</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% suppliers.sort((a, b) => b.score - a.score).forEach((supplier, index) => { %>
+            <tr class="<%= index === 0 ? 'first-place' : '' %>">
+              <td><strong><%= supplier.name %></strong></td>
+              <td>
+                <span class="score-badge score-<%= Math.floor(supplier.score / 20) * 20 %>">
+                  <%= supplier.score %>
+                </span>
+              </td>
+              <td><%= supplier.metrics.total_orders || 0 %></td>
+              <td><%= supplier.metrics.avg_delivery_time ? supplier.metrics.avg_delivery_time.toFixed(1) : 'N/A' %></td>
+              <td><%= supplier.problemRate %>%</td>
+              <td><%= supplier.metrics.avg_order_cost ? supplier.metrics.avg_order_cost.toFixed(2) : '0' %> USD</td>
+            </tr>
+          <% }) %>
+          
+          <% if (suppliers.length === 0) { %>
+            <tr>
+              <td colspan="6" class="empty-cell">Nu există furnizori pentru comparare.</td>
+            </tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+    
+    <div class="chart-section">
+      <h2>Comparare Vizuală</h2>
+      <div class="charts-grid">
+        <div class="chart-card">
+          <h3>Scoruri Generale</h3>
+          <div class="bar-chart">
+            <% suppliers.sort((a, b) => b.score - a.score).slice(0, 10).forEach(supplier => { %>
+              <div class="bar-item">
+                <div class="bar-label"><%= supplier.name %></div>
+                <div class="bar-container">
+                  <div class="bar bar-<%= Math.floor(supplier.score / 20) * 20 %>" style="width: <%= supplier.score %>%;"></div>
+                </div>
+                <div class="bar-value"><%= supplier.score %></div>
+              </div>
+            <% }) %>
+          </div>
+        </div>
+        
+        <div class="chart-card">
+          <h3>Timp Mediu de Livrare</h3>
+          <div class="bar-chart">
+            <% suppliers.sort((a, b) => (a.metrics.avg_delivery_time || 0) - (b.metrics.avg_delivery_time || 0)).slice(0, 10).forEach(supplier => { %>
+              <div class="bar-item">
+                <div class="bar-label"><%= supplier.name %></div>
+                <div class="bar-container">
+                  <div class="bar bar-delivery" style="width: <%= Math.min(100, (supplier.metrics.avg_delivery_time || 0) * 3) %>%;"></div>
+                </div>
+                <div class="bar-value"><%= supplier.metrics.avg_delivery_time ? supplier.metrics.avg_delivery_time.toFixed(1) : '0' %> zile</div>
+              </div>
+            <% }) %>
+          </div>
+        </div>
+        
+        <div class="chart-card">
+          <h3>Rata de Probleme</h3>
+          <div class="bar-chart">
+            <% suppliers.sort((a, b) => parseFloat(b.problemRate) - parseFloat(a.problemRate)).slice(0, 10).forEach(supplier => { %>
+              <div class="bar-item">
+                <div class="bar-label"><%= supplier.name %></div>
+                <div class="bar-container">
+                  <div class="bar bar-problem" style="width: <%= supplier.problemRate %>%;"></div>
+                </div>
+                <div class="bar-value"><%= supplier.problemRate %>%</div>
+              </div>
+            <% }) %>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <p>&copy; 2024 Supplier Performance Monitor</p>
+  </footer>
+</body>
+</html>
