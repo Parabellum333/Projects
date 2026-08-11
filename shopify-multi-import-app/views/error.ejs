@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Error - <%= message || 'Something went wrong' %></title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <%- include('partials/header') %>
+
+  <div class="container error-page">
+    <h1>⚠️ Error</h1>
+    <p><%= message || 'Something went wrong!' %></p>
+    <% if (typeof error !== 'undefined' && error.stack && error.stack.includes('development')) { %>
+      <pre style="background: #f5f5f5; padding: 1rem; border-radius: 5px; overflow-x: auto; text-align: left;"><%= error.stack %></pre>
+    <% } %>
+    <div style="margin-top: 2rem;">
+      <a href="/" class="btn btn-primary">Go Home</a>
+      <a href="javascript:history.back()" class="btn">Go Back</a>
+    </div>
+  </div>
+
+  <%- include('partials/footer') %>
+</body>
+</html>

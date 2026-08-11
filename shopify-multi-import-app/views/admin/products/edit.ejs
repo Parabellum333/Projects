@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <%- include('../../partials/header') %>
+
+  <main class="admin-container">
+    <div class="admin-sidebar">
+      <nav class="admin-nav">
+        <a href="/admin/dashboard" class="admin-nav-link">📊 Dashboard</a>
+        <a href="/admin/products" class="admin-nav-link active">📦 Products</a>
+        <a href="/admin/history" class="admin-nav-link">📜 History</a>
+        <a href="/admin/settings" class="admin-nav-link">⚙️ Settings</a>
+      </nav>
+    </div>
+
+    <div class="admin-content">
+      <header class="admin-header">
+        <h1>Edit Product</h1>
+        <a href="/admin/products" class="btn">← Back to Products</a>
+      </header>
+
+      <div class="dashboard-section">
+        <form id="editProductForm">
+          <div class="form-group">
+            <label for="title">Product Title</label>
+            <input type="text" id="title" name="title" value="<%= product.title %>" required>
+          </div>
+
+          <div class="form-group">
+            <label for="description">Description</label>
+            <textarea id="description" name="description" rows="6"><%= product.description %></textarea>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+            <div class="form-group">
+              <label for="vendor">Vendor</label>
+              <input type="text" id="vendor" name="vendor" value="<%= product.vendor %>">
+            </div>
+            <div class="form-group">
+              <label for="productType">Product Type</label>
+              <input type="text" id="productType" name="productType" value="<%= product.product_type %>">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="tags">Tags (comma separated)</label>
+            <input type="text" id="tags" name="tags" value="<%= product.tags || '' %>">
+          </div>
+
+          <div class="form-group">
+            <label for="markup">Price Markup (%)</label>
+            <input type="number" id="markup" name="markup" min="0" max="1000" placeholder="e.g., 50 for 50% markup">
+            <small>Add percentage markup to all variant prices</small>
+          </div>
+
+          <button type="submit" class="btn btn-primary">Save Changes</button>
+        </form>
+      </div>
+
+      <!-- Images Section -->
+      <div class="dashboard-section">
+        <h2>Images (<%= images.length %>)</h2>
+        <p style="color: #666; margin-bottom: 1rem;">Select which images to include when publishing</p>
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 1rem;">
+          <% images.forEach((img, index) => { %>
+            <div class="image-card" style="border: 2px solid <%= img.selected ? '#008060' : '#e0e0e0' %>; border-radius: 5px; overflow: hidden;">
+              <img src="<%= img.url %>" alt="Image <%= index + 1 %>" style="width: 100%; height: 150px; object-fit: cover;">
+              <label style="display: block; padding: 0.5rem; background: #f5f7fa; cursor: pointer;">
+                <input type="checkbox" name="selectedImages" value="<%= img.id %>" <%= img.selected ? 'checked' : '' %> onchange="toggleImageSelection(<%= img.id %>)">
+                Include
+              </label>
+            </div>
+          <% }) %>
+        </div>
+      </div>
+
+      <!-- Variants Section -->
+      <div class="dashboard-section">
+        <h2>Variants (<%= variants.length %>)</h2>
+        <table style="width: 100%; border-collapse: collapse;">
+          <thead>
+            <tr style="background: #f5f7fa; text-align: left;">
+              <th style="padding: 0.75rem;">Include</th>
+              <th style="padding: 0.75rem;">Title</th>
+              <th style="padding: 0.75rem;">Option 1</th>
+              <th style="padding: 0.75rem;">Price</th>
+              <th style="padding: 0.75rem;">SKU</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% variants.forEach(variant => { %>
+              <tr style="border-bottom: 1px solid #e0e0e0;">
+                <td style="padding: 0.75rem;">
+                  <input type="checkbox" name="selectedVariants" value="<%= variant.id %>" <%= variant.selected ? 'checked' : '' %> onchange="toggleVariantSelection(<%= variant.id %>)">
+                </td>
+                <td style="padding: 0.75rem;"><%= variant.title %></td>
+                <td style="padding: 0.75rem;"><%= variant.option1 || '-' %></td>
+                <td style="padding: 0.75rem;">$<%= variant.price.toFixed(2) %></td>
+                <td style="padding: 0.75rem;"><%= variant.sku || '-' %></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Publish Section -->
+      <div class="dashboard-section" style="border-left: 4px solid <%= product.status === 'active' ? '#28a745' : '#ffc107' %>;">
+        <h2>Publish Status</h2>
+        <p style="margin-bottom: 1rem;">
+          Current Status: 
+          <span class="badge badge-<%= product.status %>"><%= product.status %></span>
+          <% if (product.shopify_product_id) { %>
+            <br><small>Shopify ID: <%= product.shopify_product_id %></small>
+          <% } %>
+        </p>
+        <% if (product.status === 'draft') { %>
+          <button onclick="publishProduct()" class="btn btn-primary btn-large">
+            🚀 Publish to Shopify
+          </button>
+        <% } else { %>
+          <p style="color: #28a745;">✓ This product is already published in your Shopify store</p>
+        <% } %>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const productId = <%= product.id %>;
+
+    // Save product changes
+    document.getElementById('editProductForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const formData = {
+        title: document.getElementById('title').value,
+        description: document.getElementById('description').value,
+        vendor: document.getElementById('vendor').value,
+        productType: document.getElementById('productType').value,
+        tags: document.getElementById('tags').value,
+        markup: document.getElementById('markup').value || null,
+      };
+
+      try {
+        const response = await fetch(`/api/import/product/${productId}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(formData),
+        });
+
+        const result = await response.json();
+
+        if (result.success) {
+          alert('Product updated successfully!');
+          location.reload();
+        } else {
+          alert(`Error: ${result.error}`);
+        }
+      } catch (error) {
+        alert(`Error: ${error.message}`);
+      }
+    });
+
+    function toggleImageSelection(imageId) {
+      // In a real app, you'd save this to the database
+      console.log('Toggle image selection:', imageId);
+    }
+
+    function toggleVariantSelection(variantId) {
+      console.log('Toggle variant selection:', variantId);
+    }
+
+    async function publishProduct() {
+      if (!confirm('Are you sure you want to publish this product to Shopify?')) return;
+
+      const selectedImages = Array.from(document.querySelectorAll('input[name="selectedImages"]:checked'))
+        .map(el => parseInt(el.value));
+      const selectedVariants = Array.from(document.querySelectorAll('input[name="selectedVariants"]:checked'))
+        .map(el => parseInt(el.value));
+
+      try {
+        const response = await fetch(`/api/import/product/${productId}/publish`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ selectedImages, selectedVariants }),
+        });
+
+        const result = await response.json();
+
+        if (result.success) {
+          alert('Product published successfully to Shopify!');
+          location.reload();
+        } else {
+          alert(`Error: ${result.error}`);
+        }
+      } catch (error) {
+        alert(`Error: ${error.message}`);
+      }
+    }
+  </script>
+</body>
+</html>

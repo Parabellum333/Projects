@@ -7,7 +7,7 @@ node_modules/
 .env.local
 .env.*
 
-# IDE specific
+# IDE files
 .vscode/
 .idea/
 
@@ -22,25 +22,17 @@ dist/
 build/
 target/
 
-# Python specific (if applicable)
+# Python cache
 __pycache__/
 *.pyc
 *.pyo
 *.pyd
-.Python
-env/
-venv/
-.venv/
-pip-log.txt
-pip-delete-this-directory.txt
-.tox/
-.coverage
-.coverage.*
-.cache
-nosetests.xml
-coverage.xml
-*.cover
-*.log
-.git/refs/original/
+
+# Database
+*.db
+*.sqlite
+
+# OS generated files
 .DS_Store
+Thumbs.db
 ```
