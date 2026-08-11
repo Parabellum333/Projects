@@ -1,0 +1,411 @@
+<%
+const layout = 'layouts/main';
+const title = 'Produse Trending';
+const activePage = 'trending';
+%>
+
+<div class="trending-page">
+  <div class="page-header">
+    <h1><i class="fas fa-fire"></i> Produse Trending</h1>
+    <p class="subtitle">Produse cu potențial viral ridicat detectate de AI</p>
+  </div>
+  
+  <!-- Trending Alert Banner -->
+  <div class="trending-banner">
+    <div class="banner-icon">
+      <i class="fas fa-bolt"></i>
+    </div>
+    <div class="banner-content">
+      <h3>🔥 Trending Alert!</h3>
+      <p>AI-ul nostru a detectat <strong id="trendingCount">0</strong> produse cu potențial viral ridicat în ultimele 24 de ore.</p>
+    </div>
+  </div>
+  
+  <!-- Viral Score Filter -->
+  <div class="filter-section">
+    <label>Filtru Scor Viral:</label>
+    <input type="range" id="viralScoreFilter" min="70" max="100" value="80" onchange="filterTrending()">
+    <span id="viralScoreValue">80+</span>
+  </div>
+  
+  <div class="products-grid" id="trendingGrid">
+    <div class="loading-spinner">
+      <i class="fas fa-spinner fa-spin"></i>
+      <p>Se încarcă produsele trending...</p>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    loadTrendingProducts();
+    updateViralScoreValue();
+  });
+  
+  document.getElementById('viralScoreFilter').addEventListener('input', updateViralScoreValue);
+  
+  function updateViralScoreValue() {
+    const value = document.getElementById('viralScoreFilter').value;
+    document.getElementById('viralScoreValue').textContent = value + '+';
+  }
+  
+  async function loadTrendingProducts() {
+    try {
+      const response = await fetch('/api/products?sort=trending');
+      const data = await response.json();
+      
+      if (data.success) {
+        const trendingProducts = data.products.filter(p => p.trending_score >= 70 || p.is_trending);
+        document.getElementById('trendingCount').textContent = trendingProducts.length;
+        renderTrendingProducts(trendingProducts);
+      }
+    } catch (error) {
+      console.error('Error loading trending products:', error);
+    }
+  }
+  
+  function filterTrending() {
+    const minScore = parseInt(document.getElementById('viralScoreFilter').value);
+    loadTrendingProducts(); // Re-filter in the render function
+  }
+  
+  function renderTrendingProducts(products) {
+    const container = document.getElementById('trendingGrid');
+    const minScore = parseInt(document.getElementById('viralScoreFilter').value);
+    
+    const filteredProducts = products.filter(p => p.trending_score >= minScore);
+    
+    if (filteredProducts.length === 0) {
+      container.innerHTML = `
+        <div class="empty-state">
+          <i class="fas fa-search"></i>
+          <h3>Nu există produse cu acest scor viral</h3>
+          <p>Încearcă să scazi pragul minim sau analizează produse noi.</p>
+          <button class="btn btn-primary" onclick="triggerAnalysis()">
+            <i class="fas fa-magic"></i> Analizează Produse Noi
+          </button>
+        </div>
+      `;
+      return;
+    }
+    
+    // Sort by trending score descending
+    filteredProducts.sort((a, b) => b.trending_score - a.trending_score);
+    
+    container.innerHTML = filteredProducts.map((product, index) => `
+      <div class="product-card trending-card" data-product-id="${product.id}">
+        ${index < 3 ? `<div class="trending-badge"><i class="fas fa-fire"></i> Top ${index + 1}</div>` : ''}
+        
+        <div class="viral-score-badge" data-score="${product.trending_score}">
+          <i class="fas fa-chart-line"></i>
+          <span>${product.trending_score}</span>
+        </div>
+        
+        <div class="product-image">
+          <img src="${product.image_url || '/images/placeholder.png'}" 
+               alt="${product.name}" 
+               onerror="this.src='/images/placeholder.png'">
+          
+          ${product.viral_score > 90 ? '<div class="viral-indicator"><i class="fas fa-bolt"></i></div>' : ''}
+        </div>
+        
+        <div class="product-info">
+          <h3>${escapeHtml(product.name)}</h3>
+          <p class="category">${escapeHtml(product.category || 'General')}</p>
+          
+          <div class="platform-tag">
+            <i class="fab fa-${getPlatformIcon(product.source_platform)}"></i>
+            ${product.source_platform}
+          </div>
+          
+          ${product.marketing_angles && product.marketing_angles.length > 0 ? `
+            <div class="marketing-angles">
+              <h4>Unghiuri Marketing:</h4>
+              <ul>
+                ${product.marketing_angles.slice(0, 3).map(angle => `<li>${escapeHtml(angle)}</li>`).join('')}
+              </ul>
+            </div>
+          ` : ''}
+          
+          <div class="scores">
+            <div class="score-item">
+              <span class="score-label">Cerere</span>
+              <span class="score-value ${getScoreClass(product.demand_score)}">${product.demand_score}</span>
+            </div>
+            <div class="score-item">
+              <span class="score-label">Competiție</span>
+              <span class="score-value ${getScoreClass(product.competition_score, true)}">${product.competition_score}</span>
+            </div>
+            <div class="score-item">
+              <span class="score-label">Profit</span>
+              <span class="score-value ${getScoreClass(product.profit_potential)}">${product.profit_potential}</span>
+            </div>
+          </div>
+          
+          <div class="ai-analysis">
+            <h4><i class="fas fa-robot"></i> Analiză AI:</h4>
+            <p>${escapeHtml(product.analysis_summary || 'Analiză în curs...')}</p>
+          </div>
+          
+          <div class="product-links">
+            ${product.aliexpress_link ? `<a href="${product.aliexpress_link}" target="_blank" rel="noopener" class="supplier-link"><i class="fas fa-shopping-cart"></i> AliExpress</a>` : ''}
+            ${product.alibaba_link ? `<a href="${product.alibaba_link}" target="_blank" rel="noopener" class="supplier-link"><i class="fas fa-industry"></i> Alibaba</a>` : ''}
+            ${product.temu_link ? `<a href="${product.temu_link}" target="_blank" rel="noopener" class="supplier-link"><i class="fas fa-store"></i> Temu</a>` : ''}
+          </div>
+          
+          <button class="btn btn-sm btn-primary" onclick="addToWatchlist(${product.id})">
+            <i class="far fa-heart"></i> Adaugă în Watchlist
+          </button>
+        </div>
+      </div>
+    `).join('');
+  }
+  
+  function getPlatformIcon(platform) {
+    const icons = {
+      'TikTok': 'tiktok',
+      'Instagram': 'instagram',
+      'Amazon': 'amazon',
+      'Shopify App Store': 'shopify'
+    };
+    return icons[platform] || 'globe';
+  }
+  
+  function getScoreClass(score, lowerIsBetter = false) {
+    if (lowerIsBetter) {
+      return score < 50 ? 'low' : (score < 70 ? 'medium' : 'high');
+    }
+    return score > 70 ? 'high' : (score > 40 ? 'medium' : 'low');
+  }
+  
+  function escapeHtml(text) {
+    if (!text) return '';
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+  }
+</script>
+
+<style>
+  .trending-page {
+    background: white;
+    border-radius: 20px;
+    padding: 30px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+  }
+  
+  .trending-banner {
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    color: white;
+    padding: 25px;
+    border-radius: 15px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 30px;
+  }
+  
+  .banner-icon {
+    width: 60px;
+    height: 60px;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+  }
+  
+  .banner-content h3 {
+    font-size: 22px;
+    margin-bottom: 5px;
+  }
+  
+  .filter-section {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 30px;
+    padding: 20px;
+    background: #f8f9fa;
+    border-radius: 12px;
+  }
+  
+  .filter-section label {
+    font-weight: 600;
+    color: #555;
+  }
+  
+  .filter-section input[type="range"] {
+    flex: 1;
+    max-width: 300px;
+  }
+  
+  #viralScoreValue {
+    font-weight: 700;
+    color: #667eea;
+    font-size: 18px;
+  }
+  
+  .trending-card {
+    border: 2px solid transparent;
+    transition: all 0.3s ease;
+  }
+  
+  .trending-card:hover {
+    border-color: #f5576c;
+    transform: translateY(-5px);
+  }
+  
+  .trending-badge {
+    position: absolute;
+    top: 15px;
+    left: 15px;
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    color: white;
+    padding: 8px 15px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  
+  .viral-score-badge {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+    z-index: 10;
+    box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+  }
+  
+  .viral-score-badge i {
+    font-size: 10px;
+    margin-bottom: 2px;
+  }
+  
+  .viral-indicator {
+    position: absolute;
+    bottom: 10px;
+    right: 10px;
+    background: #ffd700;
+    color: #333;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    animation: pulse 1s infinite;
+  }
+  
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+  }
+  
+  .platform-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: #f0f0f0;
+    padding: 5px 12px;
+    border-radius: 15px;
+    font-size: 13px;
+    color: #666;
+    margin-bottom: 15px;
+  }
+  
+  .marketing-angles {
+    background: #f8f9fa;
+    padding: 15px;
+    border-radius: 10px;
+    margin-bottom: 15px;
+  }
+  
+  .marketing-angles h4 {
+    font-size: 14px;
+    color: #667eea;
+    margin-bottom: 10px;
+  }
+  
+  .marketing-angles ul {
+    list-style: none;
+    padding: 0;
+  }
+  
+  .marketing-angles li {
+    font-size: 13px;
+    color: #555;
+    padding: 5px 0;
+    padding-left: 20px;
+    position: relative;
+  }
+  
+  .marketing-angles li:before {
+    content: '✓';
+    position: absolute;
+    left: 0;
+    color: #43e97b;
+    font-weight: 700;
+  }
+  
+  .ai-analysis {
+    background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+    padding: 15px;
+    border-radius: 10px;
+    margin-bottom: 15px;
+  }
+  
+  .ai-analysis h4 {
+    font-size: 14px;
+    color: #667eea;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  
+  .ai-analysis p {
+    font-size: 13px;
+    color: #555;
+    line-height: 1.5;
+  }
+  
+  .empty-state {
+    text-align: center;
+    padding: 80px 20px;
+    grid-column: 1 / -1;
+  }
+  
+  .empty-state i {
+    font-size: 80px;
+    color: #e0e0e0;
+    margin-bottom: 20px;
+  }
+  
+  .empty-state h3 {
+    font-size: 24px;
+    color: #333;
+    margin-bottom: 10px;
+  }
+  
+  .empty-state p {
+    color: #666;
+    margin-bottom: 25px;
+  }
+</style>
