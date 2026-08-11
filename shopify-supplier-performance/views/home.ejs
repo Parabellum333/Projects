@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-brand">Supplier Performance</div>
+  </nav>
+
+  <main class="container" style="text-align: center; padding-top: 4rem;">
+    <h1 style="font-size: 3rem; margin-bottom: 1rem;">Supplier Performance Monitor</h1>
+    <p style="font-size: 1.25rem; color: #718096; margin-bottom: 3rem;">
+      Monitorizează performanța furnizorilor tăi și ia decizii bazate pe date
+    </p>
+    
+    <div style="max-width: 500px; margin: 0 auto; background: white; padding: 2rem; border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+      <h2 style="margin-bottom: 1.5rem;">Autentificare Shopify</h2>
+      
+      <form action="/auth" method="GET">
+        <div class="form-group">
+          <label for="shop">Magazin Shopify</label>
+          <input 
+            type="text" 
+            id="shop" 
+            name="shop" 
+            placeholder="exemplu.myshopify.com" 
+            required
+            pattern="[a-zA-Z0-9\-]+\.myshopify\.com"
+            title="Introdu numele magazinului tău Shopify (ex: magazinul-tau.myshopify.com)"
+          >
+        </div>
+        
+        <button type="submit" class="btn" style="width: 100%;">
+          Conectează-te cu Shopify
+        </button>
+      </form>
+      
+      <div style="margin-top: 2rem; padding-top: 2rem; border-top: 1px solid #e2e8f0;">
+        <h3 style="margin-bottom: 1rem;">Funcționalități:</h3>
+        <ul style="text-align: left; color: #4a5568; line-height: 2;">
+          <li>✅ Adaugă și gestionează furnizorii</li>
+          <li>✅ Înregistrează comenzi și timpi de livrare</li>
+          <li>✅ Dashboard cu metrici de performanță</li>
+          <li>✅ Scoruri automate pentru fiecare furnizor</li>
+          <li>✅ Comparare între furnizori</li>
+          <li>✅ Alertă la performanță sub prag</li>
+          <li>✅ Export rapoarte în CSV</li>
+          <li>✅ Integrare cu Shopify API</li>
+        </ul>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <p>&copy; 2024 Supplier Performance Monitor</p>
+  </footer>
+</body>
+</html>
