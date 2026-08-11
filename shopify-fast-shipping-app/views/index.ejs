@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %> - Fast Shipping Supplier Finder</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-brand">
+      <h1>🚀 Fast Ship Suppliers</h1>
+    </div>
+    <% if (typeof shop !== 'undefined' && shop) { %>
+      <div class="nav-links">
+        <a href="/admin/dashboard">Dashboard</a>
+        <a href="/admin/searches">History</a>
+        <a href="/admin/favorites">Favorites</a>
+        <a href="/admin/imports">Imports</a>
+        <form action="/auth/logout" method="POST" style="display:inline;">
+          <button type="submit" class="btn-logout">Logout</button>
+        </form>
+      </div>
+    <% } %>
+  </nav>
+
+  <main class="container">
+    <div class="search-container">
+      <h1>Find Products with Fast Shipping</h1>
+      <p class="subtitle">Search for products from suppliers with US, EU, and UK warehouses</p>
+      
+      <form id="searchForm" class="search-form">
+        <div class="search-inputs">
+          <input 
+            type="text" 
+            id="query" 
+            name="query" 
+            placeholder="Enter product name or AliExpress URL"
+            required
+          >
+          <select id="queryType" name="queryType">
+            <option value="name">Product Name</option>
+            <option value="url">AliExpress URL</option>
+          </select>
+        </div>
+        
+        <div class="warehouse-filters">
+          <label>Warehouse Locations:</label>
+          <div class="checkbox-group">
+            <label class="checkbox-label">
+              <input type="checkbox" name="warehouses" value="US" checked>
+              <span>🇺🇸 US</span>
+            </label>
+            <label class="checkbox-label">
+              <input type="checkbox" name="warehouses" value="EU" checked>
+              <span>🇪🇺 EU</span>
+            </label>
+            <label class="checkbox-label">
+              <input type="checkbox" name="warehouses" value="UK" checked>
+              <span>🇬🇧 UK</span>
+            </label>
+          </div>
+        </div>
+        
+        <button type="submit" class="btn btn-primary btn-large">
+          🔍 Search Suppliers
+        </button>
+      </form>
+    </div>
+    
+    <div id="loading" class="loading" style="display:none;">
+      <div class="spinner"></div>
+      <p>Searching suppliers...</p>
+    </div>
+    
+    <div id="results" class="results-container" style="display:none;">
+      <div class="results-header">
+        <h2>Search Results (<span id="resultCount">0</span>)</h2>
+        <button id="compareBtn" class="btn btn-secondary" disabled>
+          Compare Selected (<span id="selectedCount">0</span>/5)
+        </button>
+      </div>
+      
+      <div id="resultsGrid" class="results-grid"></div>
+    </div>
+    
+    <div id="compareModal" class="modal" style="display:none;">
+      <div class="modal-content">
+        <span class="close">&times;</span>
+        <h2>Compare Suppliers</h2>
+        <div id="comparisonTable" class="comparison-table"></div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <p>&copy; 2024 Fast Shipping Supplier Finder. All rights reserved.</p>
+  </footer>
+
+  <script>
+    const searchForm = document.getElementById('searchForm');
+    const loading = document.getElementById('loading');
+    const results = document.getElementById('results');
+    const resultsGrid = document.getElementById('resultsGrid');
+    const resultCount = document.getElementById('resultCount');
+    const compareBtn = document.getElementById('compareBtn');
+    const selectedCount = document.getElementById('selectedCount');
+    const compareModal = document.getElementById('compareModal');
+    const comparisonTable = document.getElementById('comparisonTable');
+    
+    let selectedProducts = [];
+    
+    searchForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const query = document.getElementById('query').value;
+      const queryType = document.getElementById('queryType').value;
+      const warehouseCheckboxes = document.querySelectorAll('input[name="warehouses"]:checked');
+      const warehouses = Array.from(warehouseCheckboxes).map(cb => cb.value);
+      
+      if (warehouses.length === 0) {
+        alert('Please select at least one warehouse location');
+        return;
+      }
+      
+      loading.style.display = 'block';
+      results.style.display = 'none';
+      
+      try {
+        const response = await fetch('/search', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ query, queryType, warehouses: warehouses.join(',') })
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+          displayResults(data.results);
+        } else {
+          alert('Search failed: ' + data.error);
+        }
+      } catch (error) {
+        alert('Search failed: ' + error.message);
+      } finally {
+        loading.style.display = 'none';
+      }
+    });
+    
+    function displayResults(products) {
+      selectedProducts = [];
+      updateSelectedCount();
+      
+      resultsGrid.innerHTML = products.map(product => `
+        <div class="product-card" data-id="${product.id}">
+          <div class="product-image">
+            <img src="${product.imageUrl}" alt="${product.productName}">
+          </div>
+          <div class="product-info">
+            <h3>${product.productName}</h3>
+            <p class="supplier">${product.supplierName}</p>
+            <div class="product-details">
+              <div class="detail">
+                <span class="label">Price:</span>
+                <span class="value">$${product.price}</span>
+              </div>
+              <div class="detail">
+                <span class="label">Shipping:</span>
+                <span class="value">${product.shippingTime}</span>
+              </div>
+              <div class="detail">
+                <span class="label">Warehouse:</span>
+                <span class="value">${product.warehouseLocation}</span>
+              </div>
+              <div class="detail">
+                <span class="label">Trust Score:</span>
+                <span class="value trust-score score-${Math.floor(product.trustScore / 10) * 10}">${product.trustScore}/100</span>
+              </div>
+              <div class="detail">
+                <span class="label">Shipping Cost:</span>
+                <span class="value">$${product.shippingCost}</span>
+              </div>
+              <div class="detail">
+                <span class="label">In Stock:</span>
+                <span class="value ${product.inStock ? 'in-stock' : 'out-of-stock'}">${product.inStock ? 'Yes' : 'No'}</span>
+              </div>
+            </div>
+            <div class="product-actions">
+              <label class="checkbox-label">
+                <input type="checkbox" class="compare-checkbox" data-product='${JSON.stringify(product)}'>
+                <span>Compare</span>
+              </label>
+              <button class="btn btn-primary btn-small import-btn" data-product='${JSON.stringify(product)}'>
+                Import to Shopify
+              </button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+      
+      resultCount.textContent = products.length;
+      results.style.display = 'block';
+      
+      // Add event listeners
+      document.querySelectorAll('.compare-checkbox').forEach(checkbox => {
+        checkbox.addEventListener('change', (e) => {
+          const product = JSON.parse(e.target.dataset.product);
+          if (e.target.checked) {
+            if (selectedProducts.length >= 5) {
+              e.target.checked = false;
+              alert('You can compare up to 5 products');
+              return;
+            }
+            selectedProducts.push(product);
+          } else {
+            selectedProducts = selectedProducts.filter(p => p.id !== product.id);
+          }
+          updateSelectedCount();
+        });
+      });
+      
+      document.querySelectorAll('.import-btn').forEach(button => {
+        button.addEventListener('click', async (e) => {
+          const product = JSON.parse(e.target.dataset.product);
+          await importProduct(product);
+        });
+      });
+    }
+    
+    function updateSelectedCount() {
+      selectedCount.textContent = selectedProducts.length;
+      compareBtn.disabled = selectedProducts.length < 2;
+    }
+    
+    compareBtn.addEventListener('click', () => {
+      if (selectedProducts.length < 2) return;
+      
+      comparisonTable.innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>Feature</th>
+              ${selectedProducts.map(p => `<th>${p.supplierName}</th>`).join('')}
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Product</td>
+              ${selectedProducts.map(p => `<td>${p.productName}</td>`).join('')}
+            </tr>
+            <tr>
+              <td>Price</td>
+              ${selectedProducts.map(p => `<td>$${p.price}</td>`).join('')}
+            </tr>
+            <tr>
+              <td>Shipping Time</td>
+              ${selectedProducts.map(p => `<td>${p.shippingTime}</td>`).join('')}
+            </tr>
+            <tr>
+              <td>Warehouse</td>
+              ${selectedProducts.map(p => `<td>${p.warehouseLocation}</td>`).join('')}
+            </tr>
+            <tr>
+              <td>Trust Score</td>
+              ${selectedProducts.map(p => `<td class="trust-score score-${Math.floor(p.trustScore / 10) * 10}">${p.trustScore}/100</td>`).join('')}
+            </tr>
+            <tr>
+              <td>Shipping Cost</td>
+              ${selectedProducts.map(p => `<td>$${p.shippingCost}</td>`).join('')}
+            </tr>
+            <tr>
+              <td>In Stock</td>
+              ${selectedProducts.map(p => `<td>${p.inStock ? '✅' : '❌'}</td>`).join('')}
+            </tr>
+          </tbody>
+        </table>
+      `;
+      
+      compareModal.style.display = 'block';
+    });
+    
+    document.querySelector('.close').addEventListener('click', () => {
+      compareModal.style.display = 'none';
+    });
+    
+    window.addEventListener('click', (e) => {
+      if (e.target === compareModal) {
+        compareModal.style.display = 'none';
+      }
+    });
+    
+    async function importProduct(product) {
+      if (!confirm(`Import "${product.productName}" to Shopify?`)) return;
+      
+      try {
+        const response = await fetch('/import', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            productId: product.id,
+            supplierName: product.supplierName,
+            productName: product.productName,
+            price: product.price,
+            shippingTime: product.shippingTime,
+            warehouseLocation: product.warehouseLocation
+          })
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+          alert('Product imported successfully! Check your Shopify admin.');
+        } else {
+          alert('Import failed: ' + data.error);
+        }
+      } catch (error) {
+        alert('Import failed: ' + error.message);
+      }
+    }
+  </script>
+</body>
+</html>

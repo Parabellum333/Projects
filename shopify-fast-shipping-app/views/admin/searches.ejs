@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %> - Fast Shipping Supplier Finder</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-brand">
+      <h1>🚀 Fast Ship Suppliers</h1>
+    </div>
+    <% if (typeof shop !== 'undefined' && shop) { %>
+      <div class="nav-links">
+        <a href="/admin/dashboard">Dashboard</a>
+        <a href="/admin/searches">History</a>
+        <a href="/admin/favorites">Favorites</a>
+        <a href="/admin/imports">Imports</a>
+        <form action="/auth/logout" method="POST" style="display:inline;">
+          <button type="submit" class="btn-logout">Logout</button>
+        </form>
+      </div>
+    <% } %>
+  </nav>
+
+  <main class="container">
+    <div class="page-header">
+      <h1>🔍 Search History</h1>
+      <button id="clearAllBtn" class="btn btn-danger">Clear All History</button>
+    </div>
+    
+    <% if (searches && searches.length > 0) { %>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Query</th>
+            <th>Type</th>
+            <th>Results</th>
+            <th>Date</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% searches.forEach(search => { %>
+            <tr data-id="<%= search.id %>">
+              <td>#<%= search.id %></td>
+              <td><%= search.query %></td>
+              <td><span class="badge"><%= search.query_type %></span></td>
+              <td><%= search.results_count %></td>
+              <td><%= new Date(search.created_at).toLocaleString() %></td>
+              <td>
+                <button class="btn btn-small btn-danger delete-btn" data-id="<%= search.id %>">
+                  Delete
+                </button>
+              </td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    <% } else { %>
+      <div class="empty-state">
+        <p>No search history yet.</p>
+        <a href="/" class="btn btn-primary">Start Searching</a>
+      </div>
+    <% } %>
+  </main>
+
+  <footer class="footer">
+    <p>&copy; 2024 Fast Shipping Supplier Finder. All rights reserved.</p>
+  </footer>
+
+  <script>
+    document.querySelectorAll('.delete-btn').forEach(button => {
+      button.addEventListener('click', async (e) => {
+        const id = e.target.dataset.id;
+        if (!confirm('Delete this search record?')) return;
+        
+        try {
+          const response = await fetch(`/admin/searches/${id}`, {
+            method: 'DELETE'
+          });
+          
+          if (response.ok) {
+            e.target.closest('tr').remove();
+          } else {
+            alert('Failed to delete');
+          }
+        } catch (error) {
+          alert('Error: ' + error.message);
+        }
+      });
+    });
+    
+    document.getElementById('clearAllBtn')?.addEventListener('click', async () => {
+      if (!confirm('Clear all search history? This cannot be undone.')) return;
+      
+      // Implement clear all functionality
+      alert('Clear all functionality would be implemented here');
+    });
+  </script>
+</body>
+</html>
