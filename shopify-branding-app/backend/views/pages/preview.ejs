@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %> - Shopify Branding App</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header class="header">
+    <div class="header-content">
+      <div class="logo">
+        <h1>📦 Shopify Branding App</h1>
+      </div>
+      <nav class="nav">
+        <a href="/admin/dashboard" class="nav-link">Dashboard</a>
+        <a href="/admin/orders" class="nav-link">Orders</a>
+        <a href="/admin/branding" class="nav-link">Branding</a>
+      </nav>
+    </div>
+  </header>
+  
+  <main class="container">
+    <div class="page-header">
+      <h1>Preview: <%= pdfType %></h1>
+      <p>Order #<%= order.order_number %></p>
+    </div>
+    
+    <div class="preview-container">
+      <% if (pdfPath) { %>
+        <embed src="<%= pdfPath %>" type="application/pdf" width="100%" height="600px" />
+      <% } else %>
+        <div class="alert alert-error">PDF not available</div>
+      <% } %>
+    </div>
+    
+    <div class="actions">
+      <a href="/admin/orders/<%= order.id %>" class="btn btn-secondary">Back to Order</a>
+      <a href="<%= pdfPath %>" download class="btn btn-primary">Download PDF</a>
+    </div>
+  </main>
+  
+  <footer class="footer">
+    <div class="footer-content">
+      <p>&copy; <%= new Date().getFullYear() %> Shopify Branding App. All rights reserved.</p>
+    </div>
+  </footer>
+</body>
+</html>

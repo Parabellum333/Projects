@@ -1,0 +1,39 @@
+# Dependencies
+node_modules/
+
+# Environment variables
+.env
+
+# Database
+*.db
+*.sqlite
+backend/data/*.db
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# Uploads (keep directory structure but ignore files)
+public/uploads/logos/*
+!public/uploads/logos/.gitkeep
+public/uploads/invoices/*
+!public/uploads/invoices/.gitkeep
+public/uploads/labels/*
+!public/uploads/labels/.gitkeep
+public/uploads/cards/*
+!public/uploads/cards/.gitkeep
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Build
+dist/
+build/

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %> - Shopify Branding App</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header class="header">
+    <div class="header-content">
+      <div class="logo">
+        <h1>📦 Shopify Branding App</h1>
+      </div>
+    </div>
+  </header>
+  
+  <main class="container">
+    <div class="page-header">
+      <h1>Install Application</h1>
+      <p>Connect your Shopify store to start using branding features</p>
+    </div>
+    
+    <% if (typeof error !== 'undefined' && error) { %>
+      <div class="alert alert-error"><%= error %></div>
+    <% } %>
+    
+    <div class="install-section">
+      <form action="/auth" method="GET" class="install-form">
+        <div class="form-group">
+          <label for="shop">Your Shopify Store URL</label>
+          <input 
+            type="text" 
+            id="shop" 
+            name="shop" 
+            placeholder="your-store.myshopify.com" 
+            required
+          />
+        </div>
+        <button type="submit" class="btn btn-primary btn-large">Install App</button>
+      </form>
+      
+      <div class="features">
+        <h3>What you'll get:</h3>
+        <ul>
+          <li>✅ Custom branded invoices</li>
+          <li>✅ Shipping labels with your logo</li>
+          <li>✅ Personalized thank you cards</li>
+          <li>✅ Automatic delivery to supplier</li>
+          <li>✅ Preview before sending</li>
+        </ul>
+      </div>
+    </div>
+  </main>
+  
+  <footer class="footer">
+    <div class="footer-content">
+      <p>&copy; <%= new Date().getFullYear() %> Shopify Branding App. All rights reserved.</p>
+    </div>
+  </footer>
+</body>
+</html>

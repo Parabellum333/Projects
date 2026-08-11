@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %> - Shopify Branding App</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header class="header">
+    <div class="header-content">
+      <div class="logo">
+        <h1>📦 Shopify Branding App</h1>
+      </div>
+      <nav class="nav">
+        <a href="/admin/dashboard" class="nav-link">Dashboard</a>
+        <a href="/admin/orders" class="nav-link">Orders</a>
+        <a href="/admin/branding" class="nav-link">Branding</a>
+      </nav>
+      <div class="user-menu">
+        <span class="shop-name"><%= typeof shop !== 'undefined' ? shop : 'Shop' %></span>
+        <form action="/auth/logout" method="POST" style="display: inline;">
+          <button type="submit" class="btn btn-logout">Logout</button>
+        </form>
+      </div>
+    </div>
+  </header>
+  
+  <main class="container">
+    <div class="page-header">
+      <h1>Branding Settings</h1>
+      <p>Configure your brand identity for packaging materials</p>
+    </div>
+    
+    <% if (typeof success !== 'undefined' && success) { %>
+      <div class="alert alert-success"><%= success %></div>
+    <% } %>
+    
+    <% if (typeof error !== 'undefined' && error) { %>
+      <div class="alert alert-error"><%= error %></div>
+    <% } %>
+    
+    <div class="form-section">
+      <form action="/admin/branding" method="POST" enctype="multipart/form-data" id="brandingForm">
+        <!-- Logo Upload -->
+        <div class="form-group">
+          <label for="logo">Brand Logo</label>
+          <div class="logo-upload-area">
+            <% if (branding && branding.logo_path) { %>
+              <img src="<%= branding.logo_path %>" alt="Current Logo" class="current-logo" id="currentLogoPreview" />
+              <button type="button" onclick="deleteLogo()" class="btn btn-danger btn-sm">Remove Logo</button>
+            <% } else { %>
+              <p>No logo uploaded yet</p>
+            <% } %>
+          </div>
+          <input type="file" id="logo" name="logo" accept="image/*" onchange="uploadLogo()" />
+          <small>Accepted formats: JPG, PNG, GIF, SVG. Max size: 5MB</small>
+          <input type="hidden" name="currentLogo" id="currentLogo" value="<%= branding && branding.logo_path ? branding.logo_path : '' %>" />
+        </div>
+        
+        <!-- Brand Colors -->
+        <div class="form-group">
+          <label>Brand Colors</label>
+          <div class="color-inputs">
+            <% 
+              let colors = { primary: '#000000', secondary: '#ffffff' };
+              if (branding && branding.brand_colors) {
+                try { colors = JSON.parse(branding.brand_colors); } catch(e) {}
+              }
+            %>
+            <div class="color-picker">
+              <label for="primaryColor">Primary Color</label>
+              <input type="color" id="primaryColor" name="primaryColor" value="<%= colors.primary %>" onchange="updateColors()" />
+              <span id="primaryColorValue"><%= colors.primary %></span>
+            </div>
+            <div class="color-picker">
+              <label for="secondaryColor">Secondary Color</label>
+              <input type="color" id="secondaryColor" name="secondaryColor" value="<%= colors.secondary %>" onchange="updateColors()" />
+              <span id="secondaryColorValue"><%= colors.secondary %></span>
+            </div>
+          </div>
+          <input type="hidden" id="brandColors" name="brandColors" value='<%= JSON.stringify(colors) %>' />
+        </div>
+        
+        <!-- Thank You Message -->
+        <div class="form-group">
+          <label for="thankYouMessage">Thank You Message</label>
+          <textarea 
+            id="thankYouMessage" 
+            name="thankYouMessage" 
+            rows="4"
+            placeholder="Enter your thank you message..."
+          ><%= branding && branding.thank_you_message ? branding.thank_you_message : 'Thank you for your order!' %></textarea>
+          <small>This message will appear on invoices and thank you cards</small>
+        </div>
+        
+        <!-- Preview -->
+        <div class="form-group">
+          <label>Preview</label>
+          <div class="preview-box" id="previewBox">
+            <div class="preview-card">
+              <div class="preview-header" id="previewHeader">
+                <% if (branding && branding.logo_path) { %>
+                  <img src="<%= branding.logo_path %>" alt="Logo" class="preview-logo" />
+                <% } %>
+              </div>
+              <h3 style="color: <%= colors.primary %>" id="previewTitle">THANK YOU!</h3>
+              <p id="previewMessage"><%= branding && branding.thank_you_message ? branding.thank_you_message : 'Thank you for your order!' %></p>
+            </div>
+          </div>
+        </div>
+        
+        <button type="submit" class="btn btn-primary">Save Branding Settings</button>
+      </form>
+    </div>
+  </main>
+  
+  <footer class="footer">
+    <div class="footer-content">
+      <p>&copy; <%= new Date().getFullYear() %> Shopify Branding App. All rights reserved.</p>
+    </div>
+  </footer>
+  
+  <script>
+    function updateColors() {
+      const primary = document.getElementById('primaryColor').value;
+      const secondary = document.getElementById('secondaryColor').value;
+      
+      document.getElementById('primaryColorValue').textContent = primary;
+      document.getElementById('secondaryColorValue').textContent = secondary;
+      document.getElementById('brandColors').value = JSON.stringify({ primary, secondary });
+      
+      // Update preview
+      document.getElementById('previewTitle').style.color = primary;
+      document.getElementById('previewBox').style.backgroundColor = secondary;
+    }
+    
+    document.getElementById('thankYouMessage').addEventListener('input', function(e) {
+      document.getElementById('previewMessage').textContent = e.target.value;
+    });
+    
+    async function uploadLogo() {
+      const fileInput = document.getElementById('logo');
+      const file = fileInput.files[0];
+      
+      if (!file) return;
+      
+      const formData = new FormData();
+      formData.append('logo', file);
+      
+      try {
+        const response = await fetch('/admin/branding/logo', {
+          method: 'POST',
+          body: formData
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+          document.getElementById('currentLogo').value = result.logoPath;
+          document.getElementById('currentLogoPreview').src = result.logoPath;
+          document.querySelector('.preview-logo')?.remove();
+          const img = document.createElement('img');
+          img.src = result.logoPath;
+          img.className = 'preview-logo';
+          document.getElementById('previewHeader').prepend(img);
+          alert('Logo uploaded successfully!');
+        } else {
+          alert('Error: ' + result.error);
+        }
+      } catch (error) {
+        alert('Failed to upload logo');
+      }
+    }
+    
+    async function deleteLogo() {
+      if (!confirm('Are you sure you want to delete the logo?')) return;
+      
+      try {
+        const response = await fetch('/admin/branding/logo', { method: 'DELETE' });
+        const result = await response.json();
+        
+        if (result.success) {
+          location.reload();
+        } else {
+          alert('Error: ' + result.error);
+        }
+      } catch (error) {
+        alert('Failed to delete logo');
+      }
+    }
+  </script>
+</body>
+</html>

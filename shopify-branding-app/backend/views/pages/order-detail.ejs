@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %> - Shopify Branding App</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header class="header">
+    <div class="header-content">
+      <div class="logo">
+        <h1>📦 Shopify Branding App</h1>
+      </div>
+      <nav class="nav">
+        <a href="/admin/dashboard" class="nav-link">Dashboard</a>
+        <a href="/admin/orders" class="nav-link">Orders</a>
+        <a href="/admin/branding" class="nav-link">Branding</a>
+      </nav>
+    </div>
+  </header>
+  
+  <main class="container">
+    <div class="page-header">
+      <h1>Order #<%= order.order_number %></h1>
+      <p>Order Details and Documents</p>
+    </div>
+    
+    <% if (typeof error !== 'undefined' && error) { %>
+      <div class="alert alert-error"><%= error %></div>
+    <% } %>
+    
+    <div class="order-detail-grid">
+      <!-- Order Info -->
+      <div class="card">
+        <h2>Order Information</h2>
+        <table class="info-table">
+          <tr>
+            <th>Order Number:</th>
+            <td>#<%= order.order_number %></td>
+          </tr>
+          <tr>
+            <th>Date:</th>
+            <td><%= new Date(order.created_at).toLocaleDateString() %></td>
+          </tr>
+          <tr>
+            <th>Status:</th>
+            <td><span class="badge badge-<%= order.status %>"><%= order.status %></span></td>
+          </tr>
+          <tr>
+            <th>Total:</th>
+            <td><%= order.currency %> <%= parseFloat(order.total_price).toFixed(2) %></td>
+          </tr>
+        </table>
+      </div>
+      
+      <!-- Customer Info -->
+      <div class="card">
+        <h2>Customer Information</h2>
+        <table class="info-table">
+          <tr>
+            <th>Name:</th>
+            <td><%= order.customer_name || 'N/A' %></td>
+          </tr>
+          <tr>
+            <th>Email:</th>
+            <td><%= order.customer_email || 'N/A' %></td>
+          </tr>
+          <tr>
+            <th>Shipping Address:</th>
+            <td><%= order.shipping_address || 'N/A' %></td>
+          </tr>
+        </table>
+      </div>
+    </div>
+    
+    <!-- Documents Section -->
+    <div class="section">
+      <h2>Generated Documents</h2>
+      
+      <% if (!order.invoice_pdf || !order.label_pdf || !order.card_pdf) { %>
+        <div class="empty-state">
+          <p>No documents generated yet.</p>
+          <button onclick="generatePDFs()" class="btn btn-primary">Generate All Documents</button>
+        </div>
+      <% } else { %>
+        <div class="documents-grid">
+          <div class="document-card">
+            <h3>📄 Invoice</h3>
+            <a href="<%= order.invoice_pdf %>" target="_blank" class="btn btn-sm">View</a>
+            <a href="<%= order.invoice_pdf %>" download class="btn btn-sm btn-secondary">Download</a>
+            <a href="/admin/orders/<%= order.id %>/preview?type=invoice" class="btn btn-sm">Preview</a>
+          </div>
+          
+          <div class="document-card">
+            <h3>🏷️ Shipping Label</h3>
+            <a href="<%= order.label_pdf %>" target="_blank" class="btn btn-sm">View</a>
+            <a href="<%= order.label_pdf %>" download class="btn btn-sm btn-secondary">Download</a>
+            <a href="/admin/orders/<%= order.id %>/preview?type=label" class="btn btn-sm">Preview</a>
+          </div>
+          
+          <div class="document-card">
+            <h3>💌 Thank You Card</h3>
+            <a href="<%= order.card_pdf %>" target="_blank" class="btn btn-sm">View</a>
+            <a href="<%= order.card_pdf %>" download class="btn btn-sm btn-secondary">Download</a>
+            <a href="/admin/orders/<%= order.id %>/preview?type=card" class="btn btn-sm">Preview</a>
+          </div>
+        </div>
+        
+        <% if (!order.sent_to_supplier) { %>
+          <div class="actions">
+            <button onclick="sendToSupplier('email')" class="btn btn-success">Send via Email</button>
+            <button onclick="sendToSupplier('api')" class="btn btn-success">Send via API</button>
+          </div>
+        <% } else { %>
+          <div class="alert alert-success">✅ Sent to supplier</div>
+        <% } %>
+      <% } %>
+    </div>
+    
+    <!-- Order Items -->
+    <div class="section">
+      <h2>Order Items</h2>
+      <% 
+        let items = [];
+        try { items = JSON.parse(order.items || '[]'); } catch(e) {}
+      %>
+      <% if (items.length > 0) { %>
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Product</th>
+              <th>SKU</th>
+              <th>Quantity</th>
+              <th>Price</th>
+              <th>Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% items.forEach(item => { %>
+              <tr>
+                <td><%= item.title || 'Product' %></td>
+                <td><%= item.sku || 'N/A' %></td>
+                <td><%= item.quantity || 1 %></td>
+                <td><%= order.currency %> <%= parseFloat(item.price || item.price_set?.shop_money?.amount || 0).toFixed(2) %></td>
+                <td><%= order.currency %> <%= ((item.quantity || 1) * parseFloat(item.price || item.price_set?.shop_money?.amount || 0)).toFixed(2) %></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      <% } else { %>
+        <p>No items found.</p>
+      <% } %>
+    </div>
+    
+    <div class="actions">
+      <a href="/admin/orders" class="btn btn-secondary">Back to Orders</a>
+    </div>
+  </main>
+  
+  <footer class="footer">
+    <div class="footer-content">
+      <p>&copy; <%= new Date().getFullYear() %> Shopify Branding App. All rights reserved.</p>
+    </div>
+  </footer>
+  
+  <script>
+    async function generatePDFs() {
+      try {
+        const response = await fetch('/admin/orders/<%= order.id %>/generate', { method: 'POST' });
+        const result = await response.json();
+        if (result.success) {
+          alert('PDFs generated successfully!');
+          location.reload();
+        } else {
+          alert('Error: ' + result.error);
+        }
+      } catch (error) {
+        alert('Failed to generate PDFs');
+      }
+    }
+    
+    async function sendToSupplier(method) {
+      if (!confirm(`Send to supplier via ${method}?`)) return;
+      
+      try {
+        const response = await fetch('/admin/orders/<%= order.id %>/send-to-supplier', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ method })
+        });
+        const result = await response.json();
+        if (result.success) {
+          alert('Sent to supplier successfully!');
+          location.reload();
+        } else {
+          alert('Error: ' + result.message);
+        }
+      } catch (error) {
+        alert('Failed to send to supplier');
+      }
+    }
+  </script>
+</body>
+</html>

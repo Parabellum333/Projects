@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %> - Shopify Branding App</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header class="header">
+    <div class="header-content">
+      <div class="logo">
+        <h1>📦 Shopify Branding App</h1>
+      </div>
+      <nav class="nav">
+        <a href="/admin/dashboard" class="nav-link">Dashboard</a>
+        <a href="/admin/orders" class="nav-link">Orders</a>
+        <a href="/admin/branding" class="nav-link">Branding</a>
+      </nav>
+      <div class="user-menu">
+        <span class="shop-name"><%= typeof shop !== 'undefined' ? shop : 'Shop' %></span>
+        <form action="/auth/logout" method="POST" style="display: inline;">
+          <button type="submit" class="btn btn-logout">Logout</button>
+        </form>
+      </div>
+    </div>
+  </header>
+  
+  <main class="container">
+    <div class="page-header">
+      <h1>Orders</h1>
+      <p>Manage and generate branded documents for your orders</p>
+    </div>
+    
+    <% if (typeof success !== 'undefined' && success) { %>
+      <div class="alert alert-success"><%= success %></div>
+    <% } %>
+    
+    <% if (typeof error !== 'undefined' && error) { %>
+      <div class="alert alert-error"><%= error %></div>
+    <% } %>
+    
+    <div class="orders-actions">
+      <button onclick="syncOrders()" class="btn btn-primary">Sync Orders from Shopify</button>
+    </div>
+    
+    <% if (orders && orders.length > 0) { %>
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Order #</th>
+            <th>Date</th>
+            <th>Customer</th>
+            <th>Email</th>
+            <th>Total</th>
+            <th>Status</th>
+            <th>Sent</th>
+            <th>Documents</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% orders.forEach(order => { %>
+            <tr>
+              <td>#<%= order.order_number %></td>
+              <td><%= new Date(order.created_at).toLocaleDateString() %></td>
+              <td><%= order.customer_name || 'N/A' %></td>
+              <td><%= order.customer_email || 'N/A' %></td>
+              <td><%= order.currency %> <%= parseFloat(order.total_price).toFixed(2) %></td>
+              <td><span class="badge badge-<%= order.status %>"><%= order.status %></span></td>
+              <td><%= order.sent_to_supplier ? '✅' : '❌' %></td>
+              <td>
+                <% if (order.invoice_pdf) { %>
+                  <span title="Invoice">📄</span>
+                <% } %>
+                <% if (order.label_pdf) { %>
+                  <span title="Label">🏷️</span>
+                <% } %>
+                <% if (order.card_pdf) { %>
+                  <span title="Card">💌</span>
+                <% } %>
+              </td>
+              <td>
+                <a href="/admin/orders/<%= order.id %>" class="btn btn-sm">View</a>
+                <% if (!order.invoice_pdf) { %>
+                  <button onclick="generatePDFs(<%= order.id %>)" class="btn btn-sm btn-primary">Generate</button>
+                <% } %>
+                <% if (order.invoice_pdf && !order.sent_to_supplier) { %>
+                  <button onclick="sendToSupplier(<%= order.id %>)" class="btn btn-sm btn-success">Send</button>
+                <% } %>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    <% } else { %>
+      <div class="empty-state">
+        <p>No orders found.</p>
+        <button onclick="syncOrders()" class="btn btn-primary">Sync Orders from Shopify</button>
+      </div>
+    <% } %>
+  </main>
+  
+  <footer class="footer">
+    <div class="footer-content">
+      <p>&copy; <%= new Date().getFullYear() %> Shopify Branding App. All rights reserved.</p>
+    </div>
+  </footer>
+  
+  <script>
+    async function syncOrders() {
+      try {
+        const response = await fetch('/admin/orders/sync', { method: 'POST' });
+        const result = await response.json();
+        if (result.success) {
+          alert(result.message);
+          location.reload();
+        } else {
+          alert('Error: ' + (result.error || 'Failed to sync'));
+        }
+      } catch (error) {
+        alert('Failed to sync orders');
+      }
+    }
+    
+    async function generatePDFs(orderId) {
+      try {
+        const response = await fetch(`/admin/orders/${orderId}/generate`, { method: 'POST' });
+        const result = await response.json();
+        if (result.success) {
+          alert('PDFs generated successfully!');
+          location.reload();
+        } else {
+          alert('Error: ' + result.error);
+        }
+      } catch (error) {
+        alert('Failed to generate PDFs');
+      }
+    }
+    
+    async function sendToSupplier(orderId) {
+      const method = prompt('Send via (email/api):', 'email');
+      if (!method) return;
+      
+      try {
+        const response = await fetch(`/admin/orders/${orderId}/send-to-supplier`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ method })
+        });
+        const result = await response.json();
+        if (result.success) {
+          alert('Sent to supplier successfully!');
+          location.reload();
+        } else {
+          alert('Error: ' + result.message);
+        }
+      } catch (error) {
+        alert('Failed to send to supplier');
+      }
+    }
+  </script>
+</body>
+</html>
