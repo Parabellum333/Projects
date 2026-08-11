@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %> - Fast Shipping Supplier Finder</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-brand">
+      <h1>🚀 Fast Ship Suppliers</h1>
+    </div>
+    <% if (typeof shop !== 'undefined' && shop) { %>
+      <div class="nav-links">
+        <a href="/admin/dashboard">Dashboard</a>
+        <a href="/admin/searches">History</a>
+        <a href="/admin/favorites">Favorites</a>
+        <a href="/admin/imports">Imports</a>
+        <form action="/auth/logout" method="POST" style="display:inline;">
+          <button type="submit" class="btn-logout">Logout</button>
+        </form>
+      </div>
+    <% } %>
+  </nav>
+
+  <main class="container">
+    <%- body %>
+  </main>
+
+  <footer class="footer">
+    <p>&copy; 2024 Fast Shipping Supplier Finder. All rights reserved.</p>
+  </footer>
+
+  <script src="/js/app.js"></script>
+</body>
+</html>

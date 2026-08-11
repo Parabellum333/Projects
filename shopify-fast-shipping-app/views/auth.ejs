@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %> - Fast Shipping Supplier Finder</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-brand">
+      <h1>🚀 Fast Ship Suppliers</h1>
+    </div>
+    <% if (typeof shop !== 'undefined' && shop) { %>
+      <div class="nav-links">
+        <a href="/admin/dashboard">Dashboard</a>
+        <a href="/admin/searches">History</a>
+        <a href="/admin/favorites">Favorites</a>
+        <a href="/admin/imports">Imports</a>
+        <form action="/auth/logout" method="POST" style="display:inline;">
+          <button type="submit" class="btn-logout">Logout</button>
+        </form>
+      </div>
+    <% } %>
+  </nav>
+
+  <main class="container">
+    <div class="auth-container">
+      <div class="auth-card">
+        <h2><%= title %></h2>
+        
+        <% if (error) { %>
+          <div class="alert alert-error"><%= error %></div>
+        <% } %>
+        
+        <form action="/auth" method="GET" class="auth-form">
+          <div class="form-group">
+            <label for="shop">Shopify Store Domain</label>
+            <input 
+              type="text" 
+              id="shop" 
+              name="shop" 
+              placeholder="your-store.myshopify.com"
+              value="<%= shop || '' %>"
+              required
+            >
+          </div>
+          
+          <button type="submit" class="btn btn-primary btn-block">
+            Connect to Shopify
+          </button>
+        </form>
+        
+        <div class="auth-info">
+          <p>This app will help you find suppliers with fast shipping from US, EU, and UK warehouses.</p>
+          <ul>
+            <li>✅ Search products across multiple suppliers</li>
+            <li>✅ Filter by warehouse location</li>
+            <li>✅ Compare suppliers side-by-side</li>
+            <li>✅ Import products directly to Shopify</li>
+            <li>✅ Track search history and favorites</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <p>&copy; 2024 Fast Shipping Supplier Finder. All rights reserved.</p>
+  </footer>
+</body>
+</html>
