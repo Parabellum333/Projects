@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Error - AI Store Builder</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="error-page">
+  <div class="error-container">
+    <div class="error-content">
+      <span class="error-icon">⚠️</span>
+      <h1><%= error.status || 500 %></h1>
+      <h2><%= message || 'Something went wrong' %></h2>
+      
+      <% if (typeof error.stack !== 'undefined' && error.stack) { %>
+        <pre class="error-stack"><%= error.stack %></pre>
+      <% } %>
+      
+      <div class="error-actions">
+        <a href="/" class="btn btn-primary">Go Home</a>
+        <a href="javascript:history.back()" class="btn btn-outline">Go Back</a>
+      </div>
+    </div>
+  </div>
+  
+  <style>
+    .error-page {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg-color);
+    }
+    
+    .error-container {
+      text-align: center;
+      padding: 40px;
+    }
+    
+    .error-icon {
+      font-size: 80px;
+      display: block;
+      margin-bottom: 24px;
+    }
+    
+    h1 {
+      font-size: 72px;
+      color: var(--primary-color);
+      margin-bottom: 16px;
+    }
+    
+    h2 {
+      font-size: 24px;
+      color: var(--text-secondary);
+      margin-bottom: 32px;
+    }
+    
+    .error-stack {
+      background: #1e1e1e;
+      color: #d4d4d4;
+      padding: 20px;
+      border-radius: 8px;
+      overflow-x: auto;
+      text-align: left;
+      font-size: 12px;
+      max-width: 600px;
+      margin: 0 auto 32px;
+    }
+    
+    .error-actions {
+      display: flex;
+      gap: 16px;
+      justify-content: center;
+    }
+  </style>
+</body>
+</html>

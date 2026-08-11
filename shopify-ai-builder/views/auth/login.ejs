@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login - AI Store Builder</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="auth-page">
+  <div class="auth-container">
+    <div class="auth-card">
+      <a href="/" class="logo logo-centered">
+        <span class="logo-icon">🚀</span>
+        <span class="logo-text">AI Store Builder</span>
+      </a>
+
+      <% if (error) { %>
+        <div class="alert alert-error"><%= error %></div>
+      <% } %>
+
+      <h1>Connect Your Shopify Store</h1>
+      <p class="auth-subtitle">Enter your Shopify store domain to continue</p>
+
+      <form class="auth-form" action="/auth/login" method="GET">
+        <div class="form-group">
+          <label for="shop">Shopify Store Domain</label>
+          <div class="input-group">
+            <input 
+              type="text" 
+              id="shop" 
+              name="shop" 
+              placeholder="mystore" 
+              required
+              pattern="[a-zA-Z0-9-]+"
+              title="Only letters, numbers, and hyphens allowed"
+            >
+            <span class="input-suffix">.myshopify.com</span>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-lg btn-block">
+          Connect with Shopify
+        </button>
+      </form>
+
+      <div class="auth-footer">
+        <p>By connecting, you authorize the app to:</p>
+        <ul class="permissions-list">
+          <li>✓ Create and manage products</li>
+          <li>✓ Apply and customize themes</li>
+          <li>✓ Create collections and pages</li>
+          <li>✓ Configure store settings</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
