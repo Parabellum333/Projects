@@ -1,0 +1,224 @@
+/* Meeting Cost Calculator - Content Styles */
+
+#meeting-cost-overlay {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+  color: #ffffff;
+  padding: 20px;
+  border-radius: 12px;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  font-size: 14px;
+  z-index: 999999;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+  min-width: 280px;
+  max-width: 350px;
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  transition: all 0.3s ease;
+}
+
+#meeting-cost-overlay.hidden {
+  display: none;
+}
+
+#meeting-cost-overlay.minimized {
+  padding: 10px;
+  min-width: auto;
+}
+
+#meeting-cost-overlay.minimized .overlay-content {
+  display: none;
+}
+
+.mco-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.mco-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #00d9ff;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mco-title svg {
+  width: 20px;
+  height: 20px;
+}
+
+.mco-controls {
+  display: flex;
+  gap: 8px;
+}
+
+.mco-btn {
+  background: rgba(255, 255, 255, 0.1);
+  border: none;
+  color: #ffffff;
+  padding: 5px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 12px;
+  transition: all 0.2s ease;
+}
+
+.mco-btn:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.mco-btn svg {
+  width: 16px;
+  height: 16px;
+}
+
+.overlay-content {
+  display: block;
+}
+
+.mco-stat {
+  margin-bottom: 12px;
+}
+
+.mco-stat-label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: rgba(255, 255, 255, 0.6);
+  margin-bottom: 4px;
+}
+
+.mco-stat-value {
+  font-size: 18px;
+  font-weight: 700;
+  color: #00ff88;
+}
+
+.mco-stat-value.warning {
+  color: #ffaa00;
+}
+
+.mco-stat-value.danger {
+  color: #ff4444;
+}
+
+.mco-participants {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.mco-participant-count {
+  background: rgba(0, 217, 255, 0.2);
+  color: #00d9ff;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.mco-platform-badge {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  margin-left: 8px;
+}
+
+.mco-platform-badge.google-meet {
+  background: #0066ff;
+  color: white;
+}
+
+.mco-platform-badge.zoom {
+  background: #0b5cff;
+  color: white;
+}
+
+.mco-platform-badge.teams {
+  background: #464eb8;
+  color: white;
+}
+
+.mco-timer {
+  font-family: 'Courier New', monospace;
+  font-size: 24px;
+  text-align: center;
+  padding: 10px;
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 8px;
+  margin: 10px 0;
+  letter-spacing: 2px;
+}
+
+.mco-cost-breakdown {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.mco-cost-item {
+  background: rgba(255, 255, 255, 0.05);
+  padding: 10px;
+  border-radius: 8px;
+  text-align: center;
+}
+
+.mco-cost-item .label {
+  font-size: 10px;
+  color: rgba(255, 255, 255, 0.6);
+  margin-bottom: 5px;
+}
+
+.mco-cost-item .value {
+  font-size: 16px;
+  font-weight: 700;
+  color: #00ff88;
+}
+
+/* Platform-specific adjustments */
+.google-meet-active #meeting-cost-overlay {
+  top: 80px;
+}
+
+.zoom-active #meeting-cost-overlay {
+  top: 60px;
+}
+
+.teams-active #meeting-cost-overlay {
+  top: 50px;
+}
+
+/* Animation for cost update */
+@keyframes pulse {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+  100% { transform: scale(1); }
+}
+
+.mco-stat-value.updated {
+  animation: pulse 0.3s ease;
+}
+
+/* Responsive */
+@media (max-width: 400px) {
+  #meeting-cost-overlay {
+    right: 10px;
+    left: 10px;
+    min-width: auto;
+  }
+}
