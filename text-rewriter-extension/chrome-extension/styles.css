@@ -1,0 +1,42 @@
+/* Styles pentru content script - opțional, majoritatea stilurilor sunt injectate dinamic */
+
+/* Ascunde elementele când nu sunt necesare */
+#rewriter-floating-btn.hidden,
+#rewriter-popup.hidden {
+  display: none !important;
+}
+
+/* Animații pentru popup */
+@keyframes rewriterFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+#rewriter-popup {
+  animation: rewriterFadeIn 0.2s ease-out;
+}
+
+/* Scrollbar customizat pentru variante */
+.rewriter-variants::-webkit-scrollbar {
+  width: 6px;
+}
+
+.rewriter-variants::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 3px;
+}
+
+.rewriter-variants::-webkit-scrollbar-thumb {
+  background: #888;
+  border-radius: 3px;
+}
+
+.rewriter-variants::-webkit-scrollbar-thumb:hover {
+  background: #555;
+}
