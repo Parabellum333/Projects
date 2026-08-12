@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Price Tracker & Cashback</title>
+  <link rel="stylesheet" href="../styles/popup.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="logo">
+        <img src="../icons/icon48.png" alt="logo">
+        <h1>Price Tracker</h1>
+      </div>
+      <p class="subtitle">Urmărește prețuri și cashback</p>
+    </header>
+
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="tracked">Produse Urmărite</button>
+      <button class="tab-btn" data-tab="history">Istoric</button>
+      <button class="tab-btn" data-tab="settings">Setări</button>
+    </nav>
+
+    <!-- Tab Produse Urmărite -->
+    <section id="tracked" class="tab-content active">
+      <div class="add-product">
+        <input type="text" id="product-url" placeholder="URL produs...">
+        <button id="add-btn">Adaugă</button>
+      </div>
+      
+      <div id="products-list" class="products-list">
+        <p class="empty-state">Nu ai produse urmărite încă.</p>
+      </div>
+    </section>
+
+    <!-- Tab Istoric -->
+    <section id="history" class="tab-content">
+      <select id="product-select">
+        <option value="">Selectează un produs</option>
+      </select>
+      <div id="price-chart" class="chart-container">
+        <p class="empty-state">Selectează un produs pentru a vedea istoricul prețurilor.</p>
+      </div>
+    </section>
+
+    <!-- Tab Setări -->
+    <section id="settings" class="tab-content">
+      <div class="setting-item">
+        <label for="price-alerts">Alerte preț</label>
+        <input type="checkbox" id="price-alerts" checked>
+      </div>
+      <div class="setting-item">
+        <label for="cashback-enabled">Cashback activ</label>
+        <input type="checkbox" id="cashback-enabled" checked>
+      </div>
+      <div class="setting-item">
+        <label for="check-interval">Verificare la fiecare (minute)</label>
+        <select id="check-interval">
+          <option value="15">15 minute</option>
+          <option value="30" selected>30 minute</option>
+          <option value="60">1 oră</option>
+          <option value="120">2 ore</option>
+        </select>
+      </div>
+      <div class="setting-item">
+        <label>API Cashback</label>
+        <input type="text" id="api-key" placeholder="Cheie API cashback">
+        <button id="save-api-key">Salvează</button>
+      </div>
+    </section>
+
+    <footer>
+      <p>Price Tracker v1.0.0</p>
+    </footer>
+  </div>
+
+  <script src="../scripts/popup.js"></script>
+</body>
+</html>
