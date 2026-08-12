@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Email AI Composer</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      width: 350px;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      padding: 20px;
+    }
+
+    .popup-header {
+      text-align: center;
+      color: white;
+      margin-bottom: 20px;
+    }
+
+    .popup-header h1 {
+      font-size: 20px;
+      margin-bottom: 5px;
+    }
+
+    .popup-header p {
+      font-size: 12px;
+      opacity: 0.9;
+    }
+
+    .popup-content {
+      background: white;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 15px;
+    }
+
+    .popup-section {
+      margin-bottom: 20px;
+    }
+
+    .popup-section:last-child {
+      margin-bottom: 0;
+    }
+
+    .popup-section h3 {
+      font-size: 14px;
+      color: #333;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .history-list {
+      max-height: 300px;
+      overflow-y: auto;
+    }
+
+    .history-item {
+      background: #f8f9fa;
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 10px;
+      border-left: 3px solid #667eea;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+
+    .history-item:hover {
+      transform: translateX(4px);
+    }
+
+    .history-item-subject {
+      font-weight: 600;
+      color: #333;
+      font-size: 13px;
+      margin-bottom: 4px;
+    }
+
+    .history-item-time {
+      font-size: 11px;
+      color: #888;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      margin-bottom: 10px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+    }
+
+    .btn-secondary {
+      background: #f0f0f0;
+      color: #333;
+    }
+
+    .btn-secondary:hover {
+      background: #e0e0e0;
+    }
+
+    .btn-danger {
+      background: #fee;
+      color: #c00;
+    }
+
+    .btn-danger:hover {
+      background: #fcc;
+    }
+
+    .no-history {
+      text-align: center;
+      color: #888;
+      padding: 20px;
+      font-size: 13px;
+    }
+
+    .status-indicator {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-right: 6px;
+    }
+
+    .status-online {
+      background: #4caf50;
+    }
+
+    .status-offline {
+      background: #f44336;
+    }
+  </style>
+</head>
+<body>
+  <div class="popup-header">
+    <h1>✉️ Email AI Composer</h1>
+    <p>Generează emailuri cu AI</p>
+  </div>
+
+  <div class="popup-content">
+    <div class="popup-section">
+      <h3>
+        <span class="status-indicator" id="status-indicator"></span>
+        Status Backend
+      </h3>
+      <p id="status-text" style="font-size: 12px; color: #666;">Se verifică...</p>
+    </div>
+
+    <div class="popup-section">
+      <h3>📚 Istoric</h3>
+      <div class="history-list" id="history-list">
+        <div class="no-history">Se încarcă istoricul...</div>
+      </div>
+    </div>
+
+    <button class="btn btn-secondary" id="refresh-history-btn">
+      🔄 Reîmprospătează
+    </button>
+    <button class="btn btn-danger" id="clear-history-btn">
+      🗑️ Șterge istoricul
+    </button>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
