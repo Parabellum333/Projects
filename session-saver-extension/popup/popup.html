@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Session Saver</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="container">
+    <h1>📑 Session Saver</h1>
+    
+    <div class="section">
+      <h2>Salvare Sesiune Curentă</h2>
+      <input type="text" id="sessionName" placeholder="Nume sesiune (ex: Proiect A)" />
+      <button id="saveSession" class="btn btn-primary">💾 Salvează Sesiunea</button>
+    </div>
+    
+    <div class="section">
+      <h2>Sesiuni Salvate</h2>
+      <div id="sessionsList" class="sessions-list">
+        <p class="loading">Se încarcă sesiunile...</p>
+      </div>
+    </div>
+    
+    <div class="section">
+      <h2>Backup Automat</h2>
+      <div class="backup-settings">
+        <label class="checkbox-label">
+          <input type="checkbox" id="backupEnabled" />
+          Activează backup automat
+        </label>
+        <div class="backup-options">
+          <label>
+            Frecvență:
+            <select id="backupFrequency">
+              <option value="daily">Zilnic</option>
+              <option value="weekly">Săptămânal</option>
+            </select>
+          </label>
+          <label>
+            Ora:
+            <input type="time" id="backupTime" value="02:00" />
+          </label>
+        </div>
+      </div>
+    </div>
+    
+    <div class="section">
+      <h2>Export/Import</h2>
+      <div class="export-import">
+        <button id="exportSessions" class="btn btn-secondary">📤 Export JSON</button>
+        <label class="btn btn-secondary">
+          📥 Import JSON
+          <input type="file" id="importFile" accept=".json" style="display: none;" />
+        </label>
+      </div>
+    </div>
+    
+    <div class="section">
+      <button id="openDashboard" class="btn btn-link">Deschide Dashboard Complet →</button>
+    </div>
+  </div>
+  
+  <script src="popup.js"></script>
+</body>
+</html>

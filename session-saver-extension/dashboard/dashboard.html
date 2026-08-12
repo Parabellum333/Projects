@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Session Saver - Dashboard</title>
+  <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+  <div class="dashboard">
+    <header class="header">
+      <h1>📑 Session Saver Dashboard</h1>
+      <p class="subtitle">Gestionează toate sesiunile tale de tab-uri</p>
+    </header>
+
+    <main class="main-content">
+      <!-- Stats Section -->
+      <section class="stats-section">
+        <div class="stat-card">
+          <div class="stat-value" id="totalSessions">0</div>
+          <div class="stat-label">Sesiuni Totale</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="totalTabs">0</div>
+          <div class="stat-label">Tab-uri Salvate</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="autoBackups">0</div>
+          <div class="stat-label">Backup-uri Automate</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="lastBackup">-</div>
+          <div class="stat-label">Ultimul Backup</div>
+        </div>
+      </section>
+
+      <!-- Search & Filter -->
+      <section class="filter-section">
+        <input type="text" id="searchInput" placeholder="🔍 Caută sesiuni după nume..." />
+        <select id="sortSelect">
+          <option value="newest">Cele mai noi</option>
+          <option value="oldest">Cele mai vechi</option>
+          <option value="name">Nume (A-Z)</option>
+          <option value="tabs">Număr tab-uri</option>
+        </select>
+      </section>
+
+      <!-- Sessions Table -->
+      <section class="sessions-section">
+        <div class="section-header">
+          <h2>Toate Sesiunile</h2>
+          <div class="section-actions">
+            <button id="exportAllBtn" class="btn btn-secondary">📤 Export Toate</button>
+            <label class="btn btn-secondary">
+              📥 Import
+              <input type="file" id="importFile" accept=".json" style="display: none;" />
+            </label>
+            <button id="deleteAllBtn" class="btn btn-danger">🗑️ Șterge Tot</button>
+          </div>
+        </div>
+        
+        <div class="table-container">
+          <table class="sessions-table">
+            <thead>
+              <tr>
+                <th>Nume</th>
+                <th>Data/Ora</th>
+                <th>Tab-uri</th>
+                <th>Tip</th>
+                <th>Acțiuni</th>
+              </tr>
+            </thead>
+            <tbody id="sessionsTableBody">
+              <tr>
+                <td colspan="5" class="loading">Se încarcă sesiunile...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Backup Settings -->
+      <section class="backup-section">
+        <h2>⚙️ Setări Backup Automat</h2>
+        <div class="backup-form">
+          <label class="checkbox-label">
+            <input type="checkbox" id="backupEnabled" />
+            Activează backup automat
+          </label>
+          <div class="backup-options">
+            <label>
+              Frecvență:
+              <select id="backupFrequency">
+                <option value="daily">Zilnic</option>
+                <option value="weekly">Săptămânal</option>
+              </select>
+            </label>
+            <label>
+              Ora:
+              <input type="time" id="backupTime" value="02:00" />
+            </label>
+          </div>
+          <div class="backup-status" id="backupStatus">
+            Status: <span id="backupStatusText">Inactiv</span>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Modal for session details -->
+    <div id="sessionModal" class="modal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3 id="modalTitle">Detalii Sesiune</h3>
+          <button class="close-btn" id="closeModal">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div id="modalSessionInfo"></div>
+          <h4>Tab-uri în această sesiune:</h4>
+          <ul id="modalTabsList" class="tabs-list"></ul>
+        </div>
+        <div class="modal-footer">
+          <button id="modalRestoreBtn" class="btn btn-primary">🔄 Restaurează Sesiunea</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="dashboard.js"></script>
+</body>
+</html>
