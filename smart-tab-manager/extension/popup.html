@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Tab Manager</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      width: 400px;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: #333;
+      padding: 20px;
+    }
+    
+    .header {
+      text-align: center;
+      color: white;
+      margin-bottom: 20px;
+    }
+    
+    .header h1 {
+      font-size: 24px;
+      margin-bottom: 5px;
+    }
+    
+    .header p {
+      font-size: 12px;
+      opacity: 0.9;
+    }
+    
+    .stats-container {
+      background: white;
+      border-radius: 10px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+    
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 15px;
+    }
+    
+    .stat-item {
+      text-align: center;
+      padding: 15px;
+      background: #f8f9fa;
+      border-radius: 8px;
+    }
+    
+    .stat-value {
+      font-size: 28px;
+      font-weight: bold;
+      color: #667eea;
+    }
+    
+    .stat-label {
+      font-size: 12px;
+      color: #666;
+      margin-top: 5px;
+    }
+    
+    .section {
+      background: white;
+      border-radius: 10px;
+      padding: 20px;
+      margin-bottom: 15px;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+    
+    .section h2 {
+      font-size: 16px;
+      margin-bottom: 15px;
+      color: #667eea;
+    }
+    
+    .form-group {
+      margin-bottom: 15px;
+    }
+    
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      margin-bottom: 5px;
+      color: #555;
+    }
+    
+    .form-group input {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+      font-size: 14px;
+    }
+    
+    .form-group input:focus {
+      outline: none;
+      border-color: #667eea;
+    }
+    
+    .btn {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 5px;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.3s;
+      margin-bottom: 10px;
+    }
+    
+    .btn-primary {
+      background: #667eea;
+      color: white;
+    }
+    
+    .btn-primary:hover {
+      background: #5568d3;
+    }
+    
+    .btn-secondary {
+      background: #f8f9fa;
+      color: #667eea;
+      border: 1px solid #667eea;
+    }
+    
+    .btn-secondary:hover {
+      background: #667eea;
+      color: white;
+    }
+    
+    .btn-danger {
+      background: #e74c3c;
+      color: white;
+    }
+    
+    .btn-danger:hover {
+      background: #c0392b;
+    }
+    
+    .excluded-list {
+      max-height: 150px;
+      overflow-y: auto;
+      margin-top: 10px;
+    }
+    
+    .excluded-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px;
+      background: #f8f9fa;
+      border-radius: 5px;
+      margin-bottom: 5px;
+      font-size: 13px;
+    }
+    
+    .excluded-item button {
+      background: #e74c3c;
+      color: white;
+      border: none;
+      padding: 3px 8px;
+      border-radius: 3px;
+      cursor: pointer;
+      font-size: 11px;
+    }
+    
+    .memory-saved {
+      font-size: 36px;
+      color: #27ae60;
+    }
+    
+    .loading {
+      text-align: center;
+      padding: 20px;
+      color: #666;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>🎯 Smart Tab Manager</h1>
+    <p>Gestionează inteligent tab-urile cu AI</p>
+  </div>
+  
+  <div class="stats-container">
+    <div class="stats-grid">
+      <div class="stat-item">
+        <div class="stat-value" id="totalTabs">-</div>
+        <div class="stat-label">Tab-uri Totale</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-value" id="suspendedTabs">-</div>
+        <div class="stat-label">Suspendate</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-value" id="activeTabs">-</div>
+        <div class="stat-label">Active</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-value memory-saved" id="memorySaved">-</div>
+        <div class="stat-label">MB Economisiți</div>
+      </div>
+    </div>
+  </div>
+  
+  <div class="section">
+    <h2>⚙️ Setări</h2>
+    <div class="form-group">
+      <label for="suspendTime">Timp suspendare (minute):</label>
+      <input type="number" id="suspendTime" min="1" max="60" value="10">
+    </div>
+    <button class="btn btn-primary" id="saveSettings">Salvează Setările</button>
+  </div>
+  
+  <div class="section">
+    <h2>🚫 Site-uri Excluse</h2>
+    <div class="form-group">
+      <label for="newExcludedSite">Adaugă site (ex: google.com):</label>
+      <input type="text" id="newExcludedSite" placeholder="exemplu.com">
+    </div>
+    <button class="btn btn-secondary" id="addExcluded">Adaugă Site</button>
+    <div class="excluded-list" id="excludedList"></div>
+  </div>
+  
+  <div class="section">
+    <h2>🎮 Acțiuni</h2>
+    <button class="btn btn-secondary" id="wakeAll">Reactivează Toate Tab-urile</button>
+    <button class="btn btn-danger" id="suspendAll">Suspendă Toate (Manual)</button>
+    <button class="btn btn-secondary" id="resetStats">Resetează Statisticile</button>
+  </div>
+  
+  <script src="popup.js"></script>
+</body>
+</html>
