@@ -1,36 +1,75 @@
 ```
-# Dependencies
-node_modules/
-
 # Build artifacts
 dist/
 build/
-target/
+*.min.js
+*.min.css
+*.bundle.js
+
+# Dependencies
+node_modules/
 
 # Logs
 *.log
 
-# Environment variables
+# Environment
 .env
 .env.local
 *.env.*
 
-# Editor/IDE files
+# Editor/IDE
 .vscode/
 .idea/
 *.swp
 *.swo
 *.tmp
 
-# Python specific
+# OS
+.DS_Store
+Thumbs.db
+
+# Coverage
+coverage/
+htmlcov/
+.coverage
+
+# Python
 __pycache__/
 *.pyc
 *.pyo
 *.pyd
 .Python
 *.so
+*.egg-info/
+.eggs/
 
-# Compressed files
+# Java
+*.class
+*.jar
+*.war
+*.ear
+target/
+.gradle/
+build/
+
+# C/C++
+*.o
+*.obj
+*.a
+*.lib
+*.so
+*.dll
+*.exe
+*.out
+*.dylib
+*.ncb
+*.sdf
+*.suo
+*.pdb
+*.idb
+*.vcxproj.filters
+
+# Compression
 *.zip
 *.gz
 *.tar
@@ -49,19 +88,14 @@ __pycache__/
 *.Z
 *.lz
 *.lzo
-*.tar.gz
-*.tar.bz2
-*.tar.xz
-*.tar.zst
 
-# Coverage reports
-coverage/
-htmlcov/
-.coverage
-
-# Cache directories
-.cache/
-.mypy_cache/
-.pytest_cache/
-.gradle/
+# Generated files
+generated/
+.autotools
+.autoconf
+autom4te.cache
 ```
+
+Wait, let me reconsider this. Looking at the file changes, they are all source files for a Chrome extension (JavaScript, CSS, HTML, manifest, images). There are no build artifacts, dependencies, or temporary files in the change list.
+
+(empty)
