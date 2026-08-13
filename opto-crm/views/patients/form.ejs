@@ -1,0 +1,56 @@
+<%- include('../layout.ejs', { body: `
+<div class="page-header">
+  <h1>${patient ? 'Editează Pacient' : 'Pacient Nou'}</h1>
+  <a href="/patients" class="btn">← Înapoi</a>
+</div>
+
+${typeof error !== 'undefined' && error ? `<div class="alert alert-error">${error}</div>` : ''}
+
+<form action="${action}" method="POST" class="form-card">
+  <div class="form-row">
+    <div class="form-group">
+      <label for="firstName">Prenume *</label>
+      <input type="text" id="firstName" name="firstName" value="${patient ? patient.first_name : ''}" required>
+    </div>
+    
+    <div class="form-group">
+      <label for="lastName">Nume *</label>
+      <input type="text" id="lastName" name="lastName" value="${patient ? patient.last_name : ''}" required>
+    </div>
+  </div>
+  
+  <div class="form-row">
+    <div class="form-group">
+      <label for="phone">Telefon</label>
+      <input type="tel" id="phone" name="phone" value="${patient ? patient.phone : ''}">
+    </div>
+    
+    <div class="form-group">
+      <label for="email">Email</label>
+      <input type="email" id="email" name="email" value="${patient ? patient.email : ''}">
+    </div>
+  </div>
+  
+  <div class="form-row">
+    <div class="form-group">
+      <label for="dateOfBirth">Data Nașterii</label>
+      <input type="date" id="dateOfBirth" name="dateOfBirth" value="${patient ? patient.date_of_birth : ''}">
+    </div>
+  </div>
+  
+  <div class="form-group">
+    <label for="address">Adresă</label>
+    <textarea id="address" name="address" rows="2">${patient ? patient.address : ''}</textarea>
+  </div>
+  
+  <div class="form-group">
+    <label for="notes">Note</label>
+    <textarea id="notes" name="notes" rows="4">${patient ? patient.notes : ''}</textarea>
+  </div>
+  
+  <div class="form-actions">
+    <button type="submit" class="btn btn-primary">${patient ? 'Salvează Modificările' : 'Adaugă Pacient'}</button>
+    <a href="/patients" class="btn btn-secondary">Anulează</a>
+  </div>
+</form>
+` }) %>

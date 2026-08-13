@@ -1,0 +1,47 @@
+<%- include('../layout.ejs', { body: `
+<div class="page-header">
+  <h1>Abonament</h1>
+</div>
+
+<div class="subscription-card card">
+  <div class="subscription-header">
+    <h2>Plan Professional</h2>
+    <p class="price">$29<span>/lună</span></p>
+  </div>
+  
+  <ul class="features-list">
+    <li>✓ Număr nelimitat de pacienți</li>
+    <li>✓ Gestionare consultații complete</li>
+    <li>✓ Calendar programări integrat</li>
+    <li>✓ Rețete oculare imprimabile</li>
+    <li>✓ Reminder-e automate SMS/Email</li>
+    <li>✓ Dashboard cu statistici</li>
+    <li>✓ Suport tehnic dedicat</li>
+  </ul>
+  
+  ${hasSubscription ? `
+    <div class="alert alert-success">
+      ✅ Abonamentul tău este activ!
+    </div>
+    <button class="btn btn-primary" disabled>Activ</button>
+  ` : `
+    <form action="/subscription/activate" method="POST">
+      <button type="submit" class="btn btn-primary btn-large">Activează Abonamentul</button>
+    </form>
+    <p class="subscription-note">
+      Notă: Aceasta este o demonstrație. În producție, se va integra cu Stripe/PayPal pentru procesarea plăților.
+    </p>
+  `}
+</div>
+
+<style>
+.subscription-card { max-width: 500px; margin: 0 auto; text-align: center; }
+.subscription-header { border-bottom: 2px solid #3498db; padding-bottom: 20px; margin-bottom: 20px; }
+.price { font-size: 3em; color: #3498db; font-weight: bold; }
+.price span { font-size: 0.3em; color: #666; }
+.features-list { list-style: none; padding: 0; text-align: left; margin: 20px 0; }
+.features-list li { padding: 10px 0; border-bottom: 1px solid #eee; }
+.btn-large { padding: 15px 40px; font-size: 1.2em; width: 100%; }
+.subscription-note { font-size: 0.9em; color: #666; margin-top: 15px; }
+</style>
+` }) %>

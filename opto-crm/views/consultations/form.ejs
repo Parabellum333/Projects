@@ -1,0 +1,110 @@
+<%- include('../layout.ejs', { body: `
+<div class="page-header">
+  <h1>${consultation ? 'Editează Consultație' : 'Consultație Nouă'}</h1>
+  <a href="/consultations" class="btn">← Înapoi</a>
+</div>
+
+${typeof error !== 'undefined' && error ? `<div class="alert alert-error">${error}</div>` : ''}
+
+<form action="${action}" method="POST" class="form-card">
+  <div class="form-group">
+    <label for="patientId">Pacient *</label>
+    <select id="patientId" name="patientId" required>
+      <option value="">Selectează pacient...</option>
+      ${patients.map(p => `
+        <option value="${p.id}" ${consultation && consultation.patient_id === p.id ? 'selected' : ''}>
+          ${p.first_name} ${p.last_name}
+        </option>
+      `).join('')}
+    </select>
+  </div>
+  
+  <div class="form-row">
+    <div class="form-group">
+      <label for="consultationDate">Data Consultației *</label>
+      <input type="date" id="consultationDate" name="consultationDate" 
+             value="${consultation ? consultation.consultation_date.split('T')[0] : new Date().toISOString().split('T')[0]}" required>
+    </div>
+  </div>
+  
+  <h3>Acuitate Vizuală</h3>
+  <div class="form-row">
+    <div class="form-group">
+      <label for="visualAcuityOd">OD (Ochiul Drept)</label>
+      <input type="text" id="visualAcuityOd" name="visualAcuityOd" 
+             value="${consultation ? consultation.visual_acuity_od : ''}" placeholder="ex: 1.0">
+    </div>
+    <div class="form-group">
+      <label for="visualAcuityOs">OS (Ochiul Stâng)</label>
+      <input type="text" id="visualAcuityOs" name="visualAcuityOs" 
+             value="${consultation ? consultation.visual_acuity_os : ''}" placeholder="ex: 0.8">
+    </div>
+  </div>
+  
+  <h3>Ref racție</h3>
+  <div class="form-row">
+    <div class="form-group">
+      <label for="sphereOd">Sferă OD</label>
+      <input type="text" id="sphereOd" name="sphereOd" 
+             value="${consultation ? consultation.sphere_od : ''}" placeholder="ex: -2.50">
+    </div>
+    <div class="form-group">
+      <label for="sphereOs">Sferă OS</label>
+      <input type="text" id="sphereOs" name="sphereOs" 
+             value="${consultation ? consultation.sphere_os : ''}" placeholder="ex: -2.00">
+    </div>
+  </div>
+  
+  <div class="form-row">
+    <div class="form-group">
+      <label for="cylinderOd">Cilindru OD</label>
+      <input type="text" id="cylinderOd" name="cylinderOd" 
+             value="${consultation ? consultation.cylinder_od : ''}" placeholder="ex: -0.75">
+    </div>
+    <div class="form-group">
+      <label for="cylinderOs">Cilindru OS</label>
+      <input type="text" id="cylinderOs" name="cylinderOs" 
+             value="${consultation ? consultation.cylinder_os : ''}" placeholder="ex: -0.50">
+    </div>
+  </div>
+  
+  <div class="form-row">
+    <div class="form-group">
+      <label for="axisOd">Ax OD (grade)</label>
+      <input type="number" id="axisOd" name="axisOd" min="0" max="180"
+             value="${consultation ? consultation.axis_od : ''}" placeholder="ex: 90">
+    </div>
+    <div class="form-group">
+      <label for="axisOs">Ax OS (grade)</label>
+      <input type="number" id="axisOs" name="axisOs" min="0" max="180"
+             value="${consultation ? consultation.axis_os : ''}" placeholder="ex: 85">
+    </div>
+  </div>
+  
+  <div class="form-group">
+    <label for="pupillaryDistance">Distanță Pupilară (mm)</label>
+    <input type="text" id="pupillaryDistance" name="pupillaryDistance" 
+           value="${consultation ? consultation.pupillary_distance : ''}" placeholder="ex: 62/60">
+  </div>
+  
+  <div class="form-group">
+    <label for="diagnosis">Diagnostic</label>
+    <textarea id="diagnosis" name="diagnosis" rows="2">${consultation ? consultation.diagnosis : ''}</textarea>
+  </div>
+  
+  <div class="form-group">
+    <label for="recommendations">Recomandări</label>
+    <textarea id="recommendations" name="recommendations" rows="3">${consultation ? consultation.recommendations : ''}</textarea>
+  </div>
+  
+  <div class="form-group">
+    <label for="notes">Note Adiționale</label>
+    <textarea id="notes" name="notes" rows="3">${consultation ? consultation.notes : ''}</textarea>
+  </div>
+  
+  <div class="form-actions">
+    <button type="submit" class="btn btn-primary">${consultation ? 'Salvează Modificările' : 'Salvează Consultația'}</button>
+    <a href="/consultations" class="btn btn-secondary">Anulează</a>
+  </div>
+</form>
+` }) %>
