@@ -1,0 +1,112 @@
+<%- include('layout.ejs', { body: `
+<div class="dashboard">
+  <h1>Dashboard</h1>
+  
+  <div class="stats-grid">
+    <div class="stat-card">
+      <h3>Total Pacienți</h3>
+      <p class="stat-number">${stats.totalPatients}</p>
+    </div>
+    
+    <div class="stat-card">
+      <h3>Total Consultații</h3>
+      <p class="stat-number">${stats.totalConsultations}</p>
+    </div>
+    
+    <div class="stat-card">
+      <h3>Programări Lunare</h3>
+      <p class="stat-number">${stats.monthlyAppointments}</p>
+    </div>
+    
+    <div class="stat-card">
+      <h3>Programări Viitoare</h3>
+      <p class="stat-number">${stats.upcomingAppointments}</p>
+    </div>
+  </div>
+  
+  <div class="dashboard-grid">
+    <div class="dashboard-section">
+      <h2>Ultimele Consultații</h2>
+      ${recentConsultations.length > 0 ? `
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Pacient</th>
+              <th>Data</th>
+              <th>Diagnostic</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${recentConsultations.map(c => `
+              <tr>
+                <td>${c.first_name} ${c.last_name}</td>
+                <td>${new Date(c.consultation_date).toLocaleDateString('ro-RO')}</td>
+                <td>${c.diagnosis || '-'}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      ` : '<p>Nu există consultații recente.</p>'}
+    </div>
+    
+    <div class="dashboard-section">
+      <h2>Programări Recente</h2>
+      ${recentAppointments.length > 0 ? `
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Pacient</th>
+              <th>Data</th>
+              <th>Ora</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${recentAppointments.map(a => `
+              <tr>
+                <td>${a.first_name} ${a.last_name}</td>
+                <td>${new Date(a.appointment_date).toLocaleDateString('ro-RO')}</td>
+                <td>${a.appointment_time}</td>
+                <td><span class="badge badge-${a.status}">${a.status}</span></td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      ` : '<p>Nu există programări recente.</p>'}
+    </div>
+  </div>
+  
+  ${sixMonthReminders.length > 0 ? `
+    <div class="dashboard-section">
+      <h2>🔔 Reminder 6 Luni - Pacienți de contactat</h2>
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Pacient</th>
+            <th>Telefon</th>
+            <th>Ultima Consultație</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${sixMonthReminders.map(p => `
+            <tr>
+              <td>${p.first_name} ${p.last_name}</td>
+              <td>${p.phone || '-'}</td>
+              <td>${new Date(p.last_consultation).toLocaleDateString('ro-RO')}</td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    </div>
+  ` : ''}
+  
+  <div class="quick-actions">
+    <h2>Acțiuni Rapide</h2>
+    <div class="action-buttons">
+      <a href="/patients/new" class="btn btn-primary">➕ Pacient Nou</a>
+      <a href="/appointments/new" class="btn btn-primary">📅 Programare Nouă</a>
+      <a href="/consultations/new" class="btn btn-primary">📝 Consultație Nouă</a>
+    </div>
+  </div>
+</div>
+` }) %>

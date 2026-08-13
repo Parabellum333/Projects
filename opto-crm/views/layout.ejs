@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= typeof title !== 'undefined' ? title + ' - ' : '' %>OptoCRM</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <% if (typeof requireAuth === 'undefined' || requireAuth !== false) { %>
+    <nav class="navbar">
+      <div class="container">
+        <a href="/dashboard" class="brand">👁️ OptoCRM</a>
+        <ul class="nav-links">
+          <li><a href="/dashboard">Dashboard</a></li>
+          <li><a href="/patients">Pacienți</a></li>
+          <li><a href="/appointments">Programări</a></li>
+          <li><a href="/consultations">Consultații</a></li>
+          <li><a href="/subscription">Abonament</a></li>
+          <li><a href="/auth/logout" class="logout">Logout</a></li>
+        </ul>
+      </div>
+    </nav>
+  <% } %>
+
+  <main class="container">
+    <%- body %>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>&copy; <%= new Date().getFullYear() %> OptoCRM. Toate drepturile rezervate.</p>
+    </div>
+  </footer>
+</body>
+</html>
