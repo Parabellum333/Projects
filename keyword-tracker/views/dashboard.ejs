@@ -1,0 +1,100 @@
+<%- include('../layouts/main.ejs', { title: 'Dashboard', body: `
+<div class="dashboard">
+  <div class="dashboard-header">
+    <h1>Dashboard Keyword-uri</h1>
+    
+    <% if (typeof success !== 'undefined' && success) { %>
+      <div class="alert alert-success"><%= success %></div>
+    <% } %>
+    
+    <% if (typeof error !== 'undefined' && error) { %>
+      <div class="alert alert-error"><%= error %></div>
+    <% } %>
+  </div>
+
+  <div class="stats-cards">
+    <div class="stat-card">
+      <div class="stat-value"><%= keywords.length %></div>
+      <div class="stat-label">Keyword-uri</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value"><%= avgPosition !== null ? avgPosition : '-' %></div>
+      <div class="stat-label">Poziție Medie</div>
+    </div>
+  </div>
+
+  <div class="add-keyword-section">
+    <div class="card">
+      <h2>Adaugă Cuvinte Cheie Noi</h2>
+      <form action="/dashboard/keywords/add" method="POST" class="keyword-form">
+        <textarea 
+          name="keywords" 
+          placeholder="Introdu 5-10 cuvinte cheie (separate prin virgulă sau pe rânduri noi)"
+          rows="4"
+          required
+        ></textarea>
+        <button type="submit" class="btn btn-primary">Adaugă Keyword-uri</button>
+      </form>
+      <p class="hint">Maxim 10 cuvinte cheie în total</p>
+    </div>
+  </div>
+
+  <div class="actions-bar">
+    <form action="/dashboard/keywords/check-all" method="POST">
+      <button type="submit" class="btn btn-secondary">
+        🔄 Verifică Toate Pozițiile
+      </button>
+    </form>
+  </div>
+
+  <div class="keywords-table card">
+    <h2>Lista Keyword-uri</h2>
+    
+    <% if (keywords.length === 0) { %>
+      <p class="empty-state">Nu ai adăugat încă niciun cuvânt cheie.</p>
+    <% } else { %>
+      <table>
+        <thead>
+          <tr>
+            <th>Keyword</th>
+            <th>Locație</th>
+            <th>Poziție</th>
+            <th>Ultima Verificare</th>
+            <th>Acțiuni</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% keywords.forEach(keyword => { %>
+            <tr>
+              <td><strong><%= keyword.keyword %></strong></td>
+              <td><%= keyword.location %></td>
+              <td>
+                <% if (keyword.latest_position) { %>
+                  <span class="position-badge position-<%= keyword.latest_position <= 3 ? 'top' : keyword.latest_position <= 10 ? 'good' : 'normal' %>">
+                    #<%= keyword.latest_position %>
+                  </span>
+                <% } else { %>
+                  <span class="position-badge position-pending">Neverificat</span>
+                <% } %>
+              </td>
+              <td>
+                <%= keyword.last_checked ? new Date(keyword.last_checked).toLocaleDateString('ro-RO') : '-' %>
+              </td>
+              <td class="actions">
+                <a href="/dashboard/keywords/<%= keyword.id %>/history" class="btn btn-sm">
+                  📈 Istoric
+                </a>
+                <form action="/dashboard/keywords/<%= keyword.id %>/delete" method="POST" style="display:inline;">
+                  <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Ești sigur?')">
+                    🗑️ Șterge
+                  </button>
+                </form>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    <% } %>
+  </div>
+</div>
+` }) %>
