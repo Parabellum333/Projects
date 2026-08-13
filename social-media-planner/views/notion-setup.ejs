@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Conectează Notion - Social Media Planner</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="navbar navbar-dashboard">
+    <div class="container">
+      <div class="navbar-brand">
+        <h2>📱 Social Media Planner</h2>
+      </div>
+      <div class="navbar-menu">
+        <a href="/dashboard">Dashboard</a>
+        <a href="/dashboard/calendar">Calendar</a>
+        <a href="/dashboard/posts/new">Postare Nouă</a>
+        <a href="/dashboard/integrations">Integrări</a>
+        <a href="/auth/logout" class="btn btn-outline">Logout</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="form-page">
+    <div class="container">
+      <h1>Conectează Notion</h1>
+
+      <% if (error) { %>
+        <div class="alert alert-error"><%= error %></div>
+      <% } %>
+
+      <div class="notion-instructions">
+        <h3>Instrucțiuni de conectare:</h3>
+        <ol>
+          <li>Accesează <a href="https://www.notion.so/my-integrations" target="_blank">https://www.notion.so/my-integrations</a></li>
+          <li>Click pe "+ New integration" pentru a crea o integrare nouă</li>
+          <li>Dă un nume integrării (ex: "Social Media Planner")</li>
+          <li>Selectează workspace-ul tău</li>
+          <li>Click pe "Submit"</li>
+          <li>Copiază "Internal Integration Token" (începe cu secret_...)</li>
+          <li>Deschide baza de date din Notion unde vrei să salvezi postările</li>
+          <li>Click pe "..." → "Connections" → "Connect to your integration"</li>
+          <li>Selectează integrarea creată anterior</li>
+          <li>Copiază Database ID din URL-ul bazei de date</li>
+        </ol>
+      </div>
+
+      <form action="/dashboard/integrations/notion/connect" method="POST" class="notion-form">
+        <div class="form-group">
+          <label for="access_token">Internal Integration Token *</label>
+          <input type="password" id="access_token" name="access_token" required placeholder="secret_xxxxxxxxxxxxxx">
+          <small>Token-ul începe cu "secret_"</small>
+        </div>
+
+        <div class="form-group">
+          <label for="workspace_id">Database ID (opțional)</label>
+          <input type="text" id="workspace_id" name="workspace_id" placeholder="xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx">
+          <small>ID-ul bazei de date din Notion (32 caractere)</small>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Conectează Notion</button>
+          <a href="/dashboard/integrations" class="btn btn-outline">Anulează</a>
+        </div>
+      </form>
+    </div>
+  </main>
+</body>
+</html>
