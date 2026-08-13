@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= action === 'add' ? 'Adaugă' : 'Editează' %> Factură - Bill Reminder</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <%- include('../partials/header') %>
+
+  <main class="container">
+    <div class="form-container">
+      <h1><%= action === 'add' ? 'Adaugă Factură Nouă' : 'Editează Factura' %></h1>
+
+      <% if (error) { %>
+        <div class="alert alert-error"><%= error %></div>
+      <% } %>
+
+      <form action="<%= action === 'add' ? '/dashboard/bills/add' : '/dashboard/bills/' + bill.id + '/update' %>" method="POST" class="bill-form">
+        <div class="form-group">
+          <label for="title">Titlu Factură*</label>
+          <input type="text" id="title" name="title" required 
+                 value="<%= bill ? bill.title : '' %>" 
+                 placeholder="Ex: Factură Electricitate">
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="amount">Sumă*</label>
+            <input type="number" id="amount" name="amount" step="0.01" required 
+                   value="<%= bill ? bill.amount : '' %>" 
+                   placeholder="0.00">
+          </div>
+
+          <div class="form-group">
+            <label for="currency">Monedă*</label>
+            <select id="currency" name="currency" required>
+              <option value="USD" <%= bill && bill.currency === 'USD' ? 'selected' : '' %>>USD</option>
+              <option value="EUR" <%= bill && bill.currency === 'EUR' ? 'selected' : '' %>>EUR</option>
+              <option value="RON" <%= bill && bill.currency === 'RON' ? 'selected' : '' %>>RON</option>
+              <option value="GBP" <%= bill && bill.currency === 'GBP' ? 'selected' : '' %>>GBP</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="due_date">Data Scadență*</label>
+          <input type="date" id="due_date" name="due_date" required 
+                 value="<%= bill ? new Date(bill.due_date).toISOString().split('T')[0] : '' %>">
+        </div>
+
+        <div class="form-group">
+          <label for="payment_method">Metodă Plată*</label>
+          <select id="payment_method" name="payment_method" required>
+            <option value="manual" <%= bill && bill.payment_method === 'manual' ? 'selected' : '' %>>Manual</option>
+            <option value="stripe" <%= bill && bill.payment_method === 'stripe' ? 'selected' : '' %>>Stripe</option>
+            <option value="paypal" <%= bill && bill.payment_method === 'paypal' ? 'selected' : '' %>>PayPal</option>
+          </select>
+          <small>Alege Stripe sau PayPal pentru link de plată automat, sau Manual pentru plăți offline.</small>
+        </div>
+
+        <div class="form-group">
+          <label for="notes">Note</label>
+          <textarea id="notes" name="notes" rows="4" 
+                    placeholder="Note adiționale despre această factură..."><%= bill && bill.notes ? bill.notes : '' %></textarea>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary"><%= action === 'add' ? 'Adaugă Factură' : 'Salvează Modificările' %></button>
+          <a href="/dashboard/bills" class="btn btn-secondary">Anulează</a>
+        </div>
+      </form>
+    </div>
+  </main>
+</body>
+</html>

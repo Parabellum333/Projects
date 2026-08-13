@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard - Bill Reminder</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <%- include('../partials/header') %>
+
+  <main class="container">
+    <div class="dashboard-header">
+      <h1>Bun venit, <%= user.userName || 'User' %>!</h1>
+      <a href="/dashboard/bills/add" class="btn btn-primary">+ Adaugă Factură</a>
+    </div>
+
+    <% if (error) { %>
+      <div class="alert alert-error"><%= error %></div>
+    <% } %>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-value"><%= stats.total %></div>
+        <div class="stat-label">Total Facturi</div>
+      </div>
+      <div class="stat-card stat-pending">
+        <div class="stat-value"><%= stats.pending %></div>
+        <div class="stat-label">În Așteptare</div>
+      </div>
+      <div class="stat-card stat-paid">
+        <div class="stat-value"><%= stats.paid %></div>
+        <div class="stat-label">Plătite</div>
+      </div>
+      <div class="stat-card stat-overdue">
+        <div class="stat-value"><%= stats.overdue %></div>
+        <div class="stat-label">Restante</div>
+      </div>
+    </div>
+
+    <section class="bills-section">
+      <div class="section-header">
+        <h2>Facturi Recente</h2>
+        <a href="/dashboard/bills" class="btn btn-secondary">Vezi Toate</a>
+      </div>
+
+      <% if (bills && bills.length > 0) { %>
+        <table class="bills-table">
+          <thead>
+            <tr>
+              <th>Titlu</th>
+              <th>Suma</th>
+              <th>Scadență</th>
+              <th>Status</th>
+              <th>Metodă</th>
+              <th>Acțiuni</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% bills.slice(0, 5).forEach(bill => { %>
+              <tr>
+                <td><%= bill.title %></td>
+                <td><%= bill.amount %> <%= bill.currency %></td>
+                <td><%= new Date(bill.due_date).toLocaleDateString('ro-RO') %></td>
+                <td>
+                  <span class="status-badge status-<%= bill.status %>">
+                    <%= bill.status %>
+                  </span>
+                </td>
+                <td><%= bill.payment_method %></td>
+                <td>
+                  <div class="actions">
+                    <a href="/dashboard/bills/<%= bill.id %>/edit" class="btn-sm">Edit</a>
+                    <% if (bill.payment_link && bill.status !== 'paid') { %>
+                      <a href="<%= bill.payment_link %>" target="_blank" class="btn-sm btn-primary">Plătește</a>
+                    <% } %>
+                  </div>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      <% } else { %>
+        <div class="empty-state">
+          <p>Nu ai facturi încă. Adaugă prima factură!</p>
+          <a href="/dashboard/bills/add" class="btn btn-primary">Adaugă Factură</a>
+        </div>
+      <% } %>
+    </section>
+  </main>
+</body>
+</html>
