@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Înregistrare - Meeting Summarizer AI</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <%- include('partials/header') %>
+
+  <main class="auth-container">
+    <div class="auth-card">
+      <h1>Creează Cont</h1>
+      
+      <% if (typeof error !== 'undefined' && error) { %>
+        <div class="alert alert-error"><%= error %></div>
+      <% } %>
+      
+      <% if (typeof success !== 'undefined' && success) { %>
+        <div class="alert alert-success"><%= success %></div>
+      <% } %>
+
+      <form method="POST" action="/register" class="auth-form">
+        <div class="form-group">
+          <label for="name">Nume Complet</label>
+          <input type="text" id="name" name="name" required placeholder="Ion Popescu">
+        </div>
+
+        <div class="form-group">
+          <label for="email">Email</label>
+          <input type="email" id="email" name="email" required placeholder="ion@exemplu.ro">
+        </div>
+
+        <div class="form-group">
+          <label for="password">Parolă</label>
+          <input type="password" id="password" name="password" required minlength="6" placeholder="Minim 6 caractere">
+        </div>
+
+        <div class="form-group">
+          <label for="confirmPassword">Confirmă Parola</label>
+          <input type="password" id="confirmPassword" name="confirmPassword" required minlength="6">
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block">Creează Cont</button>
+      </form>
+
+      <p class="auth-footer">
+        Ai deja cont? <a href="/login">Autentifică-te</a>
+      </p>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>&copy; 2024 Meeting Summarizer AI. Toate drepturile rezervate.</p>
+    </div>
+  </footer>
+
+  <script src="/js/main.js"></script>
+</body>
+</html>
