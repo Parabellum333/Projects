@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Web Component Inspector DevTools</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      padding: 16px;
+      background: #f5f7fa;
+      color: #333;
+    }
+    h1 {
+      font-size: 18px;
+      margin-bottom: 12px;
+    }
+    .panel {
+      background: white;
+      border-radius: 8px;
+      padding: 16px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    button {
+      padding: 8px 16px;
+      background: #3498db;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    button:hover {
+      background: #2980b9;
+    }
+    #component-tree {
+      margin-top: 16px;
+      max-height: 400px;
+      overflow-y: auto;
+    }
+    .tree-item {
+      padding: 8px;
+      border-bottom: 1px solid #e1e4e8;
+      cursor: pointer;
+    }
+    .tree-item:hover {
+      background: #f0f0f0;
+    }
+  </style>
+</head>
+<body>
+  <div class="panel">
+    <h1>🔍 Web Component Inspector</h1>
+    <button id="scan-components">Scan for Components</button>
+    <div id="component-tree"></div>
+  </div>
+  <script src="src/devtools.js"></script>
+</body>
+</html>

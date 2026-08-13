@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Web Component Inspector</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🔍 Web Component Inspector</h1>
+      <p class="subtitle">Inspect components without coding knowledge</p>
+    </header>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="inspector">Inspector</button>
+      <button class="tab-btn" data-tab="history">History</button>
+      <button class="tab-btn" data-tab="settings">Settings</button>
+    </div>
+
+    <!-- Inspector Tab -->
+    <div id="inspector-tab" class="tab-content active">
+      <div class="action-buttons">
+        <button id="select-element-btn" class="btn btn-primary">
+          🎯 Select Element (Alt+Shift+Click)
+        </button>
+        <button id="refresh-btn" class="btn btn-secondary">
+          🔄 Refresh
+        </button>
+      </div>
+
+      <div id="component-info" class="panel">
+        <div class="panel-header">
+          <h3>Component Details</h3>
+          <span id="framework-badge" class="badge">Unknown</span>
+        </div>
+        
+        <div id="no-selection" class="empty-state">
+          <p>No component selected</p>
+          <p class="hint">Click "Select Element" and then click on a component</p>
+        </div>
+
+        <div id="selection-details" style="display: none;">
+          <div class="info-row">
+            <label>Tag:</label>
+            <span id="tag-name"></span>
+          </div>
+          <div class="info-row">
+            <label>Selector:</label>
+            <code id="selector"></code>
+          </div>
+
+          <div class="section">
+            <h4>Props <button id="edit-props-btn" class="btn-small">✏️ Edit</button></h4>
+            <div id="props-container" class="data-container"></div>
+          </div>
+
+          <div class="section">
+            <h4>State</h4>
+            <div id="state-container" class="data-container"></div>
+          </div>
+
+          <div class="section">
+            <h4>Events</h4>
+            <div id="events-container" class="data-container"></div>
+          </div>
+
+          <div class="section">
+            <h4>Attributes</h4>
+            <div id="attributes-container" class="data-container"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Props Editor Modal -->
+      <div id="props-editor-modal" class="modal" style="display: none;">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h3>Edit Props</h3>
+            <button id="close-modal-btn" class="close-btn">&times;</button>
+          </div>
+          <div id="props-editor-form"></div>
+          <div class="modal-footer">
+            <button id="save-props-btn" class="btn btn-primary">Save Changes</button>
+            <button id="cancel-props-btn" class="btn btn-secondary">Cancel</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- History Tab -->
+    <div id="history-tab" class="tab-content">
+      <div class="action-buttons">
+        <button id="clear-history-btn" class="btn btn-danger">
+          🗑️ Clear History
+        </button>
+      </div>
+      <div id="history-list" class="history-list">
+        <div class="empty-state">
+          <p>No inspection history yet</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Settings Tab -->
+    <div id="settings-tab" class="tab-content">
+      <div class="settings-group">
+        <h3>General Settings</h3>
+        
+        <div class="setting-row">
+          <label for="auto-highlight">Auto-highlight on selection</label>
+          <input type="checkbox" id="auto-highlight" checked>
+        </div>
+
+        <div class="setting-row">
+          <label for="max-history">Max history items</label>
+          <input type="number" id="max-history" value="50" min="10" max="200">
+        </div>
+
+        <div class="setting-row">
+          <label for="keyboard-shortcut">Keyboard shortcut</label>
+          <input type="text" id="keyboard-shortcut" value="Alt+Shift+Click" readonly>
+        </div>
+      </div>
+
+      <div class="settings-group">
+        <h3>About</h3>
+        <p class="about-text">
+          <strong>Version:</strong> 1.0.0<br>
+          <strong>Framework Support:</strong> React, Vue, Web Components<br>
+          <strong>Features:</strong> Real-time props editing, inspection history
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
