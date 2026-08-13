@@ -1,33 +1,36 @@
+```
 # Build artifacts
+*.js.map
+*.min.js
+*.min.css
 dist/
 build/
-*.o
-*.obj
-*.out
 
 # Dependencies
 node_modules/
-vendor/
-
-# Editor/IDE files
-.vscode/
-.idea/
-*.swp
-*.swo
-*.tmp
 
 # Logs
 *.log
 
-# Coverage reports
-coverage/
-htmlcov/
-.coverage
-
-# Environment files
+# Environment
 .env
 .env.local
 *.env.*
+
+# Editors
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS generated files
+.DS_Store
+Thumbs.db
+
+# Coverage reports
+coverage/
+htmlcov/
+*.coverage
 
 # Python specific
 __pycache__/
@@ -36,8 +39,9 @@ __pycache__/
 *.pyd
 .Python
 *.so
-*.egg-info/
-.eggs/
+.coverage*
+.pytest_cache/
+.mypy_cache/
 
 # Compressed files
 *.zip
@@ -58,7 +62,4 @@ __pycache__/
 *.Z
 *.lz
 *.lzo
-*.tar.gz
-*.tar.bz2
-*.tar.xz
-*.tar.zst
+```
