@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Environment Switcher</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🔄 Environment Switcher</h1>
+      <p class="subtitle">Comută între medii rapid</p>
+    </header>
+
+    <section class="current-env" id="currentEnvSection">
+      <h2>Mediul Curent</h2>
+      <div class="env-info">
+        <span class="env-badge" id="envBadge">-</span>
+        <span class="project-name" id="projectName">-</span>
+      </div>
+      <div class="url-display" id="currentUrl" title="">
+        -
+      </div>
+    </section>
+
+    <section class="quick-switch">
+      <h2>Comutare Rapidă</h2>
+      <div class="button-group" id="quickSwitchButtons">
+        <button class="btn btn-dev" data-env="development">Development</button>
+        <button class="btn btn-staging" data-env="staging">Staging</button>
+        <button class="btn btn-preview" data-env="preview">Preview</button>
+        <button class="btn btn-prod" data-env="production">Production</button>
+      </div>
+    </section>
+
+    <section class="manage-envs">
+      <h2>Gestionează Mediile</h2>
+      <div class="form-group">
+        <label for="projectNameInput">Nume Proiect:</label>
+        <input type="text" id="projectNameInput" placeholder="ex: localhost:3000 sau myapp">
+      </div>
+      
+      <div class="form-group">
+        <label for="envNameInput">Nume Mediu:</label>
+        <input type="text" id="envNameInput" placeholder="ex: production, staging, preview">
+      </div>
+      
+      <div class="form-group">
+        <label for="urlInput">URL:</label>
+        <input type="url" id="urlInput" placeholder="https://example.com">
+      </div>
+      
+      <button class="btn btn-add" id="addEnvBtn">Adaugă Mediu</button>
+      
+      <div class="env-list" id="envList">
+        <!-- Lista de medii va fi populată dinamic -->
+      </div>
+    </section>
+
+    <footer>
+      <button class="btn btn-clear" id="clearAllBtn">Șterge Toate Configurațiile</button>
+    </footer>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
