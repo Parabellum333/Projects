@@ -15,15 +15,20 @@ coverage/
 htmlcov/
 .coverage
 
-# IDE files
+# IDE specific
 .vscode/
 .idea/
 *.swp
 *.swo
 
-# OS files
+# OS specific
 .DS_Store
 Thumbs.db
+
+# Build outputs
+dist/
+build/
+target/
 
 # Python cache
 __pycache__/
@@ -31,16 +36,18 @@ __pycache__/
 *.pyo
 *.pyd
 
-# Build outputs
-dist/
-build/
-target/
-
 # Temporary files
 *.tmp
 *.temp
 
-# Virtual environments
-venv/
-.venv/
+# Package manager
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Testing
+.mypy_cache/
+.pytest_cache/
+.nyc_output/
+coverage.xml
 ```

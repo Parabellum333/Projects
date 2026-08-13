@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Toate Facturile - Bill Reminder</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <%- include('../partials/header') %>
+
+  <main class="container">
+    <div class="dashboard-header">
+      <h1>Toate Facturile</h1>
+      <a href="/dashboard/bills/add" class="btn btn-primary">+ Adaugă Factură</a>
+    </div>
+
+    <div class="filters">
+      <a href="/dashboard/bills?filter=all" class="filter-btn <%= filter === 'all' ? 'active' : '' %>">Toate</a>
+      <a href="/dashboard/bills?filter=pending" class="filter-btn <%= filter === 'pending' ? 'active' : '' %>">În Așteptare</a>
+      <a href="/dashboard/bills?filter=paid" class="filter-btn <%= filter === 'paid' ? 'active' : '' %>">Plătite</a>
+      <a href="/dashboard/bills?filter=overdue" class="filter-btn <%= filter === 'overdue' ? 'active' : '' %>">Restante</a>
+    </div>
+
+    <% if (bills && bills.length > 0) { %>
+      <table class="bills-table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Titlu</th>
+            <th>Suma</th>
+            <th>Scadență</th>
+            <th>Status</th>
+            <th>Metodă</th>
+            <th>Acțiuni</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% bills.forEach(bill => { %>
+            <tr>
+              <td>#<%= bill.id %></td>
+              <td><%= bill.title %></td>
+              <td><%= bill.amount %> <%= bill.currency %></td>
+              <td><%= new Date(bill.due_date).toLocaleDateString('ro-RO') %></td>
+              <td>
+                <span class="status-badge status-<%= bill.status %>">
+                  <%= bill.status %>
+                </span>
+              </td>
+              <td><%= bill.payment_method %></td>
+              <td>
+                <div class="actions">
+                  <a href="/dashboard/bills/<%= bill.id %>/edit" class="btn-sm">Edit</a>
+                  <button onclick="markAsPaid(<%= bill.id %>)" class="btn-sm btn-success">Mark Paid</button>
+                  <% if (bill.payment_link && bill.status !== 'paid') { %>
+                    <a href="<%= bill.payment_link %>" target="_blank" class="btn-sm btn-primary">Plătește</a>
+                  <% } else { %>
+                    <button onclick="generatePaymentLink(<%= bill.id %>)" class="btn-sm btn-secondary">Link Plată</button>
+                  <% } %>
+                  <button onclick="deleteBill(<%= bill.id %>)" class="btn-sm btn-danger">Șterge</button>
+                </div>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+
+      <div class="export-section">
+        <a href="/dashboard/export/csv" class="btn btn-secondary">📥 Export CSV</a>
+      </div>
+    <% } else { %>
+      <div class="empty-state">
+        <p>Nu ai facturi încă.</p>
+        <a href="/dashboard/bills/add" class="btn btn-primary">Adaugă Prima Factură</a>
+      </div>
+    <% } %>
+  </main>
+
+  <script>
+    async function markAsPaid(billId) {
+      if (!confirm('Marchezi această factură ca plătită?')) return;
+      
+      const res = await fetch(`/dashboard/bills/${billId}/mark-paid`, { method: 'POST' });
+      const data = await res.json();
+      
+      if (data.success) {
+        location.reload();
+      } else {
+        alert('Eroare: ' + data.error);
+      }
+    }
+
+    async function generatePaymentLink(billId) {
+      const res = await fetch(`/dashboard/bills/${billId}/payment-link`);
+      const data = await res.json();
+      
+      if (data.success) {
+        window.open(data.url, '_blank');
+      } else {
+        alert('Eroare: ' + data.error);
+      }
+    }
+
+    async function deleteBill(billId) {
+      if (!confirm('Ești sigur că vrei să ștergi această factură?')) return;
+      
+      const res = await fetch(`/dashboard/bills/${billId}`, { method: 'DELETE' });
+      const data = await res.json();
+      
+      if (data.success) {
+        location.reload();
+      } else {
+        alert('Eroare: ' + data.error);
+      }
+    }
+  </script>
+</body>
+</html>
