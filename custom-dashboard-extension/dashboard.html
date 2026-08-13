@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Personalizat</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div id="app">
+        <!-- Header cu salut și timp -->
+        <header class="header">
+            <div class="greeting">
+                <h1 id="greeting-text">Bună ziua!</h1>
+                <p id="current-date"></p>
+            </div>
+            <div class="clock">
+                <h2 id="clock-time">00:00</h2>
+            </div>
+            <button id="settings-btn" class="settings-btn" title="Setări">⚙️</button>
+        </header>
+
+        <!-- Container principal pentru widget-uri -->
+        <main class="dashboard-container" id="dashboard-container">
+            <!-- Widget Vreme -->
+            <div class="widget weather-widget" data-widget="weather">
+                <div class="widget-header">
+                    <h3>🌤️ Vremea</h3>
+                    <button class="widget-close" data-widget="weather">×</button>
+                </div>
+                <div class="widget-content">
+                    <div class="weather-info">
+                        <div class="weather-temp" id="weather-temp">--°C</div>
+                        <div class="weather-desc" id="weather-desc">Se încarcă...</div>
+                        <div class="weather-location" id="weather-location">Locație</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Widget Link-uri Rapide -->
+            <div class="widget quicklinks-widget" data-widget="quicklinks">
+                <div class="widget-header">
+                    <h3>🔗 Link-uri Rapide</h3>
+                    <button class="widget-close" data-widget="quicklinks">×</button>
+                </div>
+                <div class="widget-content">
+                    <div class="quicklinks-grid" id="quicklinks-container">
+                        <!-- Link-urile vor fi adăugate dinamic -->
+                    </div>
+                    <button id="add-link-btn" class="add-link-btn">+ Adaugă Link</button>
+                </div>
+            </div>
+
+            <!-- Widget Calendar -->
+            <div class="widget calendar-widget" data-widget="calendar">
+                <div class="widget-header">
+                    <h3>📅 Calendar</h3>
+                    <button class="widget-close" data-widget="calendar">×</button>
+                </div>
+                <div class="widget-content">
+                    <div class="calendar-view" id="calendar-view">
+                        <div class="calendar-header">
+                            <button id="prev-month">&lt;</button>
+                            <span id="calendar-month-year"></span>
+                            <button id="next-month">&gt;</button>
+                        </div>
+                        <div class="calendar-days">
+                            <span>Dum</span>
+                            <span>Lun</span>
+                            <span>Mar</span>
+                            <span>Mie</span>
+                            <span>Joi</span>
+                            <span>Vin</span>
+                            <span>Sâm</span>
+                        </div>
+                        <div class="calendar-dates" id="calendar-dates"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Widget Notificări -->
+            <div class="widget notifications-widget" data-widget="notifications">
+                <div class="widget-header">
+                    <h3>🔔 Notificări</h3>
+                    <button class="widget-close" data-widget="notifications">×</button>
+                </div>
+                <div class="widget-content">
+                    <div class="notifications-list" id="notifications-list">
+                        <!-- Notificările vor fi adăugate dinamic -->
+                    </div>
+                    <button id="add-notification-btn" class="add-notification-btn">+ Adaugă Notificare</button>
+                </div>
+            </div>
+        </main>
+
+        <!-- Modal Setări -->
+        <div id="settings-modal" class="modal hidden">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>⚙️ Setări Dashboard</h2>
+                    <button id="close-settings" class="close-modal">×</button>
+                </div>
+                <div class="modal-body">
+                    <!-- Layout -->
+                    <div class="setting-section">
+                        <h3>Layout</h3>
+                        <select id="layout-select">
+                            <option value="grid">Grid (implicit)</option>
+                            <option value="list">Listă</option>
+                            <option value="compact">Compact</option>
+                        </select>
+                    </div>
+
+                    <!-- Fundal -->
+                    <div class="setting-section">
+                        <h3>Fundal</h3>
+                        <div class="background-options">
+                            <label>
+                                <input type="radio" name="bg-type" value="color" checked> Culoare
+                            </label>
+                            <label>
+                                <input type="radio" name="bg-type" value="gradient"> Gradient
+                            </label>
+                            <label>
+                                <input type="radio" name="bg-type" value="image"> Imagine
+                            </label>
+                        </div>
+                        <div id="bg-color-picker" class="bg-option">
+                            <input type="color" id="bg-color" value="#1a1a2e">
+                        </div>
+                        <div id="bg-gradient-picker" class="bg-option hidden">
+                            <input type="color" id="gradient-start" value="#667eea">
+                            <input type="color" id="gradient-end" value="#764ba2">
+                        </div>
+                        <div id="bg-image-picker" class="bg-option hidden">
+                            <input type="url" id="bg-image-url" placeholder="URL imagine">
+                            <button id="upload-bg-btn">Încarcă Imagine</button>
+                            <input type="file" id="bg-file-input" accept="image/*" class="hidden">
+                        </div>
+                    </div>
+
+                    <!-- Widget-uri Vizibile -->
+                    <div class="setting-section">
+                        <h3>Widget-uri Vizibile</h3>
+                        <div class="widget-toggles">
+                            <label>
+                                <input type="checkbox" data-widget-toggle="weather" checked> Vreme
+                            </label>
+                            <label>
+                                <input type="checkbox" data-widget-toggle="quicklinks" checked> Link-uri Rapide
+                            </label>
+                            <label>
+                                <input type="checkbox" data-widget-toggle="calendar" checked> Calendar
+                            </label>
+                            <label>
+                                <input type="checkbox" data-widget-toggle="notifications" checked> Notificări
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Reset -->
+                    <div class="setting-section">
+                        <button id="reset-settings" class="reset-btn">Resetează la Default</button>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button id="save-settings" class="save-btn">Salvează</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal Adaugă Link -->
+        <div id="link-modal" class="modal hidden">
+            <div class="modal-content small">
+                <div class="modal-header">
+                    <h2>Adaugă Link Rapid</h2>
+                    <button class="close-modal-link close-modal">×</button>
+                </div>
+                <div class="modal-body">
+                    <input type="text" id="link-title" placeholder="Titlu (ex: Google)">
+                    <input type="url" id="link-url" placeholder="URL (ex: https://google.com)">
+                </div>
+                <div class="modal-footer">
+                    <button id="save-link" class="save-btn">Salvează</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal Adaugă Notificare -->
+        <div id="notification-modal" class="modal hidden">
+            <div class="modal-content small">
+                <div class="modal-header">
+                    <h2>Adaugă Notificare</h2>
+                    <button class="close-modal-notification close-modal">×</button>
+                </div>
+                <div class="modal-body">
+                    <input type="text" id="notification-title" placeholder="Titlu">
+                    <textarea id="notification-message" placeholder="Mesaj"></textarea>
+                </div>
+                <div class="modal-footer">
+                    <button id="save-notification" class="save-btn">Salvează</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="dashboard.js"></script>
+</body>
+</html>

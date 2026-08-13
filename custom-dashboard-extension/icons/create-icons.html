@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+<head><title>Generate Icons</title></head>
+<body>
+<canvas id="canvas48" width="48" height="48"></canvas>
+<canvas id="canvas128" width="128" height="128"></canvas>
+<script>
+function createIcon(size) {
+    const canvas = document.getElementById('canvas' + size);
+    const ctx = canvas.getContext('2d');
+    
+    // Background gradient
+    const gradient = ctx.createLinearGradient(0, 0, size, size);
+    gradient.addColorStop(0, '#667eea');
+    gradient.addColorStop(1, '#764ba2');
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, size, size);
+    
+    // Dashboard icon
+    ctx.fillStyle = 'white';
+    const margin = size * 0.15;
+    const boxSize = (size - margin * 2) / 2;
+    const gap = size * 0.05;
+    
+    // Top left
+    ctx.fillRect(margin, margin, boxSize, boxSize);
+    // Top right
+    ctx.fillRect(margin + boxSize + gap, margin, boxSize, boxSize);
+    // Bottom left
+    ctx.fillRect(margin, margin + boxSize + gap, boxSize, boxSize);
+    // Bottom right
+    ctx.fillRect(margin + boxSize + gap, margin + boxSize + gap, boxSize, boxSize);
+}
+
+createIcon(48);
+createIcon(128);
+
+// Download icons
+setTimeout(() => {
+    ['48', '128'].forEach(size => {
+        const canvas = document.getElementById('canvas' + size);
+        const link = document.createElement('a');
+        link.download = 'icon' + size + '.png';
+        link.href = canvas.toDataURL();
+        link.click();
+    });
+}, 100);
+</script>
+<p>Open this file in Chrome to generate icons, then save them manually or use the download links.</p>
+</body>
+</html>
