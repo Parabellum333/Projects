@@ -1,0 +1,96 @@
+<%- include('../layouts/main.ejs', { title: 'Detalii Keyword', body: `
+<div class="keyword-detail">
+  <% if (typeof error !== 'undefined' && error) { %>
+    <div class="alert alert-error"><%= error %></div>
+  <% } else if (keyword) { %>
+    <div class="detail-header">
+      <a href="/dashboard" class="btn btn-secondary">← Înapoi la Dashboard</a>
+      <h1><%= keyword.keyword %></h1>
+      <p class="meta">Locație: <%= keyword.location %></p>
+    </div>
+
+    <div class="detail-content">
+      <div class="card chart-card">
+        <h2>Evoluție Poziții (ultimele 30 zile)</h2>
+        <canvas id="rankingChart"></canvas>
+      </div>
+
+      <% if (history.length > 0) { %>
+        <div class="current-position card">
+          <h3>Poziție Curentă</h3>
+          <div class="position-display position-<%= history[history.length - 1].position <= 3 ? 'top' : history[history.length - 1].position <= 10 ? 'good' : 'normal' %>">
+            #<%= history[history.length - 1].position %>
+          </div>
+        </div>
+      <% } %>
+
+      <div class="recommendations-section">
+        <h2>Recomandări de Îmbunătățire</h2>
+        
+        <% if (typeof recommendations !== 'undefined' && recommendations.length > 0) { %>
+          <div class="recommendations-grid">
+            <% recommendations.forEach(rec => { %>
+              <div class="recommendation-card recommendation-<%= rec.type %>">
+                <div class="rec-icon">
+                  <% if (rec.type === 'content') { %>📝
+                  <% } else if (rec.type === 'links') { %>🔗
+                  <% } else { %>🎨<% } %>
+                </div>
+                <h3><%= rec.title %></h3>
+                <p><%= rec.description %></p>
+              </div>
+            <% }) %>
+          </div>
+        <% } else { %>
+          <p class="empty-state">Verifică poziția pentru a primi recomandări.</p>
+        <% } %>
+      </div>
+    </div>
+
+    <script>
+      const ctx = document.getElementById('rankingChart').getContext('2d');
+      const historyData = <%- JSON.stringify(history) %>;
+      
+      new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: historyData.map(h => new Date(h.date).toLocaleDateString('ro-RO')),
+          datasets: [{
+            label: 'Poziție în Google',
+            data: historyData.map(h => h.position),
+            borderColor: '#4F46E5',
+            backgroundColor: 'rgba(79, 70, 229, 0.1)',
+            tension: 0.4,
+            fill: true
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: {
+            legend: {
+              display: true,
+              position: 'top'
+            }
+          },
+          scales: {
+            y: {
+              reverse: true, // Lower position number is better
+              beginAtZero: false,
+              title: {
+                display: true,
+                text: 'Poziție'
+              }
+            },
+            x: {
+              title: {
+                display: true,
+                text: 'Data'
+              }
+            }
+          }
+        }
+      });
+    </script>
+  <% } %>
+</div>
+` }) %>
