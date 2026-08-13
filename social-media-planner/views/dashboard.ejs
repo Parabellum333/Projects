@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard - Social Media Planner</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <nav class="navbar navbar-dashboard">
+    <div class="container">
+      <div class="navbar-brand">
+        <h2>📱 Social Media Planner</h2>
+      </div>
+      <div class="navbar-menu">
+        <a href="/dashboard">Dashboard</a>
+        <a href="/dashboard/calendar">Calendar</a>
+        <a href="/dashboard/posts/new">Postare Nouă</a>
+        <a href="/dashboard/integrations">Integrări</a>
+        <a href="/auth/logout" class="btn btn-outline">Logout</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="dashboard">
+    <div class="container">
+      <div class="dashboard-header">
+        <h1>Bine ai revenit!</h1>
+        <p>Gestionează conținutul tău social media</p>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-number"><%= stats.total %></div>
+          <div class="stat-label">Total Postări</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number"><%= stats.scheduled %></div>
+          <div class="stat-label">Programate</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number"><%= stats.published %></div>
+          <div class="stat-label">Publicate</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number"><%= stats.drafts %></div>
+          <div class="stat-label">Draft-uri</div>
+        </div>
+      </div>
+
+      <div class="integrations-status">
+        <h3>Stare Integrări</h3>
+        <div class="integration-badges">
+          <span class="badge <%= integrations.google ? 'badge-success' : 'badge-secondary' %>">
+            Google Calendar: <%= integrations.google ? 'Conectat' : 'Neconectat' %>
+          </span>
+          <span class="badge <%= integrations.notion ? 'badge-success' : 'badge-secondary' %>">
+            Notion: <%= integrations.notion ? 'Conectat' : 'Neconectat' %>
+          </span>
+        </div>
+      </div>
+
+      <div class="recent-posts">
+        <div class="section-header">
+          <h3>Postări Recente</h3>
+          <a href="/dashboard/calendar" class="btn btn-sm">Vezi Calendarul</a>
+        </div>
+
+        <% if (recentPosts.length === 0) { %>
+          <div class="empty-state">
+            <p>Nu ai postări încă. Creează prima ta postare!</p>
+            <a href="/dashboard/posts/new" class="btn btn-primary">Creează Postare</a>
+          </div>
+        <% } else { %>
+          <div class="posts-list">
+            <% recentPosts.forEach(post => { %>
+              <div class="post-card">
+                <div class="post-header">
+                  <span class="post-platforms">
+                    <% JSON.parse(post.platforms).forEach(platform => { %>
+                      <span class="platform-tag platform-<%= platform %>"><%= platform %></span>
+                    <% }) %>
+                  </span>
+                  <span class="post-status status-<%= post.status %>"><%= post.status %></span>
+                </div>
+                <p class="post-content"><%= post.content.substring(0, 100) %><%= post.content.length > 100 ? '...' : '' %></p>
+                <div class="post-meta">
+                  <span>📅 <%= new Date(post.scheduled_at).toLocaleDateString('ro-RO') %></span>
+                  <% if (post.ai_generated) { %>
+                    <span>🤖 AI Generated</span>
+                  <% } %>
+                </div>
+              </div>
+            <% }) %>
+          </div>
+        <% } %>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login - Social Media Planner</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="auth-page">
+  <div class="auth-container">
+    <div class="auth-card">
+      <h1>Bine ai revenit!</h1>
+      <p class="auth-subtitle">Autentifică-te în contul tău</p>
+
+      <% if (error) { %>
+        <div class="alert alert-error"><%= error %></div>
+      <% } %>
+
+      <% if (success) { %>
+        <div class="alert alert-success"><%= success %></div>
+      <% } %>
+
+      <form action="/auth/login" method="POST" class="auth-form">
+        <div class="form-group">
+          <label for="email">Email</label>
+          <input type="email" id="email" name="email" required placeholder="nume@exemplu.com">
+        </div>
+
+        <div class="form-group">
+          <label for="password">Parolă</label>
+          <input type="password" id="password" name="password" required placeholder="••••••••">
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block">Autentificare</button>
+      </form>
+
+      <p class="auth-footer">
+        Nu ai cont? <a href="/auth/register">Înregistrează-te</a>
+      </p>
+
+      <p class="auth-footer">
+        <a href="/">← Înapoi la homepage</a>
+      </p>
+    </div>
+  </div>
+</body>
+</html>

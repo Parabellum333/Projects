@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Integrări - Social Media Planner</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="navbar navbar-dashboard">
+    <div class="container">
+      <div class="navbar-brand">
+        <h2>📱 Social Media Planner</h2>
+      </div>
+      <div class="navbar-menu">
+        <a href="/dashboard">Dashboard</a>
+        <a href="/dashboard/calendar">Calendar</a>
+        <a href="/dashboard/posts/new">Postare Nouă</a>
+        <a href="/dashboard/integrations">Integrări</a>
+        <a href="/auth/logout" class="btn btn-outline">Logout</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="integrations-page">
+    <div class="container">
+      <h1>Integrări</h1>
+      <p>Conectează aplicațiile tale preferate pentru o experiență completă</p>
+
+      <% if (typeof query !== 'undefined' && query.success) { %>
+        <div class="alert alert-success">
+          <%= query.success === 'google_connected' ? 'Google Calendar conectat cu succes!' : 
+              query.success === 'google_disconnected' ? 'Google Calendar deconectat.' :
+              query.success === 'notion_connected' ? 'Notion conectat cu succes!' :
+              query.success === 'notion_disconnected' ? 'Notion deconectat.' : '' %>
+        </div>
+      <% } %>
+
+      <% if (typeof query !== 'undefined' && query.error) { %>
+        <div class="alert alert-error">
+          <%= query.error === 'google_auth_failed' ? 'Autentificarea Google a eșuat.' :
+              query.error === 'google_disconnect_failed' ? 'Deconectarea Google a eșuat.' :
+              query.error === 'notion_disconnect_failed' ? 'Deconectarea Notion a eșuat.' : '' %>
+        </div>
+      <% } %>
+
+      <div class="integrations-grid">
+        <!-- Google Calendar -->
+        <div class="integration-card">
+          <div class="integration-icon">📆</div>
+          <h3>Google Calendar</h3>
+          <p>Sincronizează postările programate direct în calendarul tău Google</p>
+          
+          <% if (google.connected) { %>
+            <div class="integration-status connected">
+              <span class="status-indicator"></span> Conectat
+            </div>
+            <form action="/dashboard/integrations/google/disconnect" method="POST">
+              <button type="submit" class="btn btn-danger">Deconectează</button>
+            </form>
+          <% } else { %>
+            <div class="integration-status disconnected">
+              <span class="status-indicator"></span> Neconectat
+            </div>
+            <a href="/dashboard/integrations/google/connect" class="btn btn-primary">Conectează Google Calendar</a>
+          <% } %>
+        </div>
+
+        <!-- Notion -->
+        <div class="integration-card">
+          <div class="integration-icon">📝</div>
+          <h3>Notion</h3>
+          <p>Salvează postările într-o bază de date Notion pentru organizare avansată</p>
+          
+          <% if (notion.connected) { %>
+            <div class="integration-status connected">
+              <span class="status-indicator"></span> Conectat
+            </div>
+            <form action="/dashboard/integrations/notion/disconnect" method="POST">
+              <button type="submit" class="btn btn-danger">Deconectează</button>
+            </form>
+          <% } else { %>
+            <div class="integration-status disconnected">
+              <span class="status-indicator"></span> Neconectat
+            </div>
+            <a href="/dashboard/integrations/notion/connect" class="btn btn-primary">Conectează Notion</a>
+          <% } %>
+        </div>
+      </div>
+
+      <div class="integration-info">
+        <h3>De ce să conectezi aceste servicii?</h3>
+        <ul>
+          <li><strong>Google Calendar:</strong> Vezi toate postările programate alături de celelalte evenimente din viața ta</li>
+          <li><strong>Notion:</strong> Organizează și documentează strategia ta de conținut într-un singur loc</li>
+        </ul>
+      </div>
+    </div>
+  </main>
+</body>
+</html>
