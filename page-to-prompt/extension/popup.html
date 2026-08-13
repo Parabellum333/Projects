@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Page to AI Prompt</title>
+  <link rel="stylesheet" href="styles/popup.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>📄 Page to AI Prompt</h1>
+      <p class="subtitle">Extrage conținutul paginii ca prompt AI</p>
+    </header>
+
+    <main>
+      <section class="status-section">
+        <div id="status" class="status">Gata de extragere</div>
+      </section>
+
+      <section class="page-info">
+        <h3>Informații Pagină</h3>
+        <div class="info-row">
+          <label>Titlu:</label>
+          <span id="pageTitle">-</span>
+        </div>
+        <div class="info-row">
+          <label>URL:</label>
+          <span id="pageUrl">-</span>
+        </div>
+      </section>
+
+      <section class="custom-instructions">
+        <h3>Instrucțiuni Personalizate</h3>
+        <textarea 
+          id="customInstructions" 
+          placeholder="Adaugă instrucțiuni suplimentare pentru AI (opțional)..."
+          rows="4"
+        ></textarea>
+        <div class="instruction-presets">
+          <button class="preset-btn" data-preset="summarize">📝 Rezumat</button>
+          <button class="preset-btn" data-preset="extract">🎯 Extrage Puncte Cheie</button>
+          <button class="preset-btn" data-preset="analyze">🔍 Analiză</button>
+          <button class="preset-btn" data-preset="translate">🌐 Traducere</button>
+        </div>
+      </section>
+
+      <section class="ai-options">
+        <h3>Opțiuni AI</h3>
+        <div class="checkbox-group">
+          <label class="checkbox-label">
+            <input type="checkbox" id="useAI" checked>
+            <span>Folosește AI pentru extragere inteligentă</span>
+          </label>
+        </div>
+        <div class="checkbox-group">
+          <label class="checkbox-label">
+            <input type="checkbox" id="includeLinks">
+            <span>Include link-uri importante</span>
+          </label>
+        </div>
+        <div class="checkbox-group">
+          <label class="checkbox-label">
+            <input type="checkbox" id="includeImages">
+            <span>Include descrieri imagini</span>
+          </label>
+        </div>
+      </section>
+
+      <section class="preview-section">
+        <h3>Preview Prompt</h3>
+        <div id="promptPreview" class="prompt-preview">
+          <p class="placeholder">Apasă "Extrage Conținut" pentru a genera promptul</p>
+        </div>
+      </section>
+
+      <section class="actions">
+        <button id="extractBtn" class="btn btn-primary">
+          <span class="icon">🚀</span> Extrage Conținut
+        </button>
+        <button id="copyBtn" class="btn btn-secondary" disabled>
+          <span class="icon">📋</span> Copiază în Clipboard
+        </button>
+        <button id="saveBtn" class="btn btn-secondary" disabled>
+          <span class="icon">💾</span> Salvează Local
+        </button>
+      </section>
+    </main>
+
+    <footer>
+      <p>Page to AI Prompt v1.0.0</p>
+    </footer>
+  </div>
+
+  <script src="scripts/popup.js" type="module"></script>
+</body>
+</html>
