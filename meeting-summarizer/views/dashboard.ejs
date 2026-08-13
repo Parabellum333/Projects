@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard - Meeting Summarizer AI</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <%- include('partials/header') %>
+
+  <main class="dashboard-container">
+    <div class="container">
+      <div class="dashboard-header">
+        <h1>Dashboard</h1>
+        <button class="btn btn-primary" onclick="document.getElementById('uploadModal').style.display='block'">
+          + Încarcă Meeting
+        </button>
+      </div>
+
+      <% if (typeof success !== 'undefined' && success) { %>
+        <div class="alert alert-success"><%= success %></div>
+      <% } %>
+      
+      <% if (typeof error !== 'undefined' && error) { %>
+        <div class="alert alert-error"><%= error %></div>
+      <% } %>
+
+      <!-- Meetings List -->
+      <section class="meetings-section">
+        <h2>Întâlnirile Tale</h2>
+        
+        <% if (typeof meetings !== 'undefined' && meetings.length > 0) { %>
+          <div class="meetings-grid">
+            <% meetings.forEach(meeting => { %>
+              <div class="meeting-card status-<%= meeting.status %>">
+                <div class="meeting-header">
+                  <h3><%= meeting.title %></h3>
+                  <span class="status-badge status-<%= meeting.status %>">
+                    <%= meeting.status === 'pending' ? 'În așteptare' : 
+                        meeting.status === 'processing' ? 'Se procesează' :
+                        meeting.status === 'completed' ? 'Completat' :
+                        meeting.status === 'failed' ? 'Eșuat' : meeting.status %>
+                  </span>
+                </div>
+                
+                <div class="meeting-info">
+                  <p class="meeting-date">📅 <%= new Date(meeting.created_at).toLocaleDateString('ro-RO') %></p>
+                  <p class="meeting-file">📁 <%= meeting.original_filename %></p>
+                </div>
+
+                <% if (meeting.status === 'completed') { %>
+                  <div class="meeting-summary-preview">
+                    <h4>Rezumat:</h4>
+                    <ul>
+                      <% if (meeting.summary_points && meeting.summary_points.length > 0) { %>
+                        <% meeting.summary_points.slice(0, 3).forEach(point => { %>
+                          <li><%= point.substring(0, 100) %><%= point.length > 100 ? '...' : '' %></li>
+                        <% }) %>
+                      <% } else { %>
+                        <li>Rezumat indisponibil</li>
+                      <% } %>
+                    </ul>
+                    
+                    <% if (meeting.action_items_list && meeting.action_items_list.length > 0) { %>
+                      <h4>Sarcini (<%= meeting.action_items_list.length %>):</h4>
+                      <p><%= meeting.action_items_list.slice(0, 2).join(', ') %><%= meeting.action_items_list.length > 2 ? '...' : '' %></p>
+                    <% } %>
+                  </div>
+
+                  <div class="meeting-actions">
+                    <a href="/dashboard/meeting/<%= meeting.id %>" class="btn btn-sm btn-outline">Vezi Detalii</a>
+                    <a href="/dashboard/meeting/<%= meeting.id %>/export-pdf" class="btn btn-sm btn-outline" target="_blank">Export PDF</a>
+                    <button class="btn btn-sm btn-outline export-notion" data-meeting-id="<%= meeting.id %>">Export Notion</button>
+                    <button class="btn btn-sm btn-danger delete-meeting" data-meeting-id="<%= meeting.id %>">Șterge</button>
+                  </div>
+                <% } else if (meeting.status === 'failed') { %>
+                  <div class="meeting-error">
+                    <p>⚠️ Procesarea a eșuat. Încearcă din nou.</p>
+                  </div>
+                <% } else { %>
+                  <div class="meeting-processing">
+                    <p>⏳ Se procesează... Aceasta poate dura câteva minute.</p>
+                  </div>
+                <% } %>
+              </div>
+            <% }) %>
+          </div>
+        <% } else { %>
+          <div class="empty-state">
+            <p>Nu ai încărcat nicio întâlnire. Începe prin a încărca o înregistrare audio/video.</p>
+          </div>
+        <% } %>
+      </section>
+    </div>
+  </main>
+
+  <!-- Upload Modal -->
+  <div id="uploadModal" class="modal">
+    <div class="modal-content">
+      <span class="modal-close" onclick="document.getElementById('uploadModal').style.display='none'">&times;</span>
+      <h2>Încarcă Înregistrare Meeting</h2>
+      
+      <form id="uploadForm" enctype="multipart/form-data">
+        <div class="form-group">
+          <label for="title">Titlu Meeting (opțional)</label>
+          <input type="text" id="title" name="title" placeholder="Ex: Meeting cu echipa de vânzări">
+        </div>
+
+        <div class="form-group">
+          <label for="meetingFile">Fișier Audio/Video</label>
+          <input type="file" id="meetingFile" name="meetingFile" accept="audio/*,video/*" required>
+          <p class="file-hint">Formate acceptate: MP3, MP4, WAV, M4A, WebM (max 50MB)</p>
+          <p id="fileName" class="file-name" style="display: none;"></p>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block">Încarcă și Procesează</button>
+      </form>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="container">
+      <p>&copy; 2024 Meeting Summarizer AI. Toate drepturile rezervate.</p>
+    </div>
+  </footer>
+
+  <script src="/js/main.js"></script>
+  <%- include('partials/scripts') %>
+</body>
+</html>

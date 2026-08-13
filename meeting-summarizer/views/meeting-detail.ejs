@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= meeting.title %> - Meeting Summarizer AI</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <%- include('partials/header') %>
+
+  <main class="meeting-detail-container">
+    <div class="container">
+      <a href="/dashboard" class="back-link">← Înapoi la Dashboard</a>
+
+      <div class="meeting-detail-header">
+        <h1><%= meeting.title %></h1>
+        <span class="status-badge status-<%= meeting.status %>">
+          <%= meeting.status === 'completed' ? 'Completat' : meeting.status %>
+        </span>
+      </div>
+
+      <div class="meeting-meta">
+        <p>📅 Data: <%= new Date(meeting.created_at).toLocaleDateString('ro-RO') %></p>
+        <p>📁 Fișier: <%= meeting.original_filename %></p>
+        <% if (meeting.duration) { %>
+          <p>⏱️ Durată: <%= Math.floor(meeting.duration / 60) %> minute</p>
+        <% } %>
+      </div>
+
+      <% if (meeting.status === 'completed') { %>
+        <!-- Summary Section -->
+        <section class="detail-section">
+          <h2>📋 Rezumat în 5 Puncte</h2>
+          <% if (meeting.summary_points && meeting.summary_points.length > 0) { %>
+            <ul class="summary-list">
+              <% meeting.summary_points.forEach((point, index) => { %>
+                <li><%= point %></li>
+              <% }) %>
+            </ul>
+          <% } else { %>
+            <p class="no-content">Rezumat indisponibil</p>
+          <% } %>
+        </section>
+
+        <!-- Action Items Section -->
+        <section class="detail-section">
+          <h2>✅ Sarcini de Acțiune</h2>
+          <% if (meeting.action_items_list && meeting.action_items_list.length > 0) { %>
+            <div class="action-items-list">
+              <% meeting.action_items_list.forEach((item, index) => { %>
+                <div class="action-item">
+                  <input type="checkbox" id="action-<%= index %>" <%= item.completed ? 'checked' : '' %>>
+                  <label for="action-<%= index %>"><%= item %></label>
+                </div>
+              <% }) %>
+            </div>
+          <% } else { %>
+            <p class="no-content">Nu există sarcini de acțiune identificate</p>
+          <% } %>
+        </section>
+
+        <!-- Transcription Section -->
+        <% if (meeting.transcription) { %>
+        <section class="detail-section">
+          <h2>📝 Transcriere Completă</h2>
+          <div class="transcription-box">
+            <p><%= meeting.transcription %></p>
+          </div>
+        </section>
+        <% } %>
+
+        <!-- Export Actions -->
+        <section class="export-actions">
+          <h2>Exportă</h2>
+          <div class="export-buttons">
+            <a href="/dashboard/meeting/<%= meeting.id %>/export-pdf" class="btn btn-outline" target="_blank">
+              📄 Export PDF
+            </a>
+            <button class="btn btn-outline export-notion" data-meeting-id="<%= meeting.id %>">
+              🔗 Export în Notion
+            </button>
+          </div>
+        </section>
+
+      <% } else if (meeting.status === 'processing') { %>
+        <div class="processing-state">
+          <div class="spinner"></div>
+          <h2>Se procesează întâlnirea...</h2>
+          <p>Aceasta poate dura câteva minute în funcție de durata înregistrării.</p>
+          <p>Reîncarcă pagina pentru a verifica progresul.</p>
+          <button class="btn btn-primary" onclick="location.reload()">Reîncarcă</button>
+        </div>
+      <% } else { %>
+        <div class="error-state">
+          <h2>⚠️ Procesarea a eșuat</h2>
+          <p>A apărut o eroare la procesarea întâlnirii.</p>
+          <a href="/dashboard" class="btn btn-primary">Înapoi la Dashboard</a>
+        </div>
+      <% } %>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>&copy; 2024 Meeting Summarizer AI. Toate drepturile rezervate.</p>
+    </div>
+  </footer>
+
+  <script src="/js/main.js"></script>
+  <%- include('partials/scripts') %>
+</body>
+</html>

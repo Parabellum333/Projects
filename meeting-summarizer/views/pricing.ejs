@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Prețuri - Meeting Summarizer AI</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <%- include('partials/header') %>
+
+  <main class="pricing-container">
+    <div class="container">
+      <section class="pricing-hero">
+        <h1>Alege Planul Potrivit pentru Tine</h1>
+        <p class="hero-subtitle">
+          Investește în productivitatea ta și transformă fiecare meeting într-o oportunitate de acțiune.
+        </p>
+      </section>
+
+      <section class="pricing-plans">
+        <div class="pricing-card">
+          <div class="pricing-header">
+            <h3>Free</h3>
+            <div class="price">$0<span>/lună</span></div>
+          </div>
+          <ul class="pricing-features">
+            <li>✓ 3 meeting-uri pe lună</li>
+            <li>✓ Transcrieri automate</li>
+            <li>✓ Rezumat în 5 puncte</li>
+            <li>✗ Sarcini de acțiune</li>
+            <li>✗ Export PDF</li>
+            <li>✗ Export Notion</li>
+            <li>✗ Suport prioritar</li>
+          </ul>
+          <% if (typeof user !== 'undefined' && user) { %>
+            <button class="btn btn-outline btn-block" disabled>Planul Tău Curent</button>
+          <% } else { %>
+            <a href="/register" class="btn btn-outline btn-block">Începe Gratuit</a>
+          <% } %>
+        </div>
+
+        <div class="pricing-card featured">
+          <div class="pricing-badge">Popular</div>
+          <div class="pricing-header">
+            <h3>Premium</h3>
+            <div class="price">$20<span>/lună</span></div>
+          </div>
+          <ul class="pricing-features">
+            <li>✓ Meeting-uri nelimitate</li>
+            <li>✓ Transcrieri automate (Whisper AI)</li>
+            <li>✓ Rezumat în 5 puncte (GPT-4)</li>
+            <li>✓ Sarcini de acțiune extrase automat</li>
+            <li>✓ Export PDF</li>
+            <li>✓ Export Notion</li>
+            <li>✓ Suport prioritar</li>
+          </ul>
+          <% if (typeof user !== 'undefined' && user && user.subscriptionStatus === 'active') { %>
+            <button class="btn btn-primary btn-block" disabled>Abonament Activ</button>
+          <% } else if (typeof user !== 'undefined' && user) { %>
+            <button class="btn btn-primary btn-block" onclick="subscribe()">Activează Premium</button>
+          <% } else { %>
+            <a href="/register" class="btn btn-primary btn-block">Începe Acum</a>
+          <% } %>
+        </div>
+      </section>
+
+      <section class="faq-section">
+        <h2>Întrebări Frecvente</h2>
+        
+        <div class="faq-item">
+          <h3>Ce formate de fișiere sunt suportate?</h3>
+          <p>Acceptăm majoritatea formatelor audio și video: MP3, MP4, WAV, M4A, WebM, MOV, AVI, MKV.</p>
+        </div>
+
+        <div class="faq-item">
+          <h3>Cât durează procesarea?</h3>
+          <p>Durata depinde de lungimea înregistrării. De regulă, un meeting de 1 oră este procesat în 3-5 minute.</p>
+        </div>
+
+        <div class="faq-item">
+          <h3>Pot anula abonamentul?</h3>
+          <p>Da, poți anula oricând. Vei avea acces la funcționalitățile premium până la sfârșitul perioadei plătite.</p>
+        </div>
+
+        <div class="faq-item">
+          <h3>Cum funcționează exportul în Notion?</h3>
+          <p>Conectezi contul tău Notion și rezumatele sunt exportate direct într-o bază de date dedicată.</p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>&copy; 2024 Meeting Summarizer AI. Toate drepturile rezervate.</p>
+    </div>
+  </footer>
+
+  <script src="/js/main.js"></script>
+  <script>
+    async function subscribe() {
+      try {
+        const response = await fetch('/subscription/subscribe', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          }
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+          alert(result.message);
+          window.location.reload();
+        } else {
+          alert(result.error || 'A apărut o eroare');
+        }
+      } catch (error) {
+        alert('Eroare de conexiune');
+      }
+    }
+  </script>
+</body>
+</html>

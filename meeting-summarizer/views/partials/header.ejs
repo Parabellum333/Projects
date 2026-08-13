@@ -1,0 +1,21 @@
+<header class="header">
+  <div class="container header-content">
+    <a href="/" class="logo">
+      🎯 Meeting Summarizer AI
+    </a>
+    
+    <nav class="nav">
+      <% if (typeof user !== 'undefined' && user) { %>
+        <a href="/dashboard" class="nav-link">Dashboard</a>
+        <a href="/subscription" class="nav-link">Abonament</a>
+        <span class="user-info">Salut, <%= user.name %>!</span>
+        <a href="/logout" class="btn btn-outline">Delautentificare</a>
+      <% } else { %>
+        <a href="/" class="nav-link">Acasă</a>
+        <a href="/subscription" class="nav-link">Prețuri</a>
+        <a href="/login" class="btn btn-outline">Autentificare</a>
+        <a href="/register" class="btn btn-primary">Înregistrare</a>
+      <% } %>
+    </nav>
+  </div>
+</header>
