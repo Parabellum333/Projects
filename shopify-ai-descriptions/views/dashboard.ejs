@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard - AI Descriptions</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <%- include('partials/header') %>
+  
+  <div class="container main-content">
+    <div class="dashboard-grid">
+      <!-- Quick Actions -->
+      <div class="card actions-card">
+        <h2>⚡ Acțiuni Rapide</h2>
+        <div class="action-buttons">
+          <a href="/generator" class="btn btn-primary btn-lg">
+            ✨ Generează Descrieri Noi
+          </a>
+          <a href="/history" class="btn btn-secondary btn-lg">
+            📋 Vezi Istoric
+          </a>
+        </div>
+      </div>
+      
+      <!-- Shop Info -->
+      <div class="card">
+        <h2>🏪 Magazin Conectat</h2>
+        <p class="shop-domain"><%= shopDomain %></p>
+        <p class="status"><span class="status-dot"></span> Conectat</p>
+      </div>
+      
+      <!-- Stats -->
+      <div class="card">
+        <h2>📊 Statistici</h2>
+        <div class="stats-grid">
+          <div class="stat">
+            <span class="stat-number"><%= recentGenerations.length %></span>
+            <span class="stat-label">Descrieri Generate</span>
+          </div>
+          <div class="stat">
+            <span class="stat-number">10</span>
+            <span class="stat-label">Tonuri Disponibile</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Recent Generations -->
+    <div class="card">
+      <h2>🕐 Generări Recente</h2>
+      <% if (recentGenerations.length === 0) { %>
+        <p class="empty-state">Nu există generări recente. Începe prin a crea o descriere!</p>
+      <% } else { %>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Produs</th>
+              <th>Ton</th>
+              <th>Data</th>
+              <th>Acțiuni</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% recentGenerations.forEach(gen => { %>
+              <tr>
+                <td><%= gen.product_name %></td>
+                <td><span class="badge"><%= gen.tone %></span></td>
+                <td><%= new Date(gen.created_at).toLocaleDateString('ro-RO') %></td>
+                <td>
+                  <button class="btn btn-sm" onclick="copyDescription('<%= gen.description.replace(/'/g, "\\'") %>')">
+                    📋 Copiază
+                  </button>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      <% } %>
+    </div>
+  </div>
+  
+  <script>
+    function copyDescription(text) {
+      navigator.clipboard.writeText(text);
+      alert('Descriere copiată în clipboard!');
+    }
+  </script>
+</body>
+</html>

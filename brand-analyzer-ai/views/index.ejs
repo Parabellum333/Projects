@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container">
+      <a href="/" class="logo">🎯 Brand Analyzer AI</a>
+      <ul class="nav-links">
+        <li><a href="/">Dashboard</a></li>
+        <li><a href="/new">Adaugă Brand</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="container">
+    <h1><%= title %></h1>
+
+    <% if (error) { %>
+      <div class="alert alert-error"><%= error %></div>
+    <% } %>
+
+    <% if (success) { %>
+      <div class="alert alert-success"><%= success %></div>
+    <% } %>
+
+    <div class="dashboard">
+      <div class="stats-cards">
+        <div class="card stat-card">
+          <h3><%= brands.length %></h3>
+          <p>Branduri Analizate</p>
+        </div>
+        <div class="card stat-card">
+          <h3>AI-Powered</h3>
+          <p>Tehnologie OpenAI</p>
+        </div>
+      </div>
+
+      <div class="action-section">
+        <a href="/new" class="btn btn-primary">+ Adaugă Brand Nou</a>
+      </div>
+
+      <div class="brands-list">
+        <h2>Brandurile Tale</h2>
+        <% if (brands.length === 0) { %>
+          <p class="empty-state">Nu ai încă branduri analizate. Începe prin a adăuga unul nou!</p>
+        <% } else { %>
+          <div class="cards-grid">
+            <% brands.forEach(brand => { %>
+              <div class="card brand-card">
+                <h3><%= brand.name %></h3>
+                <% if (brand.website_url) { %>
+                  <p class="website">🌐 <%= brand.website_url %></p>
+                <% } %>
+                <% if (brand.social_links) { %>
+                  <p class="social">📱 <%= JSON.parse(brand.social_links || '[]').length %> link-uri social</p>
+                <% } %>
+                <div class="card-actions">
+                  <a href="/analyze/<%= brand.id %>" class="btn btn-secondary">Analizează</a>
+                  <a href="/brands/<%= brand.id %>" class="btn btn-outline">Detalii</a>
+                  <button class="btn btn-danger delete-brand" data-id="<%= brand.id %>">Șterge</button>
+                </div>
+              </div>
+            <% }) %>
+          </div>
+        <% } %>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>&copy; 2024 Brand Analyzer AI. Toate drepturile rezervate.</p>
+    </div>
+  </footer>
+
+  <script>
+    // Delete functionality
+    document.querySelectorAll('.delete-brand').forEach(button => {
+      button.addEventListener('click', async (e) => {
+        const brandId = e.target.dataset.id;
+        if (confirm('Ești sigur că vrei să ștergi acest brand?')) {
+          try {
+            const response = await fetch(`/brands/${brandId}`, {
+              method: 'DELETE'
+            });
+            if (response.ok) {
+              location.reload();
+            }
+          } catch (error) {
+            alert('Eroare la ștergere');
+          }
+        }
+      });
+    });
+  </script>
+</body>
+</html>

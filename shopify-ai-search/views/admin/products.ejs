@@ -1,0 +1,103 @@
+<%- include('../partials/header') %>
+
+<div class="products-page">
+  <div class="page-header">
+    <h2>Indexed Products</h2>
+    <span class="product-count"><%= total %> total products</span>
+  </div>
+
+  <% if (products && products.length > 0) { %>
+    <div class="products-table-container">
+      <table class="products-table">
+        <thead>
+          <tr>
+            <th>Title</th>
+            <th>Vendor</th>
+            <th>Type</th>
+            <th>Price Range</th>
+            <th>Status</th>
+            <th>Priority</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% products.forEach(function(product) { %>
+            <tr>
+              <td class="product-title"><%= product.title %></td>
+              <td><%= product.vendor || '-' %></td>
+              <td><%= product.product_type || '-' %></td>
+              <td>$<%= product.price_min.toFixed(2) %> - $<%= product.price_max.toFixed(2) %></td>
+              <td>
+                <span class="status-badge <%= product.available ? 'available' : 'unavailable' %>">
+                  <%= product.available ? '✓ Available' : '✗ Unavailable' %>
+                </span>
+              </td>
+              <td>
+                <select class="priority-select" data-product-id="<%= product.shopify_id %>">
+                  <% for (let i = 0; i <= 10; i++) { %>
+                    <option value="<%= i %>" <%= product.priority === i ? 'selected' : '' %>>
+                      <%= i === 0 ? 'Normal' : 'Priority ' + i %>
+                    </option>
+                  <% } %>
+                </select>
+              </td>
+              <td>
+                <button class="btn-small btn-update-priority" data-product-id="<%= product.shopify_id %>">
+                  Update
+                </button>
+              </td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+
+    <% if (total > limit) { %>
+      <div class="pagination">
+        <% if (offset > 0) { %>
+          <a href="?offset=<%= offset - limit %>&limit=<%= limit %>" class="btn-secondary">← Previous</a>
+        <% } %>
+        <span class="page-info">Showing <%= offset + 1 %> - <%= Math.min(offset + limit, total) %> of <%= total %></span>
+        <% if (offset + limit < total) { %>
+          <a href="?offset=<%= offset + limit %>&limit=<%= limit %>" class="btn-secondary">Next →</a>
+        <% } %>
+      </div>
+    <% } %>
+  <% } else { %>
+    <div class="no-products">
+      <p>No products indexed yet.</p>
+      <a href="/admin/dashboard" class="btn-primary">Go to Dashboard to Index</a>
+    </div>
+  <% } %>
+</div>
+
+<script>
+document.querySelectorAll('.btn-update-priority').forEach(btn => {
+  btn.addEventListener('click', async () => {
+    const productId = btn.dataset.productId;
+    const select = document.querySelector(`.priority-select[data-product-id="${productId}"]`);
+    const priority = select.value;
+    
+    try {
+      const response = await fetch(`/admin/products/${productId}/priority`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ priority })
+      });
+      
+      const data = await response.json();
+      
+      if (data.success) {
+        btn.textContent = '✓ Updated';
+        setTimeout(() => {
+          btn.textContent = 'Update';
+        }, 2000);
+      } else {
+        alert('Error: ' + data.message);
+      }
+    } catch (error) {
+      alert('Failed to update priority');
+    }
+  });
+});
+</script>

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Email Tracker Blocker</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🛡️ Email Tracker Blocker</h1>
+      <p class="subtitle">Protejează-ți confidențialitatea</p>
+    </header>
+
+    <section class="status-section">
+      <div class="toggle-container">
+        <label class="toggle-label">
+          <span id="status-text">Activ</span>
+          <input type="checkbox" id="enable-toggle" checked>
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+      
+      <div class="stats-container">
+        <div class="stat-item">
+          <span class="stat-number" id="blocked-count">0</span>
+          <span class="stat-label">Trackere blocate</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="actions-section">
+      <button id="refresh-btn" class="action-btn" title="Reîmprospătează">
+        🔄 Reîmprospătează
+      </button>
+      <button id="clear-btn" class="action-btn secondary" title="Resetează contorul">
+        🗑️ Resetează
+      </button>
+    </section>
+
+    <section class="trackers-section">
+      <div class="section-header">
+        <h2>Trackere blocate recent</h2>
+        <span class="tracker-count" id="tracker-count">0</span>
+      </div>
+      <div id="trackers-list" class="trackers-list">
+        <p class="empty-message">Nu există trackere blocate încă.</p>
+      </div>
+    </section>
+
+    <footer>
+      <p>Funcționează cu Gmail, Outlook, Yahoo Mail</p>
+    </footer>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

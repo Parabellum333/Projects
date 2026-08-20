@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %> - Fast Shipping Supplier Finder</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-brand">
+      <h1>🚀 Fast Ship Suppliers</h1>
+    </div>
+    <% if (typeof shop !== 'undefined' && shop) { %>
+      <div class="nav-links">
+        <a href="/admin/dashboard">Dashboard</a>
+        <a href="/admin/searches">History</a>
+        <a href="/admin/favorites">Favorites</a>
+        <a href="/admin/imports">Imports</a>
+        <form action="/auth/logout" method="POST" style="display:inline;">
+          <button type="submit" class="btn-logout">Logout</button>
+        </form>
+      </div>
+    <% } %>
+  </nav>
+
+  <main class="container">
+    <div class="page-header">
+      <h1>📦 Imported Products</h1>
+    </div>
+    
+    <% if (imports && imports.length > 0) { %>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Product</th>
+            <th>Supplier</th>
+            <th>Price</th>
+            <th>Shipping Time</th>
+            <th>Warehouse</th>
+            <th>Shopify ID</th>
+            <th>Date Imported</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% imports.forEach(import => { %>
+            <tr>
+              <td><strong><%= import.product_name %></strong></td>
+              <td><%= import.supplier_name %></td>
+              <td>$<%= import.price %></td>
+              <td><%= import.shipping_time %></td>
+              <td><%= import.warehouse_location %></td>
+              <td>
+                <% if (import.shopify_product_id) { %>
+                  <a href="https://<%= shop %>/admin/products/<%= import.shopify_product_id %>" target="_blank" class="badge">
+                    View in Shopify
+                  </a>
+                <% } else { %>
+                  <span class="badge badge-warning">Not synced</span>
+                <% } %>
+              </td>
+              <td><%= new Date(import.created_at).toLocaleDateString() %></td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    <% } else { %>
+      <div class="empty-state">
+        <p>No imported products yet.</p>
+        <p>Search for products and import them directly to your Shopify store.</p>
+        <a href="/" class="btn btn-primary">Start Searching</a>
+      </div>
+    <% } %>
+  </main>
+
+  <footer class="footer">
+    <p>&copy; 2024 Fast Shipping Supplier Finder. All rights reserved.</p>
+  </footer>
+</body>
+</html>

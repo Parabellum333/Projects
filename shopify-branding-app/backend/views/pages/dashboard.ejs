@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %> - Shopify Branding App</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header class="header">
+    <div class="header-content">
+      <div class="logo">
+        <h1>📦 Shopify Branding App</h1>
+      </div>
+      <nav class="nav">
+        <a href="/admin/dashboard" class="nav-link">Dashboard</a>
+        <a href="/admin/orders" class="nav-link">Orders</a>
+        <a href="/admin/branding" class="nav-link">Branding</a>
+      </nav>
+      <div class="user-menu">
+        <span class="shop-name"><%= shop %></span>
+        <form action="/auth/logout" method="POST" style="display: inline;">
+          <button type="submit" class="btn btn-logout">Logout</button>
+        </form>
+      </div>
+    </div>
+  </header>
+  
+  <main class="container">
+    <div class="page-header">
+      <h1>Dashboard</h1>
+      <p>Overview of your branding and orders</p>
+    </div>
+    
+    <% if (typeof error !== 'undefined' && error) { %>
+      <div class="alert alert-error"><%= error %></div>
+    <% } %>
+    
+    <!-- Stats Cards -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <h3>Total Orders</h3>
+        <p class="stat-value"><%= stats.total %></p>
+      </div>
+      <div class="stat-card">
+        <h3>Pending</h3>
+        <p class="stat-value"><%= stats.pending %></p>
+      </div>
+      <div class="stat-card">
+        <h3>Sent to Supplier</h3>
+        <p class="stat-value"><%= stats.sent %></p>
+      </div>
+    </div>
+    
+    <!-- Branding Status -->
+    <div class="section">
+      <h2>Branding Status</h2>
+      <% if (branding) { %>
+        <div class="branding-status">
+          <div class="status-item">
+            <strong>Logo:</strong> 
+            <%= branding.logo_path ? '✅ Uploaded' : '❌ Not uploaded' %>
+            <% if (branding.logo_path) { %>
+              <img src="<%= branding.logo_path %>" alt="Logo" class="logo-preview" />
+            <% } %>
+          </div>
+          <div class="status-item">
+            <strong>Brand Colors:</strong> 
+            <%= branding.brand_colors ? '✅ Configured' : '❌ Not configured' %>
+            <% if (branding.brand_colors) { %>
+              <% const colors = JSON.parse(branding.brand_colors); %>
+              <div class="color-preview">
+                <span class="color-swatch" style="background-color: <%= colors.primary %>"></span>
+                <span class="color-swatch" style="background-color: <%= colors.secondary %>"></span>
+              </div>
+            <% } %>
+          </div>
+          <div class="status-item">
+            <strong>Thank You Message:</strong> 
+            <%= branding.thank_you_message ? '✅ Set' : '❌ Not set' %>
+          </div>
+          <a href="/admin/branding" class="btn btn-secondary">Manage Branding</a>
+        </div>
+      <% } else { %>
+        <p>No branding configured yet.</p>
+        <a href="/admin/branding" class="btn btn-primary">Set Up Branding</a>
+      <% } %>
+    </div>
+    
+    <!-- Recent Orders -->
+    <div class="section">
+      <h2>Recent Orders</h2>
+      <% if (recentOrders && recentOrders.length > 0) { %>
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Order #</th>
+              <th>Customer</th>
+              <th>Total</th>
+              <th>Status</th>
+              <th>Sent</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% recentOrders.forEach(order => { %>
+              <tr>
+                <td>#<%= order.order_number %></td>
+                <td><%= order.customer_name || 'N/A' %></td>
+                <td><%= order.currency %> <%= parseFloat(order.total_price).toFixed(2) %></td>
+                <td><span class="badge badge-<%= order.status %>"><%= order.status %></span></td>
+                <td><%= order.sent_to_supplier ? '✅' : '❌' %></td>
+                <td>
+                  <a href="/admin/orders/<%= order.id %>" class="btn btn-sm">View</a>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+        <a href="/admin/orders" class="btn btn-secondary">View All Orders</a>
+      <% } else { %>
+        <p>No orders yet.</p>
+        <button onclick="syncOrders()" class="btn btn-primary">Sync Orders from Shopify</button>
+      <% } %>
+    </div>
+  </main>
+  
+  <footer class="footer">
+    <div class="footer-content">
+      <p>&copy; <%= new Date().getFullYear() %> Shopify Branding App. All rights reserved.</p>
+    </div>
+  </footer>
+  
+  <script>
+    async function syncOrders() {
+      try {
+        const response = await fetch('/admin/orders/sync', { method: 'POST' });
+        const result = await response.json();
+        if (result.success) {
+          alert(result.message);
+          location.reload();
+        } else {
+          alert('Error: ' + result.error);
+        }
+      } catch (error) {
+        alert('Failed to sync orders');
+      }
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,130 @@
+<div class="reports-page">
+  <h2>Monthly Reports</h2>
+  
+  <div class="report-filters">
+    <form method="GET" action="/admin/reports/monthly" class="report-form">
+      <label>Year:</label>
+      <select name="year" class="form-input">
+        <% for (let y = new Date().getFullYear(); y >= new Date().getFullYear() - 5; y--) { %>
+          <option value="<%= y %>" <%= y === year ? 'selected' : '' %>><%= y %></option>
+        <% } %>
+      </select>
+      
+      <label>Month:</label>
+      <select name="month" class="form-input">
+        <% const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']; %>
+        <% months.forEach((m, i) => { %>
+          <option value="<%= i + 1 %>" <%= (i + 1) === month ? 'selected' : '' %>><%= m %></option>
+        <% }) %>
+      </select>
+      
+      <button type="submit" class="btn">Generate Report</button>
+    </form>
+  </div>
+
+  <div class="report-summary">
+    <h3>Summary for <%= new Date(year, month - 1).toLocaleString('default', { month: 'long', year: 'numeric' }) %></h3>
+    
+    <div class="stats-grid">
+      <% 
+        let totalOrders = 0;
+        let totalRevenue = 0;
+        let fulfilledOrders = 0;
+        let pendingOrders = 0;
+      %>
+      
+      <% reports.forEach(report => { %>
+        <% totalOrders += report.total_orders; %>
+        <% totalRevenue += report.total_revenue; %>
+        <% fulfilledOrders += report.fulfilled_orders; %>
+        <% pendingOrders += report.pending_orders; %>
+      <% }) %>
+      
+      <div class="stat-card">
+        <h3>Total Orders</h3>
+        <p class="stat-number"><%= totalOrders %></p>
+      </div>
+      
+      <div class="stat-card">
+        <h3>Total Revenue</h3>
+        <p class="stat-number">$<%= totalRevenue.toFixed(2) %></p>
+      </div>
+      
+      <div class="stat-card">
+        <h3>Fulfilled</h3>
+        <p class="stat-number"><%= fulfilledOrders %></p>
+      </div>
+      
+      <div class="stat-card">
+        <h3>Pending</h3>
+        <p class="stat-number"><%= pendingOrders %></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="report-details">
+    <h3>Breakdown by Platform</h3>
+    
+    <table class="orders-table">
+      <thead>
+        <tr>
+          <th>Platform</th>
+          <th>Total Orders</th>
+          <th>Revenue</th>
+          <th>Fulfilled</th>
+          <th>Pending</th>
+          <th>Cancelled</th>
+          <th>Fulfillment Rate</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% reports.forEach(report => { %>
+          <tr>
+            <td>
+              <span class="platform-badge platform-<%= report.platform %>">
+                <%= report.platform.charAt(0).toUpperCase() + report.platform.slice(1) %>
+              </span>
+            </td>
+            <td><%= report.total_orders %></td>
+            <td>$<%= report.total_revenue.toFixed(2) %></td>
+            <td><%= report.fulfilled_orders %></td>
+            <td><%= report.pending_orders %></td>
+            <td><%= report.cancelled_orders %></td>
+            <td>
+              <% const rate = report.total_orders > 0 ? ((report.fulfilled_orders / report.total_orders) * 100).toFixed(1) : 0; %>
+              <span class="rate-badge <%= rate >= 80 ? 'good' : rate >= 50 ? 'warning' : 'bad' %>">
+                <%= rate %>%
+              </span>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+      <tfoot>
+        <tr>
+          <td><strong>Total</strong></td>
+          <td><strong><%= totalOrders %></strong></td>
+          <td><strong>$<%= totalRevenue.toFixed(2) %></strong></td>
+          <td><strong><%= fulfilledOrders %></strong></td>
+          <td><strong><%= pendingOrders %></strong></td>
+          <td><strong><%= reports.reduce((sum, r) => sum + r.cancelled_orders, 0) %></strong></td>
+          <td>
+            <% const overallRate = totalOrders > 0 ? ((fulfilledOrders / totalOrders) * 100).toFixed(1) : 0; %>
+            <strong><%= overallRate %>%</strong>
+          </td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+
+  <div class="export-actions">
+    <button onclick="exportReport('csv')" class="btn btn-secondary">📥 Export CSV</button>
+    <button onclick="exportReport('pdf')" class="btn btn-secondary">📄 Export PDF</button>
+  </div>
+</div>
+
+<script>
+  function exportReport(format) {
+    alert(`Export functionality would generate ${format.toUpperCase()} file with current report data.`);
+    // Implementation would use a library like json2csv or pdfkit
+  }
+</script>

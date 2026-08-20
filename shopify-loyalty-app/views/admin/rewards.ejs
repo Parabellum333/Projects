@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %> - Loyalty App</title>
+  <link rel="stylesheet" href="/public/css/style.css">
+</head>
+<body class="admin-page">
+  <div class="admin-layout">
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <h2>🎁 Loyalty App</h2>
+        <p class="shop-name"><%= shop.shop_domain %></p>
+      </div>
+      <nav class="sidebar-nav">
+        <a href="/admin/dashboard" class="nav-item">📊 Dashboard</a>
+        <a href="/admin/settings" class="nav-item">⚙️ Settings</a>
+        <a href="/admin/widget" class="nav-item">🎨 Widget</a>
+        <a href="/admin/customers" class="nav-item">👥 Customers</a>
+        <a href="/admin/rewards" class="nav-item active">🎁 Rewards</a>
+        <a href="/auth/logout" class="nav-item logout">🚪 Logout</a>
+      </nav>
+    </aside>
+
+    <main class="admin-content">
+      <header class="content-header">
+        <h1><%= title %></h1>
+      </header>
+
+      <button class="btn btn-primary" onclick="document.getElementById('newRewardForm').style.display='block'">+ New Reward</button>
+
+      <div id="newRewardForm" class="modal-form" style="display:none; margin-top:1rem; padding:1.5rem; background:white; border-radius:8px;">
+        <form action="/admin/rewards" method="POST">
+          <div class="form-group">
+            <label for="name">Reward Name</label>
+            <input type="text" id="name" name="name" required placeholder="e.g., $10 Off">
+          </div>
+          <div class="form-group">
+            <label for="description">Description</label>
+            <textarea id="description" name="description" rows="3"></textarea>
+          </div>
+          <div class="form-group">
+            <label for="points_required">Points Required</label>
+            <input type="number" id="points_required" name="points_required" required>
+          </div>
+          <div class="form-group">
+            <label for="reward_type">Reward Type</label>
+            <select id="reward_type" name="reward_type" required>
+              <option value="discount">Discount Code</option>
+              <option value="product">Free Product</option>
+              <option value="shipping">Free Shipping</option>
+              <option value="custom">Custom</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="discount_value">Discount Value (if applicable)</label>
+            <input type="number" step="0.01" id="discount_value" name="discount_value">
+          </div>
+          <div class="form-group">
+            <label for="discount_type">Discount Type</label>
+            <select id="discount_type" name="discount_type">
+              <option value="percentage">Percentage (%)</option>
+              <option value="fixed">Fixed Amount ($)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="usage_limit">Usage Limit (optional)</label>
+            <input type="number" id="usage_limit" name="usage_limit" placeholder="Leave empty for unlimited">
+          </div>
+          <button type="submit" class="btn btn-primary">Create Reward</button>
+          <button type="button" class="btn btn-secondary" onclick="document.getElementById('newRewardForm').style.display='none'">Cancel</button>
+        </form>
+      </div>
+
+      <div class="rewards-list" style="margin-top:2rem;">
+        <% if (rewards.length === 0) { %>
+          <p>No rewards created yet.</p>
+        <% } else { %>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Type</th>
+                <th>Points</th>
+                <th>Used</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% rewards.forEach(reward => { %>
+                <tr>
+                  <td><strong><%= reward.name %></strong></td>
+                  <td><%= reward.reward_type %></td>
+                  <td><%= reward.points_required %></td>
+                  <td><%= reward.times_used %>/<%= reward.usage_limit || '∞' %></td>
+                  <td>
+                    <span class="status-<%= reward.active ? 'active' : 'inactive' %>">
+                      <%= reward.active ? '✅ Active' : '❌ Inactive' %>
+                    </span>
+                  </td>
+                  <td>
+                    <form action="/admin/rewards/<%= reward.id %>/toggle" method="POST" style="display:inline;">
+                      <button type="submit" class="btn btn-secondary" style="padding:0.25rem 0.5rem; font-size:0.75rem;">
+                        <%= reward.active ? 'Deactivate' : 'Activate' %>
+                      </button>
+                    </form>
+                    <form action="/admin/rewards/<%= reward.id %>/delete" method="POST" style="display:inline;" onsubmit="return confirm('Delete this reward?');">
+                      <button type="submit" class="btn btn-danger" style="padding:0.25rem 0.5rem; font-size:0.75rem; background:#ef4444; color:white;">Delete</button>
+                    </form>
+                  </td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        <% } %>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - YouTube SEO Optimizer</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <a href="/" class="logo">🎬 YouTube SEO Optimizer</a>
+            <ul class="nav-links">
+                <li><a href="/">Home</a></li>
+                <% if (typeof user !== 'undefined' && user) { %>
+                    <li><a href="/admin/dashboard">Dashboard</a></li>
+                    <li><span class="user-info">👤 <%= user.profile.displayName %></span></li>
+                    <li><a href="/auth/logout" class="btn-logout">Logout</a></li>
+                <% } else { %>
+                    <li><a href="/auth/youtube" class="btn-login">Login with Google</a></li>
+                <% } %>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="admin-dashboard">
+        <div class="container">
+            <h1>📊 Admin Dashboard</h1>
+            
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">🔍</div>
+                    <div class="stat-info">
+                        <h3>Total Searches</h3>
+                        <p class="stat-value"><%= stats.total_searches || 0 %></p>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon">✨</div>
+                    <div class="stat-info">
+                        <h3>Total Optimizations</h3>
+                        <p class="stat-value"><%= totalOptimizations || 0 %></p>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon">👥</div>
+                    <div class="stat-info">
+                        <h3>Total Users</h3>
+                        <p class="stat-value"><%= userCount || 0 %></p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="dashboard-sections">
+                <section class="dashboard-section">
+                    <h2>Recent Searches</h2>
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Video Title</th>
+                                <th>Video ID</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% if (recentSearches && recentSearches.length > 0) { %>
+                                <% recentSearches.forEach(search => { %>
+                                    <tr>
+                                        <td><%= search.video_title %></td>
+                                        <td><%= search.video_id %></td>
+                                        <td><%= new Date(search.created_at).toLocaleDateString() %></td>
+                                    </tr>
+                                <% }); %>
+                            <% } else { %>
+                                <tr>
+                                    <td colspan="3">No searches yet</td>
+                                </tr>
+                            <% } %>
+                        </tbody>
+                    </table>
+                </section>
+
+                <section class="dashboard-links">
+                    <h2>Quick Links</h2>
+                    <div class="links-grid">
+                        <a href="/admin/users" class="link-card">
+                            <span class="link-icon">👥</span>
+                            <span>View All Users</span>
+                        </a>
+                        <a href="/admin/history" class="link-card">
+                            <span class="link-icon">🔍</span>
+                            <span>Search History</span>
+                        </a>
+                        <a href="/admin/optimizations" class="link-card">
+                            <span class="link-icon">✨</span>
+                            <span>Optimizations</span>
+                        </a>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2024 YouTube SEO Optimizer. All rights reserved.</p>
+        </div>
+    </footer>
+</body>
+</html>

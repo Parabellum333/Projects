@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="landing-page">
+    <header class="landing-header">
+      <div class="container">
+        <a href="/" class="logo">
+          <span class="logo-icon">📧</span>
+          <span class="logo-text">Inbox Manager</span>
+        </a>
+        <% if (typeof isAuthenticated !== 'undefined' && isAuthenticated) { %>
+          <a href="/dashboard" class="btn btn-primary">Go to Dashboard</a>
+        <% } else { %>
+          <a href="/auth/google" class="btn btn-primary">Connect Gmail</a>
+        <% } %>
+      </div>
+    </header>
+
+    <main class="landing-content">
+      <div class="container">
+        <div class="hero">
+          <h1>Smart Email Management</h1>
+          <p class="hero-subtitle">AI-powered inbox organization with automatic classification and smart responses</p>
+          
+          <div class="features-grid">
+            <div class="feature-card">
+              <div class="feature-icon">🤖</div>
+              <h3>AI Classification</h3>
+              <p>Automatically categorize emails into Urgent, Social, Promotions, and Spam using OpenAI</p>
+            </div>
+            
+            <div class="feature-card">
+              <div class="feature-icon">⚡</div>
+              <h3>Smart Prioritization</h3>
+              <p>Intelligent priority scoring based on urgency, category, and recency</p>
+            </div>
+            
+            <div class="feature-card">
+              <div class="feature-icon">✍️</div>
+              <h3>Auto Responses</h3>
+              <p>Generate professional automated responses for urgent emails</p>
+            </div>
+            
+            <div class="feature-card">
+              <div class="feature-icon">📊</div>
+              <h3>Analytics Dashboard</h3>
+              <p>Comprehensive statistics and insights about your email patterns</p>
+            </div>
+          </div>
+
+          <div class="cta-section">
+            <a href="/auth/google" class="btn btn-primary btn-large">Get Started Free</a>
+            <p class="cta-note">Connect your Gmail account in seconds</p>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer class="landing-footer">
+      <div class="container">
+        <p>&copy; <%= new Date().getFullYear() %> Email Inbox Manager. Powered by Gmail API & OpenAI</p>
+      </div>
+    </footer>
+  </div>
+</body>
+</html>

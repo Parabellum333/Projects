@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Plată Anulată - Bill Reminder</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="payment-container">
+    <div class="payment-card cancel">
+      <div class="payment-icon">❌</div>
+      <h1><%= message || 'Plată Anulată' %></h1>
+      <p>Plata a fost anulată. Poți încerca din nou oricând.</p>
+      <a href="<%= redirectUrl || '/dashboard/bills' %>" class="btn btn-primary">Înapoi la Dashboard</a>
+    </div>
+  </div>
+</body>
+</html>

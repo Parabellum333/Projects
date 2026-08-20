@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %> - TikTok All-in-One</title>
+  <link rel="stylesheet" href="/css/dashboard.css">
+</head>
+<body>
+  <div class="dashboard-container">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="logo">
+        <h1>🎵 TikTok AIO</h1>
+      </div>
+      <nav class="nav-menu">
+        <a href="/dashboard" class="nav-item active">📊 Dashboard</a>
+        <a href="/dashboard/shop" class="nav-item">🛍️ Shop Research</a>
+        <a href="/dashboard/bot" class="nav-item">🤖 Auto Bot</a>
+        <a href="/dashboard/video" class="nav-item">🎬 Content Repurposer</a>
+        <a href="/dashboard/live" class="nav-item">📺 Live Interactive</a>
+        <a href="/dashboard/adspy" class="nav-item">🔍 Ad Spy</a>
+        <a href="/dashboard/scheduler" class="nav-item">📅 Scheduler</a>
+        <a href="/dashboard/dm" class="nav-item">💬 Comment-to-DM</a>
+        <a href="/dashboard/affiliate" class="nav-item">🎯 Affiliate Videos</a>
+        <a href="/dashboard/trends" class="nav-item">🔥 Trend Alerts</a>
+        <a href="/dashboard/followers" class="nav-item">👥 Follower Analytics</a>
+      </nav>
+      <div class="user-info">
+        <img src="<%= user.avatar_url || '/images/default-avatar.png' %>" alt="Avatar" class="avatar">
+        <span class="username"><%= user.display_name %></span>
+        <a href="/auth/logout" class="logout-btn">Logout</a>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <header class="header">
+        <h2><%= title %></h2>
+        <div class="header-actions">
+          <button class="btn btn-primary">+ New Campaign</button>
+        </div>
+      </header>
+
+      <!-- Stats Cards -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon">🛍️</div>
+          <div class="stat-info">
+            <h3><%= stats.products %></h3>
+            <p>Trending Products</p>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">🤖</div>
+          <div class="stat-info">
+            <h3><%= stats.campaigns %></h3>
+            <p>Active Campaigns</p>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">📅</div>
+          <div class="stat-info">
+            <h3><%= stats.scheduledPosts %></h3>
+            <p>Scheduled Posts</p>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">🔍</div>
+          <div class="stat-info">
+            <h3><%= stats.ads %></h3>
+            <p>Ads Collected</p>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">🔥</div>
+          <div class="stat-info">
+            <h3><%= stats.trends %></h3>
+            <p>Hot Trends</p>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">💬</div>
+          <div class="stat-info">
+            <h3><%= stats.automations %></h3>
+            <p>DM Automations</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Actions -->
+      <section class="quick-actions">
+        <h3>Quick Actions</h3>
+        <div class="action-buttons">
+          <a href="/dashboard/shop" class="action-btn">
+            <span class="action-icon">🔍</span>
+            <span>Research Products</span>
+          </a>
+          <a href="/dashboard/bot" class="action-btn">
+            <span class="action-icon">▶️</span>
+            <span>Start Bot</span>
+          </a>
+          <a href="/dashboard/video" class="action-btn">
+            <span class="action-icon">⬆️</span>
+            <span>Upload Video</span>
+          </a>
+          <a href="/dashboard/trends" class="action-btn">
+            <span class="action-icon">📈</span>
+            <span>View Trends</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- Recent Activity -->
+      <section class="recent-activity">
+        <h3>Recent Activity</h3>
+        <div class="activity-list">
+          <div class="activity-item">
+            <span class="activity-icon">🛍️</span>
+            <div class="activity-content">
+              <p>Product research completed</p>
+              <small>2 minutes ago</small>
+            </div>
+          </div>
+          <div class="activity-item">
+            <span class="activity-icon">🤖</span>
+            <div class="activity-content">
+              <p>Bot campaign started</p>
+              <small>15 minutes ago</small>
+            </div>
+          </div>
+          <div class="activity-item">
+            <span class="activity-icon">🔍</span>
+            <div class="activity-content">
+              <p>New ad collected via extension</p>
+              <small>1 hour ago</small>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/js/dashboard.js"></script>
+</body>
+</html>

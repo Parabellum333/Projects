@@ -1,0 +1,345 @@
+/* Shopify Reviews Widget - Styles */
+:root {
+  --sr-primary-color: #3b82f6;
+  --sr-star-color: #fbbf24;
+  --sr-bg-color: #ffffff;
+  --sr-text-color: #1f2937;
+  --sr-border-color: #e5e7eb;
+  --sr-muted-color: #6b7280;
+}
+
+.shopify-reviews-widget {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 2rem 0;
+  background: var(--sr-bg-color);
+}
+
+/* Rating Summary */
+.sr-rating-summary {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 2rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 2px solid var(--sr-border-color);
+}
+
+.sr-average-rating {
+  font-size: 3rem;
+  font-weight: bold;
+  color: var(--sr-text-color);
+}
+
+.sr-stars-display {
+  display: inline-flex;
+  gap: 2px;
+}
+
+.sr-star {
+  color: var(--sr-star-color);
+  font-size: 1.5rem;
+}
+
+.sr-star.empty {
+  color: var(--sr-border-color);
+}
+
+.sr-total-reviews {
+  color: var(--sr-muted-color);
+  font-size: 0.95rem;
+}
+
+/* Review Form */
+.sr-review-form-container {
+  background: #f9fafb;
+  padding: 1.5rem;
+  border-radius: 8px;
+  margin-bottom: 2rem;
+}
+
+.sr-form-title {
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin-bottom: 1rem;
+  color: var(--sr-text-color);
+}
+
+.sr-rating-input {
+  display: flex;
+  flex-direction: row-reverse;
+  justify-content: flex-end;
+  gap: 4px;
+  margin-bottom: 1rem;
+}
+
+.sr-rating-input input[type="radio"] {
+  display: none;
+}
+
+.sr-rating-input label {
+  cursor: pointer;
+  font-size: 2rem;
+  color: var(--sr-border-color);
+  transition: color 0.2s;
+}
+
+.sr-rating-input label:hover,
+.sr-rating-input label:hover ~ label,
+.sr-rating-input input[type="radio"]:checked ~ label {
+  color: var(--sr-star-color);
+}
+
+.sr-form-group {
+  margin-bottom: 1rem;
+}
+
+.sr-form-group label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-weight: 500;
+  color: var(--sr-text-color);
+}
+
+.sr-form-group input[type="text"],
+.sr-form-group input[type="email"],
+.sr-form-group textarea {
+  width: 100%;
+  padding: 0.75rem;
+  border: 1px solid var(--sr-border-color);
+  border-radius: 6px;
+  font-size: 1rem;
+  font-family: inherit;
+}
+
+.sr-form-group textarea {
+  min-height: 100px;
+  resize: vertical;
+}
+
+.sr-file-upload {
+  border: 2px dashed var(--sr-border-color);
+  padding: 1.5rem;
+  text-align: center;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: border-color 0.2s;
+}
+
+.sr-file-upload:hover {
+  border-color: var(--sr-primary-color);
+}
+
+.sr-file-upload input[type="file"] {
+  display: none;
+}
+
+.sr-file-preview {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.sr-preview-item {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.sr-preview-item img,
+.sr-preview-item video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.sr-btn {
+  display: inline-block;
+  padding: 0.75rem 1.5rem;
+  background: var(--sr-primary-color);
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.sr-btn:hover {
+  opacity: 0.9;
+}
+
+.sr-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Reviews List */
+.sr-reviews-list {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.sr-review-card {
+  background: #f9fafb;
+  padding: 1.5rem;
+  border-radius: 8px;
+  border: 1px solid var(--sr-border-color);
+}
+
+.sr-review-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 0.75rem;
+}
+
+.sr-reviewer-name {
+  font-weight: 600;
+  color: var(--sr-text-color);
+}
+
+.sr-review-date {
+  color: var(--sr-muted-color);
+  font-size: 0.85rem;
+}
+
+.sr-review-title {
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+  color: var(--sr-text-color);
+}
+
+.sr-review-body {
+  color: var(--sr-text-color);
+  line-height: 1.6;
+  margin-bottom: 1rem;
+}
+
+.sr-review-media {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.sr-media-item {
+  aspect-ratio: 1;
+  border-radius: 6px;
+  overflow: hidden;
+  cursor: pointer;
+  transition: transform 0.2s;
+}
+
+.sr-media-item:hover {
+  transform: scale(1.05);
+}
+
+.sr-media-item img,
+.sr-media-item video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Media Modal */
+.sr-modal {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.9);
+  z-index: 10000;
+  justify-content: center;
+  align-items: center;
+}
+
+.sr-modal.active {
+  display: flex;
+}
+
+.sr-modal-content {
+  max-width: 90%;
+  max-height: 90%;
+}
+
+.sr-modal-content img,
+.sr-modal-content video {
+  max-width: 100%;
+  max-height: 90vh;
+}
+
+.sr-modal-close {
+  position: absolute;
+  top: 20px;
+  right: 30px;
+  font-size: 3rem;
+  color: white;
+  cursor: pointer;
+  background: none;
+  border: none;
+}
+
+/* Badge */
+.sr-verified-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: #dbeafe;
+  color: #1e40af;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  margin-left: 0.5rem;
+}
+
+/* Empty State */
+.sr-empty-state {
+  text-align: center;
+  padding: 3rem;
+  color: var(--sr-muted-color);
+}
+
+/* Loading State */
+.sr-loading {
+  text-align: center;
+  padding: 2rem;
+}
+
+.sr-spinner {
+  display: inline-block;
+  width: 40px;
+  height: 40px;
+  border: 4px solid var(--sr-border-color);
+  border-top-color: var(--sr-primary-color);
+  border-radius: 50%;
+  animation: sr-spin 1s linear infinite;
+}
+
+@keyframes sr-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Responsive */
+@media (max-width: 640px) {
+  .sr-rating-summary {
+    flex-direction: column;
+    text-align: center;
+  }
+  
+  .sr-average-rating {
+    font-size: 2.5rem;
+  }
+  
+  .sr-review-header {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+}

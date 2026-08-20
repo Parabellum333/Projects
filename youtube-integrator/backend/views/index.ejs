@@ -1,0 +1,54 @@
+<div class="card">
+  <h2>Welcome to YouTube Integrator</h2>
+  <p>The ultimate tool to enhance your YouTube experience with 10 powerful features.</p>
+  <% if (!authenticated) { %>
+    <br>
+    <a href="/auth/google" class="btn">Get Started with Google Login</a>
+  <% } else { %>
+    <br>
+    <a href="/dashboard" class="btn">Go to Dashboard</a>
+  <% } %>
+</div>
+
+<div class="feature-grid">
+  <div class="feature-card">
+    <h3>📊 SEO & Analytics</h3>
+    <p>Analyze videos, optimize titles, descriptions, and tags like TubeBuddy.</p>
+  </div>
+  <div class="feature-card">
+    <h3>🤖 AI Summaries</h3>
+    <p>Get 5 key points from any video using AI, similar to Eightify.</p>
+  </div>
+  <div class="feature-card">
+    <h3>⏭️ SponsorBlock</h3>
+    <p>Automatically skip sponsored segments in videos.</p>
+  </div>
+  <div class="feature-card">
+    <h3>🎯 DeArrow</h3>
+    <p>Replace clickbait titles with community-generated honest titles.</p>
+  </div>
+  <div class="feature-card">
+    <h3>🚫 Shorts Killer</h3>
+    <p>Block all YouTube Shorts from your feed.</p>
+  </div>
+  <div class="feature-card">
+    <h3>🔄 AutoScroll</h3>
+    <p>Automatically scroll through Shorts every 5 seconds.</p>
+  </div>
+  <div class="feature-card">
+    <h3>👥 OtherTube</h3>
+    <p>Get anonymous recommendations from other users.</p>
+  </div>
+  <div class="feature-card">
+    <h3>⚙️ Enhancer</h3>
+    <p>Advanced controls for playback speed, quality, and volume boost.</p>
+  </div>
+  <div class="feature-card">
+    <h3>🧘 DF Tube</h3>
+    <p>Remove distractions: suggested videos, comments, playlists.</p>
+  </div>
+  <div class="feature-card">
+    <h3>💎 Member Manager</h3>
+    <p>Dashboard for managing channel memberships.</p>
+  </div>
+</div>

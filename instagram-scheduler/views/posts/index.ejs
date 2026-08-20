@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container">
+      <a href="/" class="logo">📸 Instagram Scheduler</a>
+      <ul class="nav-links">
+        <li><a href="/dashboard">Dashboard</a></li>
+        <li><a href="/posts" class="active">Postări</a></li>
+        <li><a href="/stories">Povești</a></li>
+        <li><a href="/history">Istoric</a></li>
+        <li><a href="/settings">Setări</a></li>
+        <li><a href="/auth/logout" class="btn-logout">Deconectare</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="main-content">
+    <div class="container">
+      <div class="page-header">
+        <h1>Postări Programate</h1>
+        <a href="/posts/new" class="btn btn-primary">➕ Postare Nouă</a>
+      </div>
+
+      <% if (typeof success !== 'undefined' && success) { %>
+        <div class="alert alert-success"><%= success %></div>
+      <% } %>
+      <% if (typeof error !== 'undefined' && error) { %>
+        <div class="alert alert-error"><%= error %></div>
+      <% } %>
+
+      <div class="table-container">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Imagine</th>
+              <th>Caption</th>
+              <th>Data Programată</th>
+              <th>Status</th>
+              <th>Acțiuni</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (posts && posts.length > 0) { %>
+              <% posts.forEach(post => { %>
+                <tr>
+                  <td><img src="<%= post.image_url %>" alt="Preview" class="thumbnail"></td>
+                  <td><%= post.caption ? post.caption.substring(0, 50) + (post.caption.length > 50 ? '...' : '') : '-' %></td>
+                  <td><%= post.scheduled_at %></td>
+                  <td><span class="status-badge status-<%= post.status %>"><%= post.status %></span></td>
+                  <td>
+                    <button onclick="deletePost(<%= post.id %>)" class="btn btn-sm btn-danger">Șterge</button>
+                  </td>
+                </tr>
+              <% }) %>
+            <% } else { %>
+              <tr>
+                <td colspan="5" class="empty-state">Nu ai postări programate.</td>
+              </tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+
+      <% if (totalPages > 1) { %>
+        <div class="pagination">
+          <% for (let i = 1; i <= totalPages; i++) { %>
+            <a href="?page=<%= i %>" class="page-link <%= i === currentPage ? 'active' : '' %>"><%= i %></a>
+          <% } %>
+        </div>
+      <% } %>
+    </div>
+  </main>
+
+  <script>
+    async function deletePost(id) {
+      if (!confirm('Ești sigur că vrei să ștergi această postare?')) return;
+      
+      try {
+        const response = await fetch('/api/posts/' + id, {
+          method: 'DELETE'
+        });
+        const result = await response.json();
+        
+        if (result.success) {
+          location.reload();
+        } else {
+          alert('Eroare: ' + result.error);
+        }
+      } catch (error) {
+        alert('A apărut o eroare la ștergerea postării');
+      }
+    }
+  </script>
+</body>
+</html>

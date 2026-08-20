@@ -1,0 +1,20 @@
+<header class="header">
+  <div class="container header-content">
+    <a href="/" class="logo">
+      <span class="logo-icon">🔔</span>
+      <span class="logo-text">Bill Reminder</span>
+    </a>
+    
+    <nav class="nav">
+      <% if (typeof user !== 'undefined' && user && user.userId) { %>
+        <a href="/dashboard" class="nav-link">Dashboard</a>
+        <a href="/dashboard/bills" class="nav-link">Facturi</a>
+        <a href="/dashboard/export/csv" class="nav-link">Export CSV</a>
+        <a href="/auth/logout" class="nav-link btn-secondary">Logout</a>
+      <% } else { %>
+        <a href="/auth/login" class="nav-link">Login</a>
+        <a href="/auth/register" class="nav-link btn-primary">Înregistrare</a>
+      <% } %>
+    </nav>
+  </div>
+</header>

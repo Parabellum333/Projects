@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <%- include('../partials/header') %>
+
+  <main class="admin-container">
+    <div class="admin-sidebar">
+      <nav class="admin-nav">
+        <a href="/admin/dashboard" class="admin-nav-link active">📊 Dashboard</a>
+        <a href="/admin/products" class="admin-nav-link">📦 Products</a>
+        <a href="/admin/history" class="admin-nav-link">📜 History</a>
+        <a href="/admin/settings" class="admin-nav-link">⚙️ Settings</a>
+      </nav>
+    </div>
+
+    <div class="admin-content">
+      <header class="admin-header">
+        <h1>Dashboard</h1>
+        <p class="subtitle">Welcome back! Here's your import overview.</p>
+      </header>
+
+      <!-- Stats Cards -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon">📦</div>
+          <div class="stat-info">
+            <h3><%= stats.totalProducts %></h3>
+            <p>Total Products</p>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">📝</div>
+          <div class="stat-info">
+            <h3><%= stats.draftProducts %></h3>
+            <p>Draft Products</p>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">✅</div>
+          <div class="stat-info">
+            <h3><%= stats.activeProducts %></h3>
+            <p>Published Products</p>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">🏪</div>
+          <div class="stat-info">
+            <h3><%= shop.shop_domain %></h3>
+            <p>Connected Store</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Platform Breakdown -->
+      <div class="dashboard-section">
+        <h2>Products by Platform</h2>
+        <div class="platform-stats">
+          <% Object.entries(stats.platformStats).forEach(([platform, count]) => { %>
+            <div class="platform-stat">
+              <span class="platform-name"><%= platform %></span>
+              <div class="platform-bar">
+                <div class="platform-fill" style="width: <%= stats.totalProducts > 0 ? (count / stats.totalProducts * 100) : 0 %>%"></div>
+              </div>
+              <span class="platform-count"><%= count %></span>
+            </div>
+          <% }) %>
+        </div>
+      </div>
+
+      <!-- Recent Activity -->
+      <div class="dashboard-section">
+        <h2>Recent Activity</h2>
+        <div class="activity-list">
+          <% if (recentLogs && recentLogs.length > 0) { %>
+            <% recentLogs.forEach(log => { %>
+              <div class="activity-item">
+                <div class="activity-icon <%= log.status %>">
+                  <%= log.status === 'success' ? '✅' : '❌' %>
+                </div>
+                <div class="activity-info">
+                  <p class="activity-action"><strong><%= log.action %></strong> - <%= log.message %></p>
+                  <p class="activity-time"><%= new Date(log.created_at).toLocaleString() %></p>
+                  <% if (log.product_title) { %>
+                    <p class="activity-product"><%= log.product_title %></p>
+                  <% } %>
+                </div>
+              </div>
+            <% }) %>
+          <% } else { %>
+            <p class="empty-state">No recent activity</p>
+          <% } %>
+        </div>
+      </div>
+
+      <!-- Quick Actions -->
+      <div class="dashboard-section">
+        <h2>Quick Actions</h2>
+        <div class="quick-actions">
+          <a href="/admin/products" class="btn btn-primary">Import Products</a>
+          <a href="/admin/history" class="btn">View History</a>
+          <a href="/admin/settings" class="btn">Settings</a>
+        </div>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

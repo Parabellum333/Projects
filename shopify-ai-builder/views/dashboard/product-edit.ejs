@@ -1,0 +1,130 @@
+<div class="product-edit-page">
+  <div class="edit-header">
+    <a href="/dashboard/products" class="btn btn-link">← Back to Products</a>
+    <h2>Edit Product</h2>
+  </div>
+
+  <form id="editProductForm" class="product-form">
+    <div class="form-grid">
+      <div class="form-section">
+        <h3>Basic Information</h3>
+        
+        <div class="form-group">
+          <label for="title">Product Title *</label>
+          <input type="text" id="title" name="title" value="<%= product.title %>" required class="form-control">
+        </div>
+
+        <div class="form-group">
+          <label for="description">Description</label>
+          <textarea id="description" name="description" rows="5" class="form-control"><%= product.description || '' %></textarea>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="vendor">Vendor</label>
+            <input type="text" id="vendor" name="vendor" value="<%= product.vendor || '' %>" class="form-control">
+          </div>
+
+          <div class="form-group">
+            <label for="product_type">Product Type</label>
+            <input type="text" id="product_type" name="product_type" value="<%= product.product_type || '' %>" class="form-control">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="tags">Tags (comma-separated)</label>
+          <input type="text" id="tags" name="tags" value="<%= product.tags || '' %>" class="form-control" placeholder="tag1, tag2, tag3">
+        </div>
+      </div>
+
+      <div class="form-section">
+        <h3>Pricing & Inventory</h3>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="price">Price ($) *</label>
+            <input type="number" id="price" name="price" value="<%= product.price %>" step="0.01" min="0" required class="form-control">
+          </div>
+
+          <div class="form-group">
+            <label for="compare_price">Compare-at Price ($)</label>
+            <input type="number" id="compare_price" name="compare_price" value="<%= product.compare_price || '' %>" step="0.01" min="0" class="form-control" placeholder="Original price">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="sku">SKU</label>
+            <input type="text" id="sku" name="sku" value="<%= product.sku || '' %>" class="form-control">
+          </div>
+
+          <div class="form-group">
+            <label for="inventory_quantity">Inventory Quantity</label>
+            <input type="number" id="inventory_quantity" name="inventory_quantity" value="<%= product.inventory_quantity || 0 %>" min="0" class="form-control">
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section full-width">
+        <h3>SEO Settings</h3>
+
+        <div class="form-group">
+          <label for="seo_title">SEO Title</label>
+          <input type="text" id="seo_title" name="seo_title" value="<%= product.seo_title || '' %>" class="form-control" maxlength="60" placeholder="Max 60 characters">
+          <small class="form-hint">Optimized for search engines</small>
+        </div>
+
+        <div class="form-group">
+          <label for="seo_description">SEO Description</label>
+          <textarea id="seo_description" name="seo_description" rows="3" class="form-control" maxlength="160" placeholder="Max 160 characters"><%= product.seo_description || '' %></textarea>
+          <small class="form-hint">Meta description for search results</small>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">Save Changes</button>
+      <a href="/dashboard/products" class="btn btn-secondary">Cancel</a>
+    </div>
+  </form>
+</div>
+
+<script>
+  document.getElementById('editProductForm')?.addEventListener('submit', async function(e) {
+    e.preventDefault();
+
+    const formData = new FormData(this);
+    const data = Object.fromEntries(formData.entries());
+
+    const submitBtn = this.querySelector('button[type="submit"]');
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Saving...';
+
+    try {
+      const response = await fetch('/dashboard/products/<%= product.id %>', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
+
+      const result = await response.json();
+      
+      if (result.success) {
+        showToast('Product updated successfully', 'success');
+        
+        // If synced to Shopify, mention it
+        <% if (product.shopify_product_id) { %>
+          showToast('Also synced to Shopify', 'info');
+        <% } %>
+        
+        setTimeout(() => location.href = '/dashboard/products', 1500);
+      } else {
+        throw new Error(result.error || 'Failed to update');
+      }
+    } catch (error) {
+      showToast(error.message, 'error');
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Save Changes';
+    }
+  });
+</script>

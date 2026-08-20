@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Autentificare - Meeting Summarizer AI</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <%- include('partials/header') %>
+
+  <main class="auth-container">
+    <div class="auth-card">
+      <h1>Autentificare</h1>
+      
+      <% if (typeof error !== 'undefined' && error) { %>
+        <div class="alert alert-error"><%= error %></div>
+      <% } %>
+      
+      <% if (typeof success !== 'undefined' && success) { %>
+        <div class="alert alert-success"><%= success %></div>
+      <% } %>
+
+      <form method="POST" action="/login" class="auth-form">
+        <div class="form-group">
+          <label for="email">Email</label>
+          <input type="email" id="email" name="email" required placeholder="ion@exemplu.ro">
+        </div>
+
+        <div class="form-group">
+          <label for="password">Parolă</label>
+          <input type="password" id="password" name="password" required placeholder="Parola ta">
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block">Autentifică-te</button>
+      </form>
+
+      <p class="auth-footer">
+        Nu ai cont? <a href="/register">Creează unul gratuit</a>
+      </p>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>&copy; 2024 Meeting Summarizer AI. Toate drepturile rezervate.</p>
+    </div>
+  </footer>
+
+  <script src="/js/main.js"></script>
+</body>
+</html>

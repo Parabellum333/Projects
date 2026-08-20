@@ -1,0 +1,31 @@
+{
+  "name": "clickbait-replacer-backend",
+  "version": "1.0.0",
+  "description": "Backend pentru Clickbait Replacer - Extensie Chrome",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js",
+    "dev": "nodemon app.js",
+    "migrate": "node database.js"
+  },
+  "keywords": [
+    "youtube",
+    "clickbait",
+    "chrome-extension"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.18.2",
+    "sqlite3": "^5.1.6",
+    "ejs": "^3.1.9",
+    "express-session": "^1.17.3",
+    "dotenv": "^16.3.1",
+    "bcryptjs": "^2.4.3",
+    "body-parser": "^1.20.2",
+    "cors": "^2.8.5"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.1"
+  }
+}

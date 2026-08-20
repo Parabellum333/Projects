@@ -1,0 +1,83 @@
+<%- include('../layout.ejs', { body: `
+<div class="page-header">
+  <h1>${patient.first_name} ${patient.last_name}</h1>
+  <div>
+    <a href="/patients/${patient.id}/edit" class="btn btn-secondary">Editează</a>
+    <a href="/patients" class="btn">← Înapoi</a>
+  </div>
+</div>
+
+<div class="patient-info card">
+  <h2>Informații Pacient</h2>
+  <div class="info-grid">
+    <div><strong>Telefon:</strong> ${patient.phone || '-'}</div>
+    <div><strong>Email:</strong> ${patient.email || '-'}</div>
+    <div><strong>Data Nașterii:</strong> ${patient.date_of_birth ? new Date(patient.date_of_birth).toLocaleDateString('ro-RO') : '-'}</div>
+    <div><strong>Adresă:</strong> ${patient.address || '-'}</div>
+  </div>
+  ${patient.notes ? `<p><strong>Note:</strong> ${patient.notes}</p>` : ''}
+</div>
+
+<div class="section-header">
+  <h2>Istoric Consultații</h2>
+  <a href="/consultations/new?patientId=${patient.id}" class="btn btn-primary">➕ Consultație Nouă</a>
+</div>
+
+${consultations && consultations.length > 0 ? `
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Data</th>
+        <th>Acuitate OD/OS</th>
+        <th>Sferă OD/OS</th>
+        <th>Cilindru OD/OS</th>
+        <th>Diagnostic</th>
+        <th>Acțiuni</th>
+      </tr>
+    </thead>
+    <tbody>
+      ${consultations.map(c => `
+        <tr>
+          <td>${new Date(c.consultation_date).toLocaleDateString('ro-RO')}</td>
+          <td>${c.visual_acuity_od || '-'} / ${c.visual_acuity_os || '-'}</td>
+          <td>${c.sphere_od || '-'} / ${c.sphere_os || '-'}</td>
+          <td>${c.cylinder_od || '-'} / ${c.cylinder_os || '-'}</td>
+          <td>${c.diagnosis || '-'}</td>
+          <td class="actions">
+            <a href="/consultations/${c.id}" class="btn btn-sm">Vezi</a>
+            <a href="/consultations/${c.id}/print" class="btn btn-sm btn-secondary" target="_blank">Printează</a>
+          </td>
+        </tr>
+      `).join('')}
+    </tbody>
+  </table>
+` : '<p class="empty-state">Nu există consultații pentru acest pacient.</p>'}
+
+<div class="section-header">
+  <h2>Programări</h2>
+  <a href="/appointments/new?patientId=${patient.id}" class="btn btn-primary">📅 Programare Nouă</a>
+</div>
+
+${appointments && appointments.length > 0 ? `
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Data</th>
+        <th>Ora</th>
+        <th>Status</th>
+        <th>Note</th>
+      </tr>
+    </thead>
+    <tbody>
+      ${appointments.map(a => `
+        <tr>
+          <td>${new Date(a.appointment_date).toLocaleDateString('ro-RO')}</td>
+          <td>${a.appointment_time}</td>
+          <td><span class="badge badge-${a.status}">${a.status}</span></td>
+          <td>${a.notes || '-'}</td>
+        </tr>
+      `).join('')}
+    </tbody>
+  </table>
+` : '<p class="empty-state">Nu există programări pentru acest pacient.</p>'}
+` }) %>

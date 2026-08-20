@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Instalare Aplicație - Sales Notifications</title>
+  <link rel="stylesheet" href="/css/admin.css">
+</head>
+<body class="install-page">
+  <div class="container">
+    <div class="card install-card">
+      <div class="logo">
+        <span class="emoji">🔔</span>
+        <h1>Sales Notifications</h1>
+        <p class="subtitle">Notificări de vânzări în timp real pentru magazinul tău Shopify</p>
+      </div>
+
+      <% if (typeof error !== 'undefined' && error) { %>
+        <div class="alert alert-error">
+          <%= error %>
+        </div>
+      <% } %>
+
+      <form action="/auth" method="GET" class="install-form">
+        <div class="form-group">
+          <label for="shop">Domeniu Shopify</label>
+          <div class="input-with-suffix">
+            <input 
+              type="text" 
+              id="shop" 
+              name="shop" 
+              placeholder="nume-magazin" 
+              required
+              pattern="[a-zA-Z0-9][a-zA-Z0-9\\-]*"
+              title="Introdu numele magazinului fără .myshopify.com"
+            >
+            <span class="suffix">.myshopify.com</span>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-large">
+          <span>🚀</span> Instalează Aplicația
+        </button>
+      </form>
+
+      <div class="features">
+        <div class="feature">
+          <span class="feature-icon">📊</span>
+          <span>Afișează notificări de vânzări recente</span>
+        </div>
+        <div class="feature">
+          <span class="feature-icon">⚙️</span>
+          <span>Personalizare completă a aspectului</span>
+        </div>
+        <div class="feature">
+          <span class="feature-icon">🔄</span>
+          <span>Sincronizare automată cu comenzile Shopify</span>
+        </div>
+        <div class="feature">
+          <span class="feature-icon">💡</span>
+          <span>Crește conversiile prin social proof</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Return Confirmation</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="header">
+    <div class="container">
+      <h1>Return Request Submitted</h1>
+    </div>
+  </div>
+  
+  <div class="container">
+    <div class="card success-card">
+      <div class="success-icon">✓</div>
+      <h2>Thank You!</h2>
+      <p>Your return request has been submitted successfully.</p>
+    </div>
+
+    <div class="card">
+      <h3>Return Details</h3>
+      <p><strong>Return ID:</strong> <%= returnRequest.request_id %></p>
+      <p><strong>Order ID:</strong> <%= returnRequest.order_id %></p>
+      <p><strong>Refund Amount:</strong> $<%= returnRequest.refund_amount.toFixed(2) %></p>
+      <p><strong>Status:</strong> <span class="status status-<%= returnRequest.status %>"><%= returnRequest.status %></span></p>
+    </div>
+
+    <div class="card">
+      <h3>Next Steps</h3>
+      <ol>
+        <li>Wait for approval from the store admin</li>
+        <li>Once approved, download and print your return shipping label</li>
+        <li>Pack the items securely</li>
+        <li>Drop off at any authorized shipping location</li>
+        <li>Your refund will be processed within 5-7 business days after we receive the item</li>
+      </ol>
+    </div>
+
+    <div class="actions">
+      <a href="/customer?shop=<%= shopDomain %>&customer_id=<%= returnRequest.customer_id %>" class="btn">Back to My Orders</a>
+      <a href="/customer/returns/<%= returnRequest.request_id %>" class="btn btn-secondary">View Return Status</a>
+    </div>
+  </div>
+</body>
+</html>

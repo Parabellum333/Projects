@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container">
+      <a href="/" class="logo">AdAudit</a>
+      <ul class="nav-links">
+        <li><a href="/">Home</a></li>
+        <li><a href="/campaigns">Campaigns</a></li>
+        <li><a href="/reports">Reports</a></li>
+        <li><a href="/api/export/csv">Export CSV</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="container">
+    <div class="back-link">
+      <a href="/campaigns">← Back to Dashboard</a>
+    </div>
+
+    <div class="campaign-detail">
+      <div class="detail-header">
+        <h1><%= campaign.name %></h1>
+        <span class="badge badge-<%= campaign.platform %>"><%= campaign.platform.toUpperCase() %></span>
+        <span class="status status-<%= campaign.status.toLowerCase() %>"><%= campaign.status %></span>
+      </div>
+
+      <div class="detail-grid">
+        <div class="detail-card">
+          <h3>Campaign ID</h3>
+          <p><%= campaign.campaign_id %></p>
+        </div>
+        <div class="detail-card">
+          <h3>Budget</h3>
+          <p>$<%= campaign.budget?.toFixed(2) || '0.00' %></p>
+        </div>
+        <div class="detail-card">
+          <h3>Start Date</h3>
+          <p><%= campaign.start_date || 'N/A' %></p>
+        </div>
+        <div class="detail-card">
+          <h3>End Date</h3>
+          <p><%= campaign.end_date || 'N/A' %></p>
+        </div>
+      </div>
+
+      <h2>Performance Metrics</h2>
+      <div class="metrics-grid">
+        <div class="metric-card">
+          <h3>Impressions</h3>
+          <p class="metric-value"><%= campaign.impressions.toLocaleString() %></p>
+        </div>
+        <div class="metric-card">
+          <h3>Clicks</h3>
+          <p class="metric-value"><%= campaign.clicks.toLocaleString() %></p>
+        </div>
+        <div class="metric-card">
+          <h3>Total Cost</h3>
+          <p class="metric-value">$<%= campaign.cost.toFixed(2) %></p>
+        </div>
+        <div class="metric-card">
+          <h3>Conversions</h3>
+          <p class="metric-value"><%= campaign.conversions.toLocaleString() %></p>
+        </div>
+        <div class="metric-card">
+          <h3>Conversion Value</h3>
+          <p class="metric-value">$<%= campaign.conversion_value.toFixed(2) %></p>
+        </div>
+        <div class="metric-card">
+          <h3>ROAS</h3>
+          <p class="metric-value"><%= campaign.roas %>x</p>
+        </div>
+        <div class="metric-card">
+          <h3>CTR</h3>
+          <p class="metric-value"><%= campaign.ctr_percent %>%</p>
+        </div>
+        <div class="metric-card">
+          <h3>CPC</h3>
+          <p class="metric-value">$<%= campaign.cpc %></p>
+        </div>
+        <div class="metric-card">
+          <h3>CPA</h3>
+          <p class="metric-value">$<%= campaign.cpa %></p>
+        </div>
+      </div>
+
+      <div class="recommendations-section">
+        <h2>Recommendations for This Campaign</h2>
+        <% const roas = parseFloat(campaign.roas); %>
+        <% if (roas < 2) { %>
+          <div class="recommendation warning">
+            <strong>⚠️ Low ROAS:</strong> This campaign has a ROAS below 2x. Consider:
+            <ul>
+              <li>Reviewing targeting settings</li>
+              <li>Optimizing ad copy and creatives</li>
+              <li>Checking landing page experience</li>
+            </ul>
+          </div>
+        <% } else if (roas >= 2 && roas < 4) { %>
+          <div class="recommendation info">
+            <strong>ℹ️ Moderate ROAS:</strong> This campaign is performing okay but has room for improvement.
+          </div>
+        <% } else { %>
+          <div class="recommendation success">
+            <strong>✅ Excellent ROAS:</strong> This campaign is performing well! Consider increasing budget.
+          </div>
+        <% } %>
+
+        <% const ctr = campaign.ctr; %>
+        <% if (ctr < 0.02) { %>
+          <div class="recommendation warning">
+            <strong>⚠️ Low CTR:</strong> CTR is below 2%. Test new ad variations and headlines.
+          </div>
+        <% } %>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>&copy; 2024 Ad Campaign Audit Tool. All rights reserved.</p>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="auth-page">
+  <div class="auth-container">
+    <div class="auth-card">
+      <h1>🔐 Connect Your Shopify Store</h1>
+      <p class="auth-subtitle">Enter your Shopify store domain to begin importing products</p>
+
+      <% if (error) { %>
+        <div class="alert alert-error">
+          <%= error %>
+        </div>
+      <% } %>
+
+      <form action="/auth/shopify" method="GET" class="auth-form">
+        <div class="form-group">
+          <label for="shop">Shopify Store Domain</label>
+          <input 
+            type="text" 
+            id="shop" 
+            name="shop" 
+            placeholder="your-store.myshopify.com" 
+            required
+            pattern="[a-zA-Z0-9\-]+\.myshopify\.com"
+            title="Please enter a valid Shopify store domain (e.g., your-store.myshopify.com)"
+          >
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block">
+          Connect Store
+        </button>
+      </form>
+
+      <div class="auth-info">
+        <h3>What you'll get:</h3>
+        <ul>
+          <li>✅ Import from AliExpress, Amazon, eBay & more</li>
+          <li>✅ One-click product publishing</li>
+          <li>✅ Automatic image & variant extraction</li>
+          <li>✅ Bulk import support</li>
+          <li>✅ Full product library management</li>
+        </ul>
+      </div>
+
+      <p class="auth-footer">
+        <a href="/">← Back to Home</a>
+      </p>
+    </div>
+  </div>
+</body>
+</html>

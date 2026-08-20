@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %> - Shopify Branding App</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header class="header">
+    <div class="header-content">
+      <div class="logo">
+        <h1>📦 Shopify Branding App</h1>
+      </div>
+    </div>
+  </header>
+  
+  <main class="container">
+    <div class="page-header">
+      <h1>Welcome to Shopify Branding App</h1>
+      <p>Personalize your packaging and branding for every order</p>
+    </div>
+    
+    <% if (typeof error !== 'undefined' && error) { %>
+      <div class="alert alert-error"><%= error %></div>
+    <% } %>
+    
+    <div class="install-section">
+      <h2>Get Started</h2>
+      <p>Connect your Shopify store to start creating branded packaging materials.</p>
+      
+      <form action="/auth" method="GET" class="install-form">
+        <div class="form-group">
+          <label for="shop">Your Shopify Store URL</label>
+          <input 
+            type="text" 
+            id="shop" 
+            name="shop" 
+            placeholder="your-store.myshopify.com" 
+            required
+            value="<%= typeof shopUrl !== 'undefined' ? shopUrl : '' %>"
+          />
+        </div>
+        <button type="submit" class="btn btn-primary">Install App</button>
+      </form>
+      
+      <div class="features">
+        <h3>Features</h3>
+        <ul>
+          <li>✅ Upload your brand logo</li>
+          <li>✅ Set custom brand colors</li>
+          <li>✅ Add personalized thank you messages</li>
+          <li>✅ Generate branded invoices</li>
+          <li>✅ Create shipping labels with branding</li>
+          <li>✅ Design thank you cards</li>
+          <li>✅ Auto-send to supplier via email or API</li>
+          <li>✅ Preview before sending</li>
+        </ul>
+      </div>
+    </div>
+  </main>
+  
+  <footer class="footer">
+    <div class="footer-content">
+      <p>&copy; <%= new Date().getFullYear() %> Shopify Branding App. All rights reserved.</p>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Settings - Dropshipping App</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="dashboard-page">
+  <nav class="navbar">
+    <div class="nav-brand">📦 Dropshipping App</div>
+    <div class="nav-links">
+      <a href="/dashboard" class="nav-link">Dashboard</a>
+      <a href="/dashboard/import" class="nav-link">Import</a>
+      <a href="/dashboard/products" class="nav-link">Products</a>
+      <a href="/dashboard/settings" class="nav-link active">Settings</a>
+    </div>
+    <div class="nav-user">
+      <span class="shop-name"><%= shop.shop_domain %></span>
+      <a href="/auth/logout" class="btn btn-sm">Logout</a>
+    </div>
+  </nav>
+
+  <main class="dashboard-main">
+    <div class="dashboard-header">
+      <h1>Settings</h1>
+    </div>
+
+    <div class="settings-container">
+      <!-- Auto Update Settings -->
+      <div class="settings-card">
+        <h2>Automatic Updates</h2>
+        <p class="settings-description">Configure automatic synchronization of product data from suppliers.</p>
+        
+        <form id="settingsForm">
+          <div class="setting-item">
+            <div class="setting-info">
+              <label for="auto_update_price">Auto-update Prices</label>
+              <p class="setting-description-small">Automatically update product prices when they change at the supplier.</p>
+            </div>
+            <label class="toggle">
+              <input type="checkbox" id="auto_update_price" name="auto_update_price" <%= settings.auto_update_price === 'true' ? 'checked' : '' %>>
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-item">
+            <div class="setting-info">
+              <label for="auto_update_inventory">Auto-update Inventory</label>
+              <p class="setting-description-small">Automatically sync inventory levels with supplier stock.</p>
+            </div>
+            <label class="toggle">
+              <input type="checkbox" id="auto_update_inventory" name="auto_update_inventory" <%= settings.auto_update_inventory === 'true' ? 'checked' : '' %>>
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-item">
+            <div class="setting-info">
+              <label for="price_markup_percentage">Default Price Markup (%)</label>
+              <p class="setting-description-small">Percentage to add to supplier price when importing products.</p>
+            </div>
+            <input type="number" id="price_markup_percentage" name="price_markup_percentage" 
+                   value="<%= settings.price_markup_percentage || '30' %>" min="0" max="500" step="1">
+          </div>
+
+          <div class="setting-item">
+            <div class="setting-info">
+              <label for="sync_frequency">Sync Frequency (hours)</label>
+              <p class="setting-description-small">How often to check for updates from suppliers.</p>
+            </div>
+            <select id="sync_frequency" name="sync_frequency">
+              <option value="1" <%= settings.sync_frequency === '1' ? 'selected' : '' %>>Every hour</option>
+              <option value="3" <%= settings.sync_frequency === '3' ? 'selected' : '' %>>Every 3 hours</option>
+              <option value="6" <%= settings.sync_frequency === '6' ? 'selected' : '' %>>Every 6 hours</option>
+              <option value="12" <%= settings.sync_frequency === '12' ? 'selected' : '' %>>Every 12 hours</option>
+              <option value="24" <%= settings.sync_frequency === '24' ? 'selected' : '' %>>Once daily</option>
+            </select>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Save Settings</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Webhook Settings -->
+      <div class="settings-card">
+        <h2>Webhook Configuration</h2>
+        <p class="settings-description">Set up webhooks to receive real-time updates from Shopify.</p>
+        
+        <div class="webhook-info">
+          <p>Your webhook endpoint URL:</p>
+          <code><%= process.env.APP_URL %>/webhooks/shopify/:topic</code>
+          
+          <h3>Recommended Webhooks:</h3>
+          <ul>
+            <li><code>products/update</code> - Triggered when a product is updated in Shopify</li>
+            <li><code>inventory_levels/update</code> - Triggered when inventory levels change</li>
+            <li><code>orders/create</code> - Triggered when a new order is placed</li>
+          </ul>
+          
+          <p class="text-muted">Configure these webhooks in your Shopify Admin under Settings → Notifications → Webhooks</p>
+        </div>
+      </div>
+
+      <!-- Shop Information -->
+      <div class="settings-card">
+        <h2>Shop Information</h2>
+        <div class="info-grid">
+          <div class="info-item">
+            <label>Store Domain</label>
+            <p><%= shop.shop_domain %></p>
+          </div>
+          <div class="info-item">
+            <label>Connected Since</label>
+            <p><%= new Date(shop.created_at).toLocaleDateString() %></p>
+          </div>
+          <div class="info-item">
+            <label>Status</label>
+            <p><span class="badge badge-success">Active</span></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Danger Zone -->
+      <div class="settings-card danger-zone">
+        <h2>Danger Zone</h2>
+        <p class="settings-description">Irreversible actions for your store connection.</p>
+        
+        <button class="btn btn-danger" onclick="disconnectShop()">Disconnect Store</button>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    document.getElementById('settingsForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const formData = new FormData(e.target);
+      const data = Object.fromEntries(formData);
+
+      try {
+        const response = await fetch('/dashboard/settings/update', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        });
+
+        const result = await response.json();
+
+        if (result.success) {
+          alert('Settings saved successfully!');
+        } else {
+          alert('Error: ' + result.error);
+        }
+      } catch (error) {
+        alert('Error saving settings: ' + error.message);
+      }
+    });
+
+    function disconnectShop() {
+      if (!confirm('Are you sure you want to disconnect your store? This will remove all access tokens and stop synchronization.')) return;
+      
+      // In a real app, this would call an API endpoint to disconnect
+      alert('Store disconnected. You will be redirected to the installation page.');
+      window.location.href = '/auth';
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,110 @@
+<div class="dashboard-header">
+  <h1>Dashboard</h1>
+  <p class="subtitle">Welcome to your Bundle App dashboard</p>
+</div>
+
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-icon">📦</div>
+    <div class="stat-content">
+      <span class="stat-value"><%= stats.total %></span>
+      <span class="stat-label">Total Bundles</span>
+    </div>
+  </div>
+  
+  <div class="stat-card">
+    <div class="stat-icon">🎁</div>
+    <div class="stat-content">
+      <span class="stat-value"><%= stats.bogo %></span>
+      <span class="stat-label">BOGO Bundles</span>
+    </div>
+  </div>
+  
+  <div class="stat-card">
+    <div class="stat-icon">🏗️</div>
+    <div class="stat-content">
+      <span class="stat-value"><%= stats.buildBox %></span>
+      <span class="stat-label">Build-a-Box</span>
+    </div>
+  </div>
+  
+  <div class="stat-card">
+    <div class="stat-icon">🤝</div>
+    <div class="stat-content">
+      <span class="stat-value"><%= stats.soldTogether %></span>
+      <span class="stat-label">Sold Together</span>
+    </div>
+  </div>
+</div>
+
+<div class="recent-bundles">
+  <div class="section-header">
+    <h2>Recent Bundles</h2>
+    <a href="/admin/bundles" class="btn-link">View All →</a>
+  </div>
+  
+  <% if (bundles.length === 0) { %>
+    <div class="empty-state">
+      <div class="empty-icon">📦</div>
+      <h3>No bundles yet</h3>
+      <p>Create your first bundle to start selling products together!</p>
+      <a href="/admin/bundles/new" class="btn btn-primary">Create First Bundle</a>
+    </div>
+  <% } else { %>
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Type</th>
+          <th>Status</th>
+          <th>Items</th>
+          <th>Created</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% bundles.slice(0, 5).forEach(bundle => { %>
+          <tr>
+            <td><strong><%= bundle.name %></strong></td>
+            <td>
+              <span class="badge badge-<%= bundle.type %>">
+                <%= bundle.type === 'bogo' ? 'BOGO' : bundle.type === 'build-a-box' ? 'Build-a-Box' : 'Sold Together' %>
+              </span>
+            </td>
+            <td>
+              <span class="badge badge-<%= bundle.is_active ? 'success' : 'danger' %>">
+                <%= bundle.is_active ? 'Active' : 'Inactive' %>
+              </span>
+            </td>
+            <td>-</td>
+            <td><%= new Date(bundle.created_at).toLocaleDateString() %></td>
+            <td>
+              <a href="/admin/bundles/<%= bundle.id %>/edit" class="btn-sm">Edit</a>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  <% } %>
+</div>
+
+<div class="quick-actions">
+  <h2>Quick Actions</h2>
+  <div class="actions-grid">
+    <a href="/admin/bundles/new?type=bogo" class="action-card">
+      <div class="action-icon">🎁</div>
+      <h3>BOGO Bundle</h3>
+      <p>Buy X Get Y Free offers</p>
+    </a>
+    <a href="/admin/bundles/new?type=build-a-box" class="action-card">
+      <div class="action-icon">🏗️</div>
+      <h3>Build-a-Box</h3>
+      <p>Custom product boxes</p>
+    </a>
+    <a href="/admin/bundles/new?type=sold-together" class="action-card">
+      <div class="action-icon">🤝</div>
+      <h3>Sold Together</h3>
+      <p>Product recommendations</p>
+    </a>
+  </div>
+</div>

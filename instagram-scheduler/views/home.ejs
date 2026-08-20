@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container">
+      <a href="/" class="logo">📸 Instagram Scheduler</a>
+      <ul class="nav-links">
+        <li><a href="/auth/login">Autentificare</a></li>
+        <li><a href="/auth/register" class="btn-primary">Înregistrare</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="hero">
+    <div class="container">
+      <h1>Programează Postările pe Instagram</h1>
+      <p class="hero-subtitle">Automatizează publicarea postărilor și poveștilor tale pe Instagram. Economisește timp și fii constant.</p>
+      
+      <div class="features">
+        <div class="feature-card">
+          <div class="feature-icon">📅</div>
+          <h3>Programare Ușoară</h3>
+          <p>Programează postări feed cu imagine și caption în avans.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">📱</div>
+          <h3>Povești Programate</h3>
+          <p>Adaugă sticker-uri și programează povești pentru audiența ta.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">📊</div>
+          <h3>Dashboard Intuitiv</h3>
+          <p>Previzualizează grid-ul Instagram și gestionează conținutul.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">📧</div>
+          <h3>Notificări Email</h3>
+          <p>Primește notificări când postările sunt publicate cu succes.</p>
+        </div>
+      </div>
+
+      <div class="cta-buttons">
+        <a href="/auth/register" class="btn btn-primary btn-large">Începe Gratuit</a>
+        <a href="/auth/login" class="btn btn-secondary btn-large">Autentificare</a>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>&copy; <%= new Date().getFullYear() %> Instagram Scheduler. Toate drepturile rezervate.</p>
+    </div>
+  </footer>
+</body>
+</html>

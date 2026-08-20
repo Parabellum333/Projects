@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= typeof title !== 'undefined' ? title : 'Budget Allocator' %></title>
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <%- include('partials/header') %>
+  
+  <main class="container">
+    <%- body %>
+  </main>
+
+  <footer>
+    <p>&copy; 2024 Budget Allocator. All rights reserved.</p>
+  </footer>
+
+  <script src="/js/app.js"></script>
+</body>
+</html>

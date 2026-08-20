@@ -1,0 +1,67 @@
+<div class="card">
+  <h2>⏭️ SponsorBlock Manager</h2>
+  <p>View and manage sponsor segments for YouTube videos.</p>
+</div>
+
+<div class="card">
+  <h3>Get Sponsor Segments</h3>
+  <form id="sponsorForm" style="margin-top: 1rem;">
+    <input type="text" id="videoId" placeholder="Enter YouTube Video ID" style="width: 100%; padding: 0.75rem; margin-bottom: 1rem; border: 1px solid #ddd; border-radius: 4px;" required>
+    <button type="submit" class="btn">Get Segments</button>
+  </form>
+  <div id="results" style="margin-top: 2rem;"></div>
+</div>
+
+<script>
+document.getElementById('sponsorForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const videoId = document.getElementById('videoId').value;
+  const resultsDiv = document.getElementById('results');
+  
+  resultsDiv.innerHTML = '<p>Loading segments...</p>';
+  
+  try {
+    const response = await fetch(`/api/sponsorblock/segments/${videoId}`, {
+      credentials: 'include'
+    });
+    
+    const data = await response.json();
+    
+    if (response.ok && data.segments.length > 0) {
+      resultsDiv.innerHTML = `
+        <h4>Sponsor Segments for Video</h4>
+        <p>Total Segments: ${data.totalSegments}</p>
+        <p>Total Time Saved: ${data.totalTimeSkipped.toFixed(2)} seconds</p>
+        <table style="width: 100%; margin-top: 1rem; border-collapse: collapse;">
+          <thead>
+            <tr style="background: #f0f0f0;">
+              <th style="padding: 0.5rem; text-align: left;">Category</th>
+              <th style="padding: 0.5rem;">Start</th>
+              <th style="padding: 0.5rem;">End</th>
+              <th style="padding: 0.5rem;">Duration</th>
+              <th style="padding: 0.5rem;">Votes</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${data.segments.map(seg => `
+              <tr style="border-bottom: 1px solid #eee;">
+                <td style="padding: 0.5rem;">${seg.category}</td>
+                <td style="padding: 0.5rem;">${seg.startTime.toFixed(2)}s</td>
+                <td style="padding: 0.5rem;">${seg.endTime.toFixed(2)}s</td>
+                <td style="padding: 0.5rem;">${(seg.endTime - seg.startTime).toFixed(2)}s</td>
+                <td style="padding: 0.5rem;">${seg.votes}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+    } else if (response.ok) {
+      resultsDiv.innerHTML = '<p>No sponsor segments found for this video.</p>';
+    } else {
+      resultsDiv.innerHTML = `<p style="color: red;">Error: ${data.error}</p>`;
+    }
+  } catch (error) {
+    resultsDiv.innerHTML = `<p style="color: red;">Error: ${error.message}</p>`;
+  }
+});
+</script>

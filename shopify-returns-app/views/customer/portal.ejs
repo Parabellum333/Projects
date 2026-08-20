@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Customer Portal - My Returns</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="header">
+    <div class="container">
+      <h1>My Orders & Returns</h1>
+      <a href="/" class="btn btn-secondary">Back to Shop</a>
+    </div>
+  </div>
+  
+  <div class="container">
+    <h2>Your Orders</h2>
+    
+    <% if (orders && orders.length > 0) { %>
+      <div class="orders-grid">
+        <% orders.forEach(order => { %>
+          <div class="card order-card">
+            <h3>Order #<%= order.order_number %></h3>
+            <p><strong>Date:</strong> <%= new Date(order.created_at).toLocaleDateString() %></p>
+            <p><strong>Total:</strong> $<%= order.total_price %></p>
+            <p><strong>Status:</strong> <%= order.financial_status %></p>
+            
+            <div class="order-items">
+              <h4>Items:</h4>
+              <ul>
+                <% order.line_items.forEach(item => { %>
+                  <li><%= item.quantity %>x <%= item.title %></li>
+                <% }) %>
+              </ul>
+            </div>
+
+            <div class="actions">
+              <a href="/customer/request/<%= order.id %>?shop=<%= shopDomain %>&customer_id=<%= customerId %>" class="btn">Request Return</a>
+            </div>
+          </div>
+        <% }) %>
+      </div>
+    <% } else { %>
+      <p>No orders found.</p>
+    <% } %>
+
+    <h2>Your Return Requests</h2>
+    
+    <% if (existingReturns && existingReturns.length > 0) { %>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Request ID</th>
+            <th>Order ID</th>
+            <th>Amount</th>
+            <th>Status</th>
+            <th>Date</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% existingReturns.forEach(ret => { %>
+            <tr>
+              <td><%= ret.request_id.substring(0, 8) %>...</td>
+              <td><%= ret.order_id %></td>
+              <td>$<%= ret.refund_amount.toFixed(2) %></td>
+              <td><span class="status status-<%= ret.status %>"><%= ret.status %></span></td>
+              <td><%= new Date(ret.created_at).toLocaleDateString() %></td>
+              <td>
+                <a href="/customer/returns/<%= ret.request_id %>" class="btn btn-sm">View Status</a>
+                <% if (ret.label_path) { %>
+                  <a href="<%= ret.label_path %>" class="btn btn-sm btn-secondary" target="_blank">Download Label</a>
+                <% } %>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    <% } else { %>
+      <p>No return requests yet.</p>
+    <% } %>
+  </div>
+</body>
+</html>

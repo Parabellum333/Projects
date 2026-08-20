@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Orders - Dropshipping App</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="dashboard-page">
+  <nav class="navbar">
+    <div class="nav-brand">📦 Dropshipping App</div>
+    <div class="nav-links">
+      <a href="/dashboard" class="nav-link">Dashboard</a>
+      <a href="/dashboard/orders" class="nav-link active">Orders</a>
+      <a href="/dashboard/reports" class="nav-link">Reports</a>
+      <a href="/dashboard/settings" class="nav-link">Settings</a>
+    </div>
+    <div class="nav-user">
+      <span class="shop-name"><%= shop.shop_domain %></span>
+      <a href="/auth/logout" class="btn btn-sm">Logout</a>
+    </div>
+  </nav>
+
+  <main class="dashboard-main">
+    <div class="dashboard-header">
+      <h1>Orders Management</h1>
+      <button class="btn btn-primary" onclick="refreshOrders()">🔄 Refresh</button>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-value"><%= stats.total %></div>
+        <div class="stat-label">Total Orders</div>
+      </div>
+      <div class="stat-card stat-warning">
+        <div class="stat-value"><%= stats.unfulfilled %></div>
+        <div class="stat-label">Unfulfilled</div>
+      </div>
+      <div class="stat-card stat-success">
+        <div class="stat-value"><%= stats.fulfilled %></div>
+        <div class="stat-label">Fulfilled</div>
+      </div>
+      <div class="stat-card stat-info">
+        <div class="stat-value">$<%= stats.totalRevenue.toFixed(2) %></div>
+        <div class="stat-label">Total Revenue</div>
+      </div>
+    </div>
+
+    <!-- Orders Table -->
+    <div class="section">
+      <h2>All Orders</h2>
+      
+      <% if (typeof error !== 'undefined' && error) { %>
+        <div class="alert alert-error"><%= error %></div>
+      <% } %>
+
+      <% if (orders.length === 0) { %>
+        <div class="empty-state">
+          <p>No orders found.</p>
+        </div>
+      <% } else { %>
+        <div class="table-container">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Order #</th>
+                <th>Customer</th>
+                <th>Date</th>
+                <th>Total</th>
+                <th>Status</th>
+                <th>Fulfillment</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% orders.forEach(order => { %>
+                <tr>
+                  <td>
+                    <strong>#<%= order.order_number %></strong>
+                  </td>
+                  <td>
+                    <%= order.customer ? order.customer.display_name : 'Guest' %>
+                  </td>
+                  <td>
+                    <%= new Date(order.created_at).toLocaleDateString() %>
+                  </td>
+                  <td>
+                    $<%= parseFloat(order.total_price || 0).toFixed(2) %>
+                  </td>
+                  <td>
+                    <span class="badge badge-<%= order.financial_status %>">
+                      <%= order.financial_status %>
+                    </span>
+                  </td>
+                  <td>
+                    <span class="badge badge-<%= order.fulfillment_status === 'fulfilled' ? 'active' : 'draft' %>">
+                      <%= order.fulfillment_status || 'unfulfilled' %>
+                    </span>
+                  </td>
+                  <td>
+                    <div class="action-buttons">
+                      <button class="btn btn-sm" onclick="viewOrder('<%= order.id %>')">View</button>
+                      <% if (order.fulfillment_status !== 'fulfilled') { %>
+                        <button class="btn btn-sm btn-success" onclick="showFulfillModal('<%= order.id %>', '<%= order.order_number %>')">Fulfill</button>
+                      <% } %>
+                    </div>
+                  </td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      <% } %>
+    </div>
+  </main>
+
+  <!-- Fulfillment Modal -->
+  <div id="fulfillModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Fulfill Order</h2>
+        <button class="modal-close" onclick="hideFulfillModal()">&times;</button>
+      </div>
+      <form id="fulfillForm">
+        <input type="hidden" id="fulfillOrderId">
+        
+        <div class="form-group">
+          <label for="tracking_number">Tracking Number *</label>
+          <input type="text" id="tracking_number" name="tracking_number" required placeholder="e.g., 1Z999AA10123456784">
+        </div>
+
+        <div class="form-group">
+          <label for="tracking_url">Tracking URL</label>
+          <input type="url" id="tracking_url" name="tracking_url" placeholder="https://tracking.example.com/...">
+        </div>
+
+        <div class="form-group">
+          <label for="tracking_company">Carrier</label>
+          <select id="tracking_company" name="tracking_company">
+            <option value="Supplier">Supplier Shipping</option>
+            <option value="DHL">DHL</option>
+            <option value="FedEx">FedEx</option>
+            <option value="UPS">UPS</option>
+            <option value="USPS">USPS</option>
+            <option value="China Post">China Post</option>
+            <option value="ePacket">ePacket</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>
+            <input type="checkbox" name="notify_customer" checked>
+            Notify customer about fulfillment
+          </label>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="hideFulfillModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary">Fulfill Order</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    function refreshOrders() {
+      window.location.reload();
+    }
+
+    function viewOrder(orderId) {
+      window.location.href = `/dashboard/orders/${orderId}`;
+    }
+
+    function showFulfillModal(orderId, orderNumber) {
+      document.getElementById('fulfillOrderId').value = orderId;
+      document.getElementById('fulfillModal').style.display = 'block';
+    }
+
+    function hideFulfillModal() {
+      document.getElementById('fulfillModal').style.display = 'none';
+      document.getElementById('fulfillForm').reset();
+    }
+
+    document.getElementById('fulfillForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const formData = new FormData(e.target);
+      const data = Object.fromEntries(formData);
+      const orderId = document.getElementById('fulfillOrderId').value;
+
+      try {
+        const response = await fetch(`/dashboard/orders/${orderId}/fulfill`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        });
+
+        const result = await response.json();
+
+        if (result.success) {
+          alert('Order fulfilled successfully!');
+          hideFulfillModal();
+          window.location.reload();
+        } else {
+          alert('Error: ' + result.error);
+        }
+      } catch (error) {
+        alert('Error fulfilling order: ' + error.message);
+      }
+    });
+
+    // Close modal when clicking outside
+    window.onclick = function(event) {
+      const modal = document.getElementById('fulfillModal');
+      if (event.target === modal) {
+        hideFulfillModal();
+      }
+    }
+  </script>
+</body>
+</html>

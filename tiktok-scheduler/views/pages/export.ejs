@@ -1,0 +1,70 @@
+<h1>📁 Export Date</h1>
+
+<div class="export-container">
+  <div class="export-card">
+    <h2>Exportă Analytics</h2>
+    <p>Descarcă datele tale de analytics în format CSV pentru analiză detaliată în Excel sau Google Sheets.</p>
+    
+    <form action="/export/analytics.csv" method="GET" class="export-form">
+      <div class="form-group">
+        <label for="startDate">Data de început</label>
+        <input type="date" id="startDate" name="startDate" required>
+      </div>
+      
+      <div class="form-group">
+        <label for="endDate">Data de sfârșit</label>
+        <input type="date" id="endDate" name="endDate" required>
+      </div>
+      
+      <button type="submit" class="btn-primary">Descarcă CSV</button>
+    </form>
+  </div>
+  
+  <div class="export-card">
+    <h2>Exportă Postări</h2>
+    <p>Descarcă toate postările tale cu detalii complete într-un fișier CSV.</p>
+    
+    <div class="export-actions">
+      <a href="/export/posts.csv" class="btn-primary">Descarcă CSV</a>
+    </div>
+  </div>
+  
+  <div class="export-info-card">
+    <h3>Ce conțin fișierele exportate?</h3>
+    
+    <div class="info-section">
+      <h4>📊 Analytics CSV</h4>
+      <ul>
+        <li>Data</li>
+        <li>Vizualizări zilnice</li>
+        <li>Like-uri</li>
+        <li>Comentarii</li>
+        <li>Distribuiri</li>
+        <li>Rata de engagement</li>
+        <li>Sumar total pentru perioada selectată</li>
+      </ul>
+    </div>
+    
+    <div class="info-section">
+      <h4>🎬 Postări CSV</h4>
+      <ul>
+        <li>ID postare</li>
+        <li>Descriere</li>
+        <li>Hashtag-uri</li>
+        <li>Data programată</li>
+        <li>Status (programat/publicat/eșuat)</li>
+        <li>TikTok Post ID</li>
+        <li>Data creării</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<script>
+// Set default dates (last 30 days)
+const today = new Date();
+const lastMonth = new Date(today.getTime() - 30 * 24 * 60 * 60 * 1000);
+
+document.getElementById('startDate').value = lastMonth.toISOString().split('T')[0];
+document.getElementById('endDate').value = today.toISOString().split('T')[0];
+</script>

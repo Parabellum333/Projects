@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-brand">📸 Instagram Welcome DM Bot</div>
+    <ul class="nav-links">
+      <li><a href="/dashboard">Dashboard</a></li>
+      <li><a href="/dashboard/logs">DM Logs</a></li>
+      <li><a href="/dashboard/ab-test">A/B Test</a></li>
+    </ul>
+  </nav>
+
+  <main class="container">
+    <h1>DM Logs</h1>
+    
+    <div class="logs-info">
+      <p>Total DMs: <%= total %> | Page <%= currentPage %> of <%= totalPages %></p>
+    </div>
+
+    <% if (typeof errorMessage !== 'undefined') { %>
+      <div class="alert alert-error"><%= errorMessage %></div>
+    <% } %>
+
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Username</th>
+          <th>Follower ID</th>
+          <th>Variant</th>
+          <th>Sent At</th>
+          <th>Opened</th>
+          <th>Clicked</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (logs && logs.length > 0) { %>
+          <% logs.forEach(log => { %>
+            <tr>
+              <td>#<%= log.id %></td>
+              <td>@<%= log.follower_username || 'N/A' %></td>
+              <td><%= log.follower_id %></td>
+              <td><span class="badge badge-<%= log.message_variant === 'A' ? 'primary' : 'success' %>">Variant <%= log.message_variant %></span></td>
+              <td><%= new Date(log.sent_at).toLocaleString('ro-RO') %></td>
+              <td><%= log.opened ? '✓' : '✗' %></td>
+              <td><%= log.clicked ? '✓' : '✗' %></td>
+            </tr>
+          <% }) %>
+        <% } else { %>
+          <tr>
+            <td colspan="8">No DM logs found</td>
+          </tr>
+        <% } %>
+      </tbody>
+    </table>
+
+    <div class="pagination">
+      <% if (currentPage > 1) { %>
+        <a href="/dashboard/logs?page=<%= currentPage - 1 %>" class="btn btn-secondary">Previous</a>
+      <% } %>
+      
+      <% if (currentPage < totalPages) { %>
+        <a href="/dashboard/logs?page=<%= currentPage + 1 %>" class="btn btn-secondary">Next</a>
+      <% } %>
+    </div>
+
+    <div class="actions">
+      <a href="/dashboard" class="btn btn-primary">Back to Dashboard</a>
+    </div>
+  </main>
+
+  <footer>
+    <p>&copy; 2024 Instagram Welcome DM Bot. All rights reserved.</p>
+  </footer>
+</body>
+</html>

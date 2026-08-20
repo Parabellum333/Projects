@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-brand">📸 Instagram Welcome DM Bot</div>
+    <ul class="nav-links">
+      <li><a href="/dashboard">Dashboard</a></li>
+      <li><a href="/dashboard/logs">DM Logs</a></li>
+      <li><a href="/dashboard/ab-test">A/B Test</a></li>
+    </ul>
+  </nav>
+
+  <main class="container">
+    <% if (typeof errorMessage !== 'undefined') { %>
+      <div class="alert alert-error"><%= errorMessage %></div>
+    <% } %>
+
+    <h1>Dashboard Statistics</h1>
+    
+    <% if (stats && !stats.error) { %>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <h3>Total DMs Sent</h3>
+          <p class="stat-value"><%= stats.totalDMs %></p>
+        </div>
+        <div class="stat-card">
+          <h3>Total Followers</h3>
+          <p class="stat-value"><%= stats.totalFollowers %></p>
+        </div>
+        <div class="stat-card">
+          <h3>Variant A Sent</h3>
+          <p class="stat-value"><%= stats.abTestResults.variantA.sent %></p>
+        </div>
+        <div class="stat-card">
+          <h3>Variant B Sent</h3>
+          <p class="stat-value"><%= stats.abTestResults.variantB.sent %></p>
+        </div>
+      </div>
+
+      <div class="charts-container">
+        <div class="chart-wrapper">
+          <h2>A/B Test Conversion Rates</h2>
+          <canvas id="abTestChart"></canvas>
+        </div>
+        <div class="chart-wrapper">
+          <h2>Message Distribution</h2>
+          <canvas id="distributionChart"></canvas>
+        </div>
+      </div>
+
+      <div class="recent-activity">
+        <h2>Recent DM Activity</h2>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Username</th>
+              <th>Variant</th>
+              <th>Sent At</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (stats.recentDMs && stats.recentDMs.length > 0) { %>
+              <% stats.recentDMs.forEach(dm => { %>
+                <tr>
+                  <td>@<%= dm.follower_username || 'N/A' %></td>
+                  <td><span class="badge badge-<%= dm.message_variant === 'A' ? 'primary' : 'success' %>">Variant <%= dm.message_variant %></span></td>
+                  <td><%= new Date(dm.sent_at).toLocaleString('ro-RO') %></td>
+                  <td><span class="badge badge-success">Sent</span></td>
+                </tr>
+              <% }) %>
+            <% } else { %>
+              <tr>
+                <td colspan="4">No recent activity</td>
+              </tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="actions">
+        <button id="processBtn" class="btn btn-primary">Process New Followers Now</button>
+        <button id="refreshBtn" class="btn btn-secondary">Refresh Stats</button>
+      </div>
+
+      <script>
+        // A/B Test Chart
+        const abCtx = document.getElementById('abTestChart').getContext('2d');
+        new Chart(abCtx, {
+          type: 'bar',
+          data: {
+            labels: ['Variant A', 'Variant B'],
+            datasets: [
+              {
+                label: 'Sent',
+                data: [<%= stats.abTestResults.variantA.sent %>, <%= stats.abTestResults.variantB.sent %>],
+                backgroundColor: ['#3498db', '#2ecc71']
+              },
+              {
+                label: 'Open Rate (%)',
+                data: [<%= stats.abTestResults.variantA.openRate %>, <%= stats.abTestResults.variantB.openRate %>],
+                backgroundColor: ['#f39c12', '#e74c3c']
+              },
+              {
+                label: 'Click Rate (%)',
+                data: [<%= stats.abTestResults.variantA.clickRate %>, <%= stats.abTestResults.variantB.clickRate %>],
+                backgroundColor: ['#9b59b6', '#34495e']
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            scales: {
+              y: {
+                beginAtZero: true
+              }
+            }
+          }
+        });
+
+        // Distribution Chart
+        const distCtx = document.getElementById('distributionChart').getContext('2d');
+        new Chart(distCtx, {
+          type: 'pie',
+          data: {
+            labels: ['Variant A', 'Variant B'],
+            datasets: [{
+              data: [<%= stats.abTestResults.variantA.sent %>, <%= stats.abTestResults.variantB.sent %>],
+              backgroundColor: ['#3498db', '#2ecc71']
+            }]
+          },
+          options: {
+            responsive: true
+          }
+        });
+
+        // Process button
+        document.getElementById('processBtn').addEventListener('click', async () => {
+          const btn = document.getElementById('processBtn');
+          btn.disabled = true;
+          btn.textContent = 'Processing...';
+          
+          try {
+            const response = await fetch('/dashboard/api/process-followers', {
+              method: 'POST'
+            });
+            const result = await response.json();
+            
+            if (result.success) {
+              alert(`Processed ${result.data.total} followers: ${result.data.sent} sent, ${result.data.skipped} skipped, ${result.data.errors} errors`);
+              location.reload();
+            } else {
+              alert('Error: ' + result.error);
+            }
+          } catch (error) {
+            alert('Error processing followers: ' + error.message);
+          } finally {
+            btn.disabled = false;
+            btn.textContent = 'Process New Followers Now';
+          }
+        });
+
+        // Refresh button
+        document.getElementById('refreshBtn').addEventListener('click', () => {
+          location.reload();
+        });
+      </script>
+    <% } else { %>
+      <p>Loading statistics...</p>
+    <% } %>
+  </main>
+
+  <footer>
+    <p>&copy; 2024 Instagram Welcome DM Bot. All rights reserved.</p>
+  </footer>
+</body>
+</html>

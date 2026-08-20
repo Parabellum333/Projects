@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container">
+      <a href="/" class="logo">📅 Meeting Scheduler</a>
+      <div class="nav-links">
+        <a href="/dashboard">Dashboard</a>
+        <a href="/meetings">Meetings</a>
+        <a href="/meetings/new">Schedule Meeting</a>
+        <a href="/auth/logout">Logout</a>
+        <span class="user-info"><%= user.name || user.email %></span>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <h1>Schedule a New Meeting</h1>
+
+    <form action="/meetings" method="POST" class="meeting-form">
+      <div class="form-group">
+        <label for="title">Meeting Title *</label>
+        <input type="text" id="title" name="title" required placeholder="e.g., Weekly Team Standup">
+      </div>
+
+      <div class="form-group">
+        <label for="description">Description</label>
+        <textarea id="description" name="description" rows="4" placeholder="Meeting agenda and details..."></textarea>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="start_time">Start Time *</label>
+          <input type="datetime-local" id="start_time" name="start_time" required>
+        </div>
+
+        <div class="form-group">
+          <label for="end_time">End Time *</label>
+          <input type="datetime-local" id="end_time" name="end_time" required>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="location">Location</label>
+        <input type="text" id="location" name="location" placeholder="e.g., Conference Room A or Zoom link">
+      </div>
+
+      <div class="form-group">
+        <label for="calendar_provider">Calendar Provider *</label>
+        <select id="calendar_provider" name="calendar_provider" required>
+          <% if (user.google_access_token) { %>
+            <option value="google">Google Calendar</option>
+          <% } %>
+          <% if (user.microsoft_access_token) { %>
+            <option value="microsoft">Outlook Calendar</option>
+          <% } %>
+          <% if (!user.google_access_token && !user.microsoft_access_token) { %>
+            <option value="" disabled>No calendar connected</option>
+          <% } %>
+        </select>
+        <% if (!user.google_access_token && !user.microsoft_access_token) { %>
+          <p class="help-text">Please connect a calendar account in your settings.</p>
+        <% } %>
+      </div>
+
+      <div class="form-group">
+        <label for="participants">Participants (emails, comma-separated)</label>
+        <input type="email" id="participants" name="participants" placeholder="john@example.com, jane@example.com" multiple>
+        <p class="help-text">Enter participant email addresses separated by commas</p>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Create Meeting</button>
+        <a href="/meetings" class="btn btn-secondary">Cancel</a>
+      </div>
+    </form>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>&copy; 2024 Meeting Scheduler. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script>
+    // Set default times
+    const now = new Date();
+    const oneHourLater = new Date(now.getTime() + 60 * 60 * 1000);
+    
+    const formatDateTime = (date) => {
+      return date.toISOString().slice(0, 16);
+    };
+
+    document.getElementById('start_time').value = formatDateTime(now);
+    document.getElementById('end_time').value = formatDateTime(oneHourLater);
+  </script>
+</body>
+</html>

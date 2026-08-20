@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container">
+      <a href="/" class="logo">📅 Meeting Scheduler</a>
+      <div class="nav-links">
+        <a href="/dashboard">Dashboard</a>
+        <a href="/meetings">Meetings</a>
+        <a href="/meetings/new">Schedule Meeting</a>
+        <a href="/auth/logout">Logout</a>
+        <span class="user-info"><%= user.name || user.email %></span>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <h1>Edit Meeting</h1>
+
+    <form action="/meetings/<%= meeting.id %>?_method=PUT" method="POST" class="meeting-form">
+      <div class="form-group">
+        <label for="title">Meeting Title *</label>
+        <input type="text" id="title" name="title" value="<%= meeting.title %>" required>
+      </div>
+
+      <div class="form-group">
+        <label for="description">Description</label>
+        <textarea id="description" name="description" rows="4"><%= meeting.description || '' %></textarea>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="start_time">Start Time *</label>
+          <input type="datetime-local" id="start_time" name="start_time" value="<%= meeting.start_time %>" required>
+        </div>
+
+        <div class="form-group">
+          <label for="end_time">End Time *</label>
+          <input type="datetime-local" id="end_time" name="end_time" value="<%= meeting.end_time %>" required>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="location">Location</label>
+        <input type="text" id="location" name="location" value="<%= meeting.location || '' %>">
+      </div>
+
+      <div class="form-group">
+        <label for="status">Status</label>
+        <select id="status" name="status">
+          <option value="confirmed" <%= meeting.status === 'confirmed' ? 'selected' : '' %>>Confirmed</option>
+          <option value="cancelled" <%= meeting.status === 'cancelled' ? 'selected' : '' %>>Cancelled</option>
+          <option value="tentative" <%= meeting.status === 'tentative' ? 'selected' : '' %>>Tentative</option>
+        </select>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Update Meeting</button>
+        <a href="/meetings/<%= meeting.id %>" class="btn btn-secondary">Cancel</a>
+      </div>
+    </form>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>&copy; 2024 Meeting Scheduler. All rights reserved.</p>
+    </div>
+  </footer>
+</body>
+</html>

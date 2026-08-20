@@ -1,0 +1,124 @@
+<%- include('../partials/header') %>
+
+<div class="dashboard">
+  <div class="dashboard-header">
+    <h2>Dashboard</h2>
+    <button id="indexBtn" class="btn-primary">🔄 Index Products Now</button>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-value"><%= productCount %></div>
+      <div class="stat-label">Indexed Products</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value">FTS5</div>
+      <div class="stat-label">Search Engine</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value">✓</div>
+      <div class="stat-label">Spell Correction</div>
+    </div>
+  </div>
+
+  <div class="widget-section">
+    <h3>Search Widget Status</h3>
+    <p>Install the search widget on your Shopify store to replace the default search bar.</p>
+    <div class="button-group">
+      <button id="installWidgetBtn" class="btn-primary">Install Widget</button>
+      <button id="removeWidgetBtn" class="btn-secondary">Remove Widget</button>
+    </div>
+    <div id="widgetStatus" class="status-message"></div>
+  </div>
+
+  <div class="popular-searches">
+    <h3>Popular Searches</h3>
+    <% if (popularSearches && popularSearches.length > 0) { %>
+      <ul class="search-list">
+        <% popularSearches.forEach(function(search) { %>
+          <li class="search-item">
+            <span class="search-query"><%= search.query %></span>
+            <span class="search-count"><%= search.search_count %> searches</span>
+          </li>
+        <% }); %>
+      </ul>
+    <% } else { %>
+      <p class="no-data">No search data yet. Start searching to see analytics!</p>
+    <% } %>
+  </div>
+
+  <div class="integration-guide">
+    <h3>Manual Integration (Alternative)</h3>
+    <p>If you prefer manual integration, add this script to your theme's <code>theme.liquid</code>:</p>
+    <pre><code>&lt;script src="<%= process.env.HOST %>/widget/search-widget.js"&gt;&lt;/script&gt;</code></pre>
+  </div>
+</div>
+
+<script>
+document.getElementById('indexBtn').addEventListener('click', async () => {
+  const btn = document.getElementById('indexBtn');
+  btn.disabled = true;
+  btn.textContent = '⏳ Indexing...';
+  
+  try {
+    const response = await fetch('/admin/index', { method: 'POST' });
+    const data = await response.json();
+    
+    if (data.success) {
+      alert(data.message);
+      location.reload();
+    } else {
+      alert('Error: ' + data.message);
+    }
+  } catch (error) {
+    alert('Failed to index products');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '🔄 Index Products Now';
+  }
+});
+
+document.getElementById('installWidgetBtn').addEventListener('click', async () => {
+  const statusDiv = document.getElementById('widgetStatus');
+  statusDiv.textContent = 'Installing...';
+  statusDiv.className = 'status-message loading';
+  
+  try {
+    const response = await fetch('/admin/install-widget', { method: 'POST' });
+    const data = await response.json();
+    
+    if (data.success) {
+      statusDiv.textContent = '✓ ' + data.message;
+      statusDiv.className = 'status-message success';
+    } else {
+      statusDiv.textContent = '✗ Error: ' + data.message;
+      statusDiv.className = 'status-message error';
+    }
+  } catch (error) {
+    statusDiv.textContent = '✗ Installation failed';
+    statusDiv.className = 'status-message error';
+  }
+});
+
+document.getElementById('removeWidgetBtn').addEventListener('click', async () => {
+  const statusDiv = document.getElementById('widgetStatus');
+  statusDiv.textContent = 'Removing...';
+  statusDiv.className = 'status-message loading';
+  
+  try {
+    const response = await fetch('/admin/remove-widget', { method: 'POST' });
+    const data = await response.json();
+    
+    if (data.success) {
+      statusDiv.textContent = '✓ ' + data.message;
+      statusDiv.className = 'status-message success';
+    } else {
+      statusDiv.textContent = '✗ Error: ' + data.message;
+      statusDiv.className = 'status-message error';
+    }
+  } catch (error) {
+    statusDiv.textContent = '✗ Removal failed';
+    statusDiv.className = 'status-message error';
+  }
+});
+</script>

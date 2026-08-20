@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lasă o recenzie - <%= shop %></title>
+  <link rel="stylesheet" href="/css/widget.css">
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #f3f4f6;
+      padding: 2rem;
+      margin: 0;
+    }
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+      background: white;
+      padding: 2rem;
+      border-radius: 12px;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    }
+    h1 {
+      color: #1f2937;
+      text-align: center;
+      margin-bottom: 0.5rem;
+    }
+    .subtitle {
+      text-align: center;
+      color: #6b7280;
+      margin-bottom: 2rem;
+    }
+    .product-info {
+      background: #f9fafb;
+      padding: 1rem;
+      border-radius: 8px;
+      margin-bottom: 1.5rem;
+    }
+    .success-message {
+      background: #d1fae5;
+      color: #065f46;
+      padding: 1rem;
+      border-radius: 8px;
+      margin-bottom: 1.5rem;
+      text-align: center;
+    }
+    .error-message {
+      background: #fee2e2;
+      color: #991b1b;
+      padding: 1rem;
+      border-radius: 8px;
+      margin-bottom: 1.5rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>⭐ Lasă o recenzie</h1>
+    <p class="subtitle">Ne bucurăm că ai ales produsele noastre!</p>
+
+    <% if (typeof success !== 'undefined' && success) { %>
+      <div class="success-message">
+        <strong>Mulțumim!</strong> Recenzia ta a fost trimisă spre aprobare.
+      </div>
+    <% } %>
+
+    <% if (typeof error !== 'undefined' && error) { %>
+      <div class="error-message">
+        <%= error %>
+      </div>
+    <% } %>
+
+    <div id="shopify-reviews-widget"></div>
+  </div>
+
+  <script>
+    // Configurare widget pentru pagina de submitere
+    window.SHOPIFY_REVIEWS_API_URL = '<%= appUrl || "" %>';
+    window.SHOPIFY_REVIEWS_SHOP_DOMAIN = '<%= shop %>';
+    window.SHOPIFY_REVIEWS_PRODUCT_ID = '<%= productId || "" %>';
+    window.SHOPIFY_REVIEWS_REVIEW_TOKEN = '<%= token || "" %>';
+  </script>
+  <script src="/js/widget.js"></script>
+</body>
+</html>

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container">
+      <a href="/" class="logo">🎵 TikTok Trend Monitor</a>
+      <ul class="nav-links">
+        <li><a href="/">Acasă</a></li>
+        <li><a href="/dashboard">Dashboard</a></li>
+        <li><a href="/alerts">Alerte</a></li>
+        <li><a href="/history">Istoric</a></li>
+        <li><a href="/about">Despre</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <div class="container main-content">
+    <h1>⚠️ Eroare</h1>
+    <div class="error-page">
+      <div class="error-icon">❌</div>
+      <h2><%= message || 'A apărut o eroare' %></h2>
+      <% if (error && error !== 'Eroare internă') { %>
+        <p class="error-details"><%= error %></p>
+      <% } %>
+      <div class="error-actions">
+        <a href="/" class="btn btn-primary">🏠 Acasă</a>
+        <a href="/dashboard" class="btn btn-secondary">📊 Dashboard</a>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="container">
+      <p>&copy; 2024 TikTok Trend Monitor. Toate drepturile rezervate.</p>
+    </div>
+  </footer>
+</body>
+</html>

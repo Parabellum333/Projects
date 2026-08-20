@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= typeof title !== 'undefined' ? title + ' - ' : '' %>YouTube SEO Optimizer</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <a href="/" class="logo">🎬 YouTube SEO Optimizer</a>
+            <ul class="nav-links">
+                <li><a href="/">Home</a></li>
+                <% if (typeof user !== 'undefined' && user) { %>
+                    <li><a href="/admin/dashboard">Admin Dashboard</a></li>
+                    <li><span class="user-info">👤 <%= user.profile.displayName %></span></li>
+                    <li><a href="/auth/logout" class="btn-logout">Logout</a></li>
+                <% } else { %>
+                    <li><a href="/auth/youtube" class="btn-login">Login with Google</a></li>
+                <% } %>
+            </ul>
+        </div>
+    </nav>
+
+    <main>
+        <%- body %>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2024 YouTube SEO Optimizer. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="/js/main.js"></script>
+</body>
+</html>

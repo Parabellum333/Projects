@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container">
+      <a href="/" class="logo">AdAudit</a>
+      <ul class="nav-links">
+        <li><a href="/">Home</a></li>
+        <li><a href="/campaigns">Campaigns</a></li>
+        <li><a href="/reports">Reports</a></li>
+        <li><a href="/api/export/csv">Export CSV</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="container">
+    <div class="reports-header">
+      <h1><%= title %></h1>
+      <div class="report-actions">
+        <a href="/reports/generate-pdf" class="btn btn-primary">📄 Download PDF Report</a>
+        <a href="/api/export/csv" class="btn btn-success">📥 Export to CSV</a>
+      </div>
+    </div>
+
+    <% if (typeof error !== 'undefined') { %>
+      <div class="alert alert-error"><%= error %></div>
+    <% } %>
+
+    <div class="summary-section">
+      <h2>Executive Summary</h2>
+      <div class="metrics-grid">
+        <div class="metric-card">
+          <h3>Total Campaigns</h3>
+          <p class="metric-value"><%= summary?.totalCampaigns || 0 %></p>
+        </div>
+        <div class="metric-card">
+          <h3>Total Cost</h3>
+          <p class="metric-value">$<%= summary?.totalCost?.toFixed(2) || '0.00' %></p>
+        </div>
+        <div class="metric-card">
+          <h3>Total Conversions</h3>
+          <p class="metric-value"><%= summary?.totalConversions || 0 %></p>
+        </div>
+        <div class="metric-card">
+          <h3>Average ROAS</h3>
+          <p class="metric-value"><%= summary?.avgRoas?.toFixed(2) || '0.00' %>x</p>
+        </div>
+        <div class="metric-card">
+          <h3>Average CTR</h3>
+          <p class="metric-value"><%= ((summary?.avgCtr || 0) * 100).toFixed(2) %>%</p>
+        </div>
+      </div>
+
+      <% if (summary?.platforms && summary.platforms.length > 0) { %>
+        <h3>Platform Breakdown</h3>
+        <div class="platform-cards">
+          <% summary.platforms.forEach(platform => { %>
+            <div class="platform-card">
+              <h4><%= platform.name.toUpperCase() %></h4>
+              <p>Campaigns: <%= platform.campaignCount %></p>
+              <p>Cost: $<%= platform.cost.toFixed(2) %></p>
+              <p>Conversions: <%= platform.conversions %></p>
+              <p>ROAS: <%= platform.roas.toFixed(2) %>x</p>
+              <p>CTR: <%= ((platform.ctr || 0) * 100).toFixed(2) %>%</p>
+            </div>
+          <% }); %>
+        </div>
+      <% } %>
+    </div>
+
+    <div class="top-campaigns-section">
+      <h2>Top Performing Campaigns (by ROAS)</h2>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Campaign Name</th>
+            <th>Platform</th>
+            <th>Cost</th>
+            <th>Conversions</th>
+            <th>ROAS</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% topCampaigns.forEach((campaign, index) => { %>
+            <tr>
+              <td><%= index + 1 %></td>
+              <td><strong><%= campaign.name %></strong></td>
+              <td><span class="badge badge-<%= campaign.platform %>"><%= campaign.platform.toUpperCase() %></span></td>
+              <td>$<%= campaign.cost.toFixed(2) %></td>
+              <td><%= campaign.conversions.toLocaleString() %></td>
+              <td><span class="roas good"><%= campaign.roas %>x</span></td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="recommendations-section">
+      <h2>AI Recommendations</h2>
+      <div class="recommendations-list">
+        <% recommendations.forEach((rec, index) => { %>
+          <div class="recommendation">
+            <span class="rec-number"><%= index + 1 %>.</span>
+            <p><%= rec %></p>
+          </div>
+        <% }); %>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>&copy; 2024 Ad Campaign Audit Tool. All rights reserved.</p>
+    </div>
+  </footer>
+</body>
+</html>

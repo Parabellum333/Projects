@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Submit Titlu Alternativ</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container">
+      <a href="/" class="logo">🎯 Clickbait Replacer</a>
+      <div class="nav-links">
+        <a href="/">Home</a>
+        <a href="/submit">Submit Titlu</a>
+        <a href="/login">Admin Login</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <h1>💡 Submit Titlu Alternativ</h1>
+    
+    <div class="form-container">
+      <form id="submitForm">
+        <div class="form-group">
+          <label for="videoId">Video ID YouTube *</label>
+          <input type="text" id="videoId" name="videoId" required 
+                 placeholder="Ex: dQw4w9WgXcQ" pattern="[a-zA-Z0-9_-]+">
+          <small>ID-ul videoclipului din URL (după v=)</small>
+        </div>
+
+        <div class="form-group">
+          <label for="title">Titlu Alternativ *</label>
+          <textarea id="title" name="title" rows="3" required 
+                    placeholder="Scrie un titlu descriptiv și corect..."></textarea>
+          <small>Evită clickbait-ul. Fii clar și concis.</small>
+        </div>
+
+        <div class="form-group">
+          <label for="thumbnail">Thumbnail URL (opțional)</label>
+          <input type="url" id="thumbnail" name="thumbnail" 
+                 placeholder="https://...">
+        </div>
+
+        <div class="form-group">
+          <label for="submittedBy">Numele Tău (opțional)</label>
+          <input type="text" id="submittedBy" name="submittedBy" 
+                 placeholder="Anonymous">
+        </div>
+
+        <button type="submit" class="btn btn-primary">Submit Titlu</button>
+      </form>
+
+      <div id="message" class="message" style="display: none;"></div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>&copy; 2024 Clickbait Replacer. Toate drepturile rezervate.</p>
+    </div>
+  </footer>
+
+  <script>
+    document.getElementById('submitForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const videoId = document.getElementById('videoId').value;
+      const title = document.getElementById('title').value;
+      const thumbnail = document.getElementById('thumbnail').value;
+      const submittedBy = document.getElementById('submittedBy').value;
+      const messageDiv = document.getElementById('message');
+      
+      try {
+        const response = await fetch(`/api/videos/${videoId}/submit`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ title, thumbnail, submittedBy })
+        });
+        
+        const data = await response.json();
+        
+        if (response.ok) {
+          messageDiv.className = 'message success';
+          messageDiv.textContent = data.message;
+          messageDiv.style.display = 'block';
+          document.getElementById('submitForm').reset();
+        } else {
+          messageDiv.className = 'message error';
+          messageDiv.textContent = data.error || 'Eroare la submit';
+          messageDiv.style.display = 'block';
+        }
+      } catch (error) {
+        messageDiv.className = 'message error';
+        messageDiv.textContent = 'Eroare de conexiune';
+        messageDiv.style.display = 'block';
+      }
+    });
+  </script>
+</body>
+</html>

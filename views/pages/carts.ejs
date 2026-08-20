@@ -1,0 +1,84 @@
+<div class="carts-page">
+  <h1>Coșuri Abandonate</h1>
+  
+  <% if (carts && carts.length > 0) { %>
+    <div class="table-container">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Data</th>
+            <th>Client</th>
+            <th>Email</th>
+            <th>Produse</th>
+            <th>Total</th>
+            <th>Status Email</th>
+            <th>Status SMS</th>
+            <th>Recuperat</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% carts.forEach(cart => { %>
+            <tr>
+              <td><%= new Date(cart.created_at).toLocaleDateString('ro-RO') %></td>
+              <td><%= cart.customer_name || 'Anonim' %></td>
+              <td><%= cart.customer_email || '-' %></td>
+              <td>
+                <div class="products-preview">
+                  <% if (cart.items && cart.items.length > 0) { %>
+                    <% cart.items.slice(0, 2).forEach(item => { %>
+                      <span class="product-tag"><%= item.title || item.product_title %></span>
+                    <% }) %>
+                    <% if (cart.items.length > 2) { %>
+                      <span class="product-tag more">+<%= cart.items.length - 2 %> mai multe</span>
+                    <% } %>
+                  <% } else { %>
+                    -
+                  <% } %>
+                </div>
+              </td>
+              <td><strong><%= parseFloat(cart.total_price || 0).toFixed(2) %> <%= cart.currency || 'RON' %></strong></td>
+              <td>
+                <div class="status-indicators">
+                  <% if (cart.email_1_sent) { %>
+                    <span class="status-badge success" title="Email 1 trimis">✉️1</span>
+                  <% } %>
+                  <% if (cart.email_2_sent) { %>
+                    <span class="status-badge success" title="Email 2 trimis">✉️2</span>
+                  <% } %>
+                  <% if (cart.email_3_sent) { %>
+                    <span class="status-badge success" title="Email 3 trimis">✉️3</span>
+                  <% } %>
+                  <% if (!cart.email_1_sent && !cart.email_2_sent && !cart.email_3_sent) { %>
+                    <span class="status-badge pending">În așteptare</span>
+                  <% } %>
+                </div>
+              </td>
+              <td>
+                <% if (cart.sms_sent) { %>
+                  <span class="status-badge success">📱 Trimis</span>
+                <% } else if (cart.customer_phone) { %>
+                  <span class="status-badge pending">În așteptare</span>
+                <% } else { %>
+                  <span class="status-badge neutral">Fără telefon</span>
+                <% } %>
+              </td>
+              <td>
+                <% if (cart.recovered) { %>
+                  <span class="status-badge recovered">✅ Da</span>
+                <% } else { %>
+                  <span class="status-badge not-recovered">❌ Nu</span>
+                <% } %>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  <% } else { %>
+    <div class="empty-state">
+      <div class="empty-icon">🛒</div>
+      <h3>Nu există coșuri abandonate</h3>
+      <p>Coșurile abandonate vor apărea aici după ce clienții părăsesc magazinul fără să finalizeze comanda.</p>
+    </div>
+  <% } %>
+</div>

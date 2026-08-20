@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %> - Fast Shipping Supplier Finder</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-brand">
+      <h1>🚀 Fast Ship Suppliers</h1>
+    </div>
+    <% if (typeof shop !== 'undefined' && shop) { %>
+      <div class="nav-links">
+        <a href="/admin/dashboard">Dashboard</a>
+        <a href="/admin/searches">History</a>
+        <a href="/admin/favorites">Favorites</a>
+        <a href="/admin/imports">Imports</a>
+        <form action="/auth/logout" method="POST" style="display:inline;">
+          <button type="submit" class="btn-logout">Logout</button>
+        </form>
+      </div>
+    <% } %>
+  </nav>
+
+  <main class="container">
+    <div class="dashboard">
+      <h1>Dashboard</h1>
+      
+      <% if (typeof error !== 'undefined' && error) { %>
+        <div class="alert alert-error"><%= error %></div>
+      <% } %>
+      
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon">🔍</div>
+          <div class="stat-info">
+            <h3><%= stats.searches %></h3>
+            <p>Total Searches</p>
+          </div>
+        </div>
+        
+        <div class="stat-card">
+          <div class="stat-icon">📦</div>
+          <div class="stat-info">
+            <h3><%= stats.imports %></h3>
+            <p>Products Imported</p>
+          </div>
+        </div>
+        
+        <div class="stat-card">
+          <div class="stat-icon">⭐</div>
+          <div class="stat-info">
+            <h3><%= stats.favorites %></h3>
+            <p>Favorite Suppliers</p>
+          </div>
+        </div>
+      </div>
+      
+      <div class="dashboard-grid">
+        <div class="dashboard-section">
+          <h2>Recent Searches</h2>
+          <% if (recentSearches && recentSearches.length > 0) { %>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Query</th>
+                  <th>Type</th>
+                  <th>Results</th>
+                  <th>Date</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% recentSearches.forEach(search => { %>
+                  <tr>
+                    <td><%= search.query %></td>
+                    <td><span class="badge"><%= search.query_type %></span></td>
+                    <td><%= search.results_count %></td>
+                    <td><%= new Date(search.created_at).toLocaleDateString() %></td>
+                  </tr>
+                <% }); %>
+              </tbody>
+            </table>
+          <% } else { %>
+            <p class="empty-state">No searches yet. Start searching for products!</p>
+          <% } %>
+        </div>
+        
+        <div class="dashboard-section">
+          <h2>Recent Imports</h2>
+          <% if (recentImports && recentImports.length > 0) { %>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Product</th>
+                  <th>Supplier</th>
+                  <th>Price</th>
+                  <th>Warehouse</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% recentImports.forEach(import => { %>
+                  <tr>
+                    <td><%= import.product_name %></td>
+                    <td><%= import.supplier_name %></td>
+                    <td>$<%= import.price %></td>
+                    <td><%= import.warehouse_location %></td>
+                  </tr>
+                <% }); %>
+              </tbody>
+            </table>
+          <% } else { %>
+            <p class="empty-state">No imports yet. Import products from search results!</p>
+          <% } %>
+        </div>
+      </div>
+      
+      <div class="quick-actions">
+        <h2>Quick Actions</h2>
+        <div class="action-buttons">
+          <a href="/" class="btn btn-primary">🔍 New Search</a>
+          <a href="/admin/favorites" class="btn btn-secondary">⭐ View Favorites</a>
+          <a href="/admin/imports" class="btn btn-secondary">📦 All Imports</a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <p>&copy; 2024 Fast Shipping Supplier Finder. All rights reserved.</p>
+  </footer>
+</body>
+</html>

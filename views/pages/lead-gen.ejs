@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="dashboard">
+    <a href="/" class="back-link">← Înapoi la Dashboard</a>
+    <header><h1>🎯 Lead Generation Agent</h1><p>Analizează profiluri pentru lead-uri calificate</p></header>
+    <main class="form-container">
+      <div class="form-group">
+        <label for="profileData">Profil Lead (LinkedIn/X/Site):</label>
+        <textarea id="profileData" placeholder="Introdu datele profilului..."></textarea>
+      </div>
+      <button class="btn" onclick="analyzeLead()">Analizează Lead</button>
+      <div id="result" class="result-container" style="display: none;">
+        <h3>Analiză:</h3>
+        <div id="resultContent" class="result-content"></div>
+      </div>
+      <div id="loading" class="loading" style="display: none;">Se analizează...</div>
+      <div id="error" class="error" style="display: none;"></div>
+    </main>
+  </div>
+  <script>
+    async function analyzeLead() {
+      const profileData = document.getElementById('profileData').value;
+      if (!profileData) { alert('Introdu datele profilului'); return; }
+      document.getElementById('loading').style.display = 'block';
+      try {
+        const res = await fetch('/api/lead-gen/analyze', {
+          method: 'POST', headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({profileData})
+        });
+        const data = await res.json();
+        if (data.success) {
+          document.getElementById('resultContent').textContent = data.analysis;
+          document.getElementById('result').style.display = 'block';
+        } else {
+          document.getElementById('error').textContent = data.error;
+          document.getElementById('error').style.display = 'block';
+        }
+      } catch(e) { document.getElementById('error').textContent = e.message; document.getElementById('error').style.display = 'block'; }
+      document.getElementById('loading').style.display = 'none';
+    }
+  </script>
+</body>
+</html>

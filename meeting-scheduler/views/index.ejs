@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container">
+      <a href="/" class="logo">📅 Meeting Scheduler</a>
+      <div class="nav-links">
+        <% if (user) { %>
+          <a href="/dashboard">Dashboard</a>
+          <a href="/meetings">Meetings</a>
+          <a href="/meetings/new">Schedule Meeting</a>
+          <a href="/auth/logout">Logout</a>
+          <span class="user-info"><%= user.name || user.email %></span>
+        <% } else { %>
+          <a href="/login">Login</a>
+        <% } %>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <div class="hero">
+      <h1>Welcome to Meeting Scheduler</h1>
+      <p class="subtitle">Schedule meetings effortlessly with Google Calendar and Outlook integration</p>
+      
+      <% if (!user) { %>
+        <div class="cta-buttons">
+          <a href="/login" class="btn btn-primary">Get Started</a>
+        </div>
+      <% } %>
+    </div>
+
+    <div class="features">
+      <div class="feature-card">
+        <div class="feature-icon">🔗</div>
+        <h3>Calendar Integration</h3>
+        <p>Connect with Google Calendar and Outlook to manage all your meetings in one place.</p>
+      </div>
+      
+      <div class="feature-card">
+        <div class="feature-icon">⏰</div>
+        <h3>Smart Scheduling</h3>
+        <p>Find optimal meeting times based on participant availability automatically.</p>
+      </div>
+      
+      <div class="feature-card">
+        <div class="feature-icon">📧</div>
+        <h3>Email Invitations</h3>
+        <p>Send professional meeting invitations to all participants with just one click.</p>
+      </div>
+      
+      <div class="feature-card">
+        <div class="feature-icon">📊</div>
+        <h3>Dashboard</h3>
+        <p>View all your meetings at a glance with our intuitive dashboard.</p>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>&copy; 2024 Meeting Scheduler. All rights reserved.</p>
+    </div>
+  </footer>
+</body>
+</html>

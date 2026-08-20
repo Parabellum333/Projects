@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Eroare - YouTube Members Manager</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <%- include('partials/header') %>
+  
+  <main class="container">
+    <div class="error-page">
+      <h1>500 - Eroare Server</h1>
+      <p>A apărut o eroare neașteptată.</p>
+      <p class="error-message"><%= error %></p>
+      <a href="/" class="btn btn-primary">Înapoi acasă</a>
+    </div>
+  </main>
+</body>
+</html>

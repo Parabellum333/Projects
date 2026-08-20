@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ad Copy Generator - Generate High-Converting Ad Copy with A/B Testing</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container">
+      <a href="/" class="logo">📝 Ad Copy Generator</a>
+      <ul class="nav-links">
+        <li><a href="/">Home</a></li>
+        <li><a href="#campaigns">Campaigns</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="container">
+    <section class="hero">
+      <h1>Generate High-Converting Ad Copy with AI</h1>
+      <p>Create multiple ad variations for Google Ads and Meta platforms, then track performance to find the winning copy.</p>
+    </section>
+
+    <% if (error) { %>
+      <div class="alert alert-error">
+        <%= error %>
+      </div>
+    <% } %>
+
+    <% if (success) { %>
+      <div class="alert alert-success">
+        <%= success %>
+      </div>
+    <% } %>
+
+    <section class="form-section">
+      <h2>Create New Campaign</h2>
+      <form action="/generate" method="POST" class="ad-form">
+        <div class="form-group">
+          <label for="productName">Product/Service Name *</label>
+          <input 
+            type="text" 
+            id="productName" 
+            name="productName" 
+            placeholder="e.g., Premium Fitness App"
+            required
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="targetAudience">Target Audience *</label>
+          <textarea 
+            id="targetAudience" 
+            name="targetAudience" 
+            rows="3"
+            placeholder="e.g., Health-conscious professionals aged 25-45 looking to stay fit with busy schedules"
+            required
+          ></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="platform">Advertising Platform *</label>
+          <select id="platform" name="platform" required>
+            <option value="">Select a platform</option>
+            <option value="Google Ads">Google Ads</option>
+            <option value="Meta">Meta (Facebook/Instagram)</option>
+          </select>
+        </div>
+
+        <button type="submit" class="btn btn-primary">
+          <span class="loading-spinner" style="display: none;"></span>
+          Generate Ad Variants
+        </button>
+      </form>
+    </section>
+
+    <section id="campaigns" class="campaigns-section">
+      <h2>Your Campaigns</h2>
+      
+      <% if (campaigns && campaigns.length > 0) { %>
+        <div class="campaigns-grid">
+          <% campaigns.forEach(campaign => { %>
+            <div class="campaign-card">
+              <div class="campaign-header">
+                <h3><%= campaign.product_name %></h3>
+                <span class="badge badge-<%= campaign.platform.toLowerCase().replace(' ', '-') %>">
+                  <%= campaign.platform %>
+                </span>
+              </div>
+              <p class="campaign-audience"><%= campaign.target_audience %></p>
+              <div class="campaign-meta">
+                <span>Created: <%= new Date(campaign.created_at).toLocaleDateString() %></span>
+              </div>
+              <div class="campaign-actions">
+                <a href="/campaigns/<%= campaign.id %>" class="btn btn-secondary">View Variants</a>
+                <button onclick="deleteCampaign(<%= campaign.id %>)" class="btn btn-danger">Delete</button>
+              </div>
+            </div>
+          <% }) %>
+        </div>
+      <% } else { %>
+        <p class="no-campaigns">No campaigns yet. Create your first campaign above!</p>
+      <% } %>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>&copy; 2024 Ad Copy Generator. Powered by OpenAI.</p>
+    </div>
+  </footer>
+
+  <script>
+    async function deleteCampaign(id) {
+      if (!confirm('Are you sure you want to delete this campaign?')) return;
+      
+      try {
+        const response = await fetch(`/campaigns/${id}`, {
+          method: 'DELETE'
+        });
+        
+        if (response.ok) {
+          location.reload();
+        } else {
+          alert('Failed to delete campaign');
+        }
+      } catch (error) {
+        console.error('Error:', error);
+        alert('Failed to delete campaign');
+      }
+    }
+
+    // Show loading spinner on form submit
+    document.querySelector('.ad-form').addEventListener('submit', function(e) {
+      const spinner = document.querySelector('.loading-spinner');
+      const btn = this.querySelector('button[type="submit"]');
+      spinner.style.display = 'inline-block';
+      btn.disabled = true;
+      btn.textContent = 'Generating...';
+    });
+  </script>
+</body>
+</html>

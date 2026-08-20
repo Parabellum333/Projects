@@ -1,0 +1,74 @@
+<%- include('../layouts/main.ejs', { title: 'Prețuri', body: `
+<div class="pricing-page">
+  <div class="pricing-header">
+    <h1>Alege Planul Tău</h1>
+    <p>Un singur plan, toate funcționalitățile incluse.</p>
+  </div>
+
+  <% if (typeof success !== 'undefined' && success) { %>
+    <div class="alert alert-success"><%= success %></div>
+  <% } %>
+  
+  <% if (typeof error !== 'undefined' && error) { %>
+    <div class="alert alert-error"><%= error %></div>
+  <% } %>
+
+  <div class="pricing-card-container">
+    <div class="pricing-card featured">
+      <div class="badge">Popular</div>
+      <h2>Plan Standard</h2>
+      <div class="price">$15<span>/lună</span></div>
+      
+      <ul class="features-list">
+        <li>✓ Până la 10 cuvinte cheie</li>
+        <li>✓ Actualizare zilnică automată</li>
+        <li>✓ Dashboard complet cu grafice</li>
+        <li>✓ Recomandări AI personalizate</li>
+        <li>✓ Istoric 30 de zile</li>
+        <li>✓ Suport prin email</li>
+        <li>✓ Export date CSV</li>
+      </ul>
+      
+      <% if (user && user.subscription_status === 'active') { %>
+        <button class="btn btn-primary btn-block" disabled>
+          ✓ Abonament Activ
+        </button>
+        <p class="subscription-info">
+          Următoarea facturare: <%= new Date(user.subscription_end).toLocaleDateString('ro-RO') %>
+        </p>
+      <% } else { %>
+        <form action="/pricing/subscribe" method="POST">
+          <button type="submit" class="btn btn-primary btn-block">
+            Activează Abonamentul
+          </button>
+        </form>
+        <p class="guarantee">🔒 Garanție 30 de zile. Fără card necesar.</p>
+      <% } %>
+    </div>
+  </div>
+
+  <div class="faq-section">
+    <h2>Întrebări Frecvente</h2>
+    
+    <div class="faq-item">
+      <h3>Cum funcționează monitorizarea?</h3>
+      <p>Verificăm automat poziția keyword-urilor tale în Google în fiecare zi și stocăm istoricul pentru a putea vedea evoluția.</p>
+    </div>
+    
+    <div class="faq-item">
+      <h3>Ce se întâmplă după cele 10 keyword-uri?</h3>
+      <p>Poți șterge keyword-uri vechi și adăuga altele noi oricând. Limita este de 10 keyword-uri active simultan.</p>
+    </div>
+    
+    <div class="faq-item">
+      <h3>Cum pot anula abonamentul?</h3>
+      <p>Contactează-ne prin email și vom anula abonamentul imediat. Nu există taxe ascunse.</p>
+    </div>
+    
+    <div class="faq-item">
+      <h3>Datele sunt actualizate în timp real?</h3>
+      <p>Actualizăm pozițiile o dată pe zi. Poți declanșa manual o verificare oricând din dashboard.</p>
+    </div>
+  </div>
+</div>
+` }) %>

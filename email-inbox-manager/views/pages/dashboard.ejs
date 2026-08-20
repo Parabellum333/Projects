@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <%- include('../partials/header') %>
+
+  <main class="main-content">
+    <div class="container">
+      <div class="page-header">
+        <h1><%= title %></h1>
+        <button id="refreshBtn" class="btn btn-secondary">
+          <span class="btn-icon">🔄</span> Refresh Inbox
+        </button>
+      </div>
+
+      <!-- Stats Overview -->
+      <div class="stats-overview">
+        <div class="stat-card stat-primary">
+          <div class="stat-value"><%= stats.total %></div>
+          <div class="stat-label">Total Emails</div>
+        </div>
+        <div class="stat-card stat-urgent">
+          <div class="stat-value"><%= stats.urgent %></div>
+          <div class="stat-label">Urgent</div>
+        </div>
+        <div class="stat-card stat-social">
+          <div class="stat-value"><%= stats.social %></div>
+          <div class="stat-label">Social</div>
+        </div>
+        <div class="stat-card stat-promotions">
+          <div class="stat-value"><%= stats.promotions %></div>
+          <div class="stat-label">Promotions</div>
+        </div>
+        <div class="stat-card stat-spam">
+          <div class="stat-value"><%= stats.spam %></div>
+          <div class="stat-label">Spam</div>
+        </div>
+        <div class="stat-card stat-unread">
+          <div class="stat-value"><%= stats.unread %></div>
+          <div class="stat-label">Unread</div>
+        </div>
+      </div>
+
+      <!-- Priority Inbox -->
+      <section class="inbox-section">
+        <h2 class="section-title">🔥 Priority Inbox</h2>
+        
+        <% if (emails && emails.length > 0) { %>
+          <div class="email-list">
+            <% emails.slice(0, 10).forEach(email => { %>
+              <a href="/email/<%= email.id %>" class="email-item priority-<%= email.priorityScore >= 70 ? 'high' : email.priorityScore >= 40 ? 'medium' : 'low' %>">
+                <div class="email-priority-indicator" style="--priority-score: <%= email.priorityScore %>"></div>
+                <div class="email-content">
+                  <div class="email-header">
+                    <span class="email-sender"><%= email.sender %></span>
+                    <span class="email-date"><%= new Date(email.received_at).toLocaleDateString() %></span>
+                  </div>
+                  <div class="email-subject">
+                    <%= email.subject || '(No subject)' %>
+                    <span class="badge badge-<%= email.category %>"><%= email.category %></span>
+                    <span class="badge urgency-<%= email.urgencyLevel %>"><%= email.urgencyLevel %></span>
+                  </div>
+                  <div class="email-preview"><%= email.body.substring(0, 100) %><%= email.body.length > 100 ? '...' : '' %></div>
+                </div>
+                <div class="email-meta">
+                  <% if (!email.is_read) { %>
+                    <span class="unread-indicator">●</span>
+                  <% } %>
+                  <span class="priority-score">Score: <%= email.priorityScore %></span>
+                </div>
+              </a>
+            <% }) %>
+          </div>
+        <% } else { %>
+          <div class="empty-state">
+            <div class="empty-icon">📭</div>
+            <p>No emails yet. Connect your Gmail account to get started.</p>
+          </div>
+        <% } %>
+
+        <% if (emails && emails.length > 10) { %>
+          <div class="view-all-container">
+            <a href="/inbox/all" class="btn btn-outline">View All Emails</a>
+          </div>
+        <% } %>
+      </section>
+    </div>
+  </main>
+
+  <%- include('../partials/footer') %>
+
+  <script>
+    document.getElementById('refreshBtn')?.addEventListener('click', async () => {
+      const btn = document.getElementById('refreshBtn');
+      btn.disabled = true;
+      btn.textContent = '⏳ Refreshing...';
+      
+      try {
+        const response = await fetch('/refresh', { method: 'POST' });
+        const result = await response.json();
+        
+        if (result.success) {
+          window.location.reload();
+        } else {
+          alert('Failed to refresh inbox');
+        }
+      } catch (error) {
+        alert('Error refreshing inbox');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<span class="btn-icon">🔄</span> Refresh Inbox';
+      }
+    });
+  </script>
+</body>
+</html>

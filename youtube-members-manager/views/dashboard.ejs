@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard - YouTube Members Manager</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <%- include('partials/header') %>
+  
+  <main class="container">
+    <div class="dashboard-header">
+      <h1>Dashboard</h1>
+      <button onclick="syncMembers()" class="btn btn-primary">Sincronizează Membri</button>
+    </div>
+
+    <% if (typeof error !== 'undefined' && error) { %>
+      <div class="alert alert-error"><%= error %></div>
+    <% } %>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <h3>Total Membri</h3>
+        <p class="stat-number"><%= totalMembers %></p>
+      </div>
+      
+      <div class="stat-card">
+        <h3>Creștere Săptămânală</h3>
+        <p class="stat-number">+<%= weeklyGrowth.count %></p>
+      </div>
+      
+      <div class="stat-card">
+        <h3>Creștere Lunară</h3>
+        <p class="stat-number">+<%= monthlyGrowth.count %></p>
+      </div>
+      
+      <% if (channelStats) { %>
+      <div class="stat-card">
+        <h3>Abonați Canal</h3>
+        <p class="stat-number"><%= parseInt(channelStats.statistics.subscriberCount).toLocaleString() %></p>
+      </div>
+      <% } %>
+    </div>
+
+    <div class="dashboard-sections">
+      <section class="section">
+        <h2>Top Membri (după durată)</h2>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Nume</th>
+              <th>Durată (luni)</th>
+              <th>Data Înscrierii</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (topMembers && topMembers.length > 0) { %>
+              <% topMembers.forEach((member, index) => { %>
+                <tr>
+                  <td><%= index + 1 %></td>
+                  <td><%= member.name %></td>
+                  <td><%= member.duration_months %></td>
+                  <td><%= new Date(member.joined_at).toLocaleDateString('ro-RO') %></td>
+                </tr>
+              <% }) %>
+            <% } else { %>
+              <tr>
+                <td colspan="4">Nu există membri înregistrați</td>
+              </tr>
+            <% } %>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="section">
+        <h2>Acțiuni Rapide</h2>
+        <div class="action-buttons">
+          <a href="/members" class="btn btn-primary">Vezi Toți Membrii</a>
+          <a href="/members/export/csv" class="btn btn-secondary">Export CSV</a>
+          <a href="/reports/monthly" class="btn btn-secondary">Generează Raport Lunar</a>
+          <a href="/messages/scheduled" class="btn btn-secondary">Mesaje Programate</a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    async function syncMembers() {
+      try {
+        const response = await fetch('/dashboard/sync-members', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' }
+        });
+        const result = await response.json();
+        
+        if (result.success) {
+          alert('Membrii au fost sincronizați cu succes!');
+          location.reload();
+        } else {
+          alert('Eroare la sincronizare: ' + result.error);
+        }
+      } catch (error) {
+        alert('Eroare la sincronizare: ' + error.message);
+      }
+    }
+  </script>
+</body>
+</html>

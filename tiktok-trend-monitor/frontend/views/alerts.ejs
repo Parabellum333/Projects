@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container">
+      <a href="/" class="logo">🎵 TikTok Trend Monitor</a>
+      <ul class="nav-links">
+        <li><a href="/">Acasă</a></li>
+        <li><a href="/dashboard">Dashboard</a></li>
+        <li><a href="/alerts">Alerte</a></li>
+        <li><a href="/history">Istoric</a></li>
+        <li><a href="/about">Despre</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <div class="container main-content">
+    <h1>🔔 Gestionare Alerte</h1>
+    <p class="section-description">Creează alerte personalizate pentru a fi notificat când un trend devine viral.</p>
+
+    <!-- Formular creare alertă -->
+    <div class="alert-form-section">
+      <h2>Creează Alertă Nouă</h2>
+      <form id="alertForm" class="alert-form">
+        <div class="form-group">
+          <label for="email">Email:</label>
+          <input type="email" id="email" name="email" value="<%= email %>" required placeholder="exemplu@email.com">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="trend_type">Tip Trend:</label>
+            <select id="trend_type" name="trend_type">
+              <option value="">Toate tipurile</option>
+              <option value="sound">Sunete</option>
+              <option value="hashtag">Hashtag-uri</option>
+              <option value="effect">Efecte</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="category">Categorie:</label>
+            <select id="category" name="category">
+              <option value="">Toate categoriile</option>
+              <% categories.forEach(cat => { %>
+                <option value="<%= cat %>"><%= cat.charAt(0).toUpperCase() + cat.slice(1) %></option>
+              <% }); %>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="country">Țară:</label>
+            <select id="country" name="country">
+              <% countries.forEach(c => { %>
+                <option value="<%= c.code %>"><%= c.name %></option>
+              <% }); %>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="view_threshold">Prag Vizualizări:</label>
+            <input type="number" id="view_threshold" name="view_threshold" value="100000" step="10000" min="1000">
+          </div>
+          <div class="form-group">
+            <label for="like_threshold">Prag Like-uri:</label>
+            <input type="number" id="like_threshold" name="like_threshold" value="10000" step="1000" min="100">
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary">💾 Salvează Alerta</button>
+      </form>
+    </div>
+
+    <!-- Lista alerte existente -->
+    <div class="alerts-list-section">
+      <h2>Alertele Mele</h2>
+      <div class="search-email">
+        <input type="email" id="searchEmail" placeholder="Introdu email-ul pentru a vedea alertele..." value="<%= email %>">
+        <button id="searchBtn" class="btn btn-secondary">Caută</button>
+      </div>
+      
+      <div id="alertsList" class="alerts-list">
+        <% if (alerts && alerts.length > 0) { %>
+          <% alerts.forEach(alert => { %>
+            <div class="alert-card" data-id="<%= alert.id %>">
+              <div class="alert-header">
+                <span class="alert-status <%= alert.is_active ? 'active' : 'inactive' %>">
+                  <%= alert.is_active ? '✅ Activ' : '❌ Inactiv' %>
+                </span>
+                <div class="alert-actions">
+                  <button class="btn-toggle" onclick="toggleAlert(<%= alert.id %>, <%= alert.is_active ? 0 : 1 %>)">
+                    <%= alert.is_active ? 'Dezactivează' : 'Activează' %>
+                  </button>
+                  <button class="btn-delete" onclick="deleteAlert(<%= alert.id %>)">🗑️ Șterge</button>
+                </div>
+              </div>
+              <div class="alert-details">
+                <p><strong>Email:</strong> <%= alert.email %></p>
+                <p><strong>Tip:</strong> <%= alert.trend_type ? (alert.trend_type === 'sound' ? 'Sunete' : alert.trend_type === 'hashtag' ? 'Hashtag-uri' : 'Efecte') : 'Toate' %></p>
+                <p><strong>Categorie:</strong> <%= alert.category || 'Toate' %></p>
+                <p><strong>Țară:</strong> <%= alert.country ? alert.country.toUpperCase() : 'Toate' %></p>
+                <p><strong>Prag Vizualizări:</strong> <%= alert.view_threshold.toLocaleString() %></p>
+                <p><strong>Prag Like-uri:</strong> <%= alert.like_threshold.toLocaleString() %></p>
+                <p class="alert-date"><small>Creat la: <%= new Date(alert.created_at).toLocaleDateString('ro-RO') %></small></p>
+              </div>
+            </div>
+          <% }); %>
+        <% } else if (email) { %>
+          <p class="no-data">Nu ai alerte create pentru acest email.</p>
+        <% } else { %>
+          <p class="no-data">Introdu email-ul mai sus pentru a vedea alertele tale.</p>
+        <% } %>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="container">
+      <p>&copy; 2024 TikTok Trend Monitor. Toate drepturile rezervate.</p>
+    </div>
+  </footer>
+
+  <script src="/js/alerts.js"></script>
+</body>
+</html>

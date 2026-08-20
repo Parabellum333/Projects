@@ -1,0 +1,173 @@
+<section class="document-page">
+  <div class="document-header">
+    <a href="/documents" class="btn btn-sm btn-secondary">← Înapoi la Dashboard</a>
+    
+    <% if (document.status === 'completed') { %>
+      <button class="btn btn-sm btn-danger" onclick="deleteDocument('<%= document.id %>')">Șterge Document</button>
+    <% } %>
+  </div>
+
+  <div class="document-info-card">
+    <div class="doc-icon-large">📄</div>
+    <div class="doc-details">
+      <h1><%= document.original_name %></h1>
+      <div class="doc-meta">
+        <span>Încărcat: <%= new Date(document.upload_date).toLocaleDateString('ro-RO') %></span>
+        <span>Dimensiune: <%= Math.round(document.file_size / 1024) %> KB</span>
+        <span class="status-badge status-<%= document.status %>">
+          <% if (document.status === 'completed') { %>
+            ✓ Complet
+          <% } else if (document.status === 'processing') { %>
+            ⏳ În procesare
+          <% } else if (document.status === 'failed') { %>
+            ✗ Eșuat
+          <% } else { %>
+            ⏳ În așteptare
+          <% } %>
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <% if (document.status === 'processing' || document.status === 'pending') { %>
+    <div class="processing-status" id="processingStatus">
+      <div class="processing-spinner">⏳</div>
+      <h3>Documentul este în procesare...</h3>
+      <p>Acest lucru poate dura câteva minute în funcție de dimensiunea documentului.</p>
+      
+      <div class="processing-log">
+        <% if (typeof processingLog !== 'undefined' && processingLog.length > 0) { %>
+          <h4>Jurnal de procesare:</h4>
+          <ul>
+            <% processingLog.forEach(log => { %>
+              <li>
+                <span class="log-time"><%= new Date(log.created_at).toLocaleTimeString('ro-RO') %></span>
+                <span class="log-action"><%= log.action %></span>
+                <% if (log.details) { %>
+                  <span class="log-details">- <%= log.details %></span>
+                <% } %>
+              </li>
+            <% }) %>
+          </ul>
+        <% } %>
+      </div>
+    </div>
+
+    <script>
+    // Poll for status updates
+    setInterval(async () => {
+      try {
+        const response = await fetch('/documents/<%= document.id %>/status');
+        const data = await response.json();
+        
+        if (data.status === 'completed' || data.status === 'failed') {
+          location.reload();
+        }
+      } catch (error) {
+        console.error('Error checking status:', error);
+      }
+    }, 5000);
+    </script>
+  <% } %>
+
+  <% if (document.status === 'failed') { %>
+    <div class="alert alert-error">
+      <h3>Procesarea a eșuat</h3>
+      <p>Documentul nu a putut fi procesat. Te rugăm să încerci din nou sau contactează suportul.</p>
+    </div>
+  <% } %>
+
+  <% if (document.status === 'completed' && summary) { %>
+    <div class="summary-section">
+      <h2>📋 Rezumat în Limbaj Simplu</h2>
+      <div class="summary-content">
+        <p><%= summary %></p>
+      </div>
+    </div>
+
+    <% if (keyClauses) { %>
+      <div class="clauses-section">
+        <h2>🔍 Clauze Importante Identificate</h2>
+        
+        <div class="clauses-grid">
+          <% if (keyClauses.price) { %>
+            <div class="clause-card clause-price">
+              <div class="clause-icon">💰</div>
+              <h3>Preț / Valoare</h3>
+              <p><%= keyClauses.price %></p>
+            </div>
+          <% } %>
+
+          <% if (keyClauses.terms) { %>
+            <div class="clause-card clause-terms">
+              <div class="clause-icon">📅</div>
+              <h3>Termene și Durate</h3>
+              <p><%= keyClauses.terms %></p>
+            </div>
+          <% } %>
+
+          <% if (keyClauses.risks) { %>
+            <div class="clause-card clause-risks">
+              <div class="clause-icon">⚠️</div>
+              <h3>Riscuri și Obligații</h3>
+              <p><%= keyClauses.risks %></p>
+            </div>
+          <% } %>
+
+          <% if (keyClauses.penalties) { %>
+            <div class="clause-card clause-penalties">
+              <div class="clause-icon">🔴</div>
+              <h3>Penalități și Sancțiuni</h3>
+              <p><%= keyClauses.penalties %></p>
+            </div>
+          <% } %>
+
+          <% if (keyClauses.termination) { %>
+            <div class="clause-card clause-termination">
+              <div class="clause-icon">🚪</div>
+              <h3>Clauze de Reziliere</h3>
+              <p><%= keyClauses.termination %></p>
+            </div>
+          <% } %>
+
+          <% if (keyClauses.other && keyClauses.other.length > 0) { %>
+            <div class="clause-card clause-other">
+              <div class="clause-icon">📌</div>
+              <h3>Alte Clauze Importante</h3>
+              <ul>
+                <% keyClauses.other.forEach(clause => { %>
+                  <li><%= clause %></li>
+                <% }) %>
+              </ul>
+            </div>
+          <% } %>
+        </div>
+      </div>
+    <% } %>
+
+    <div class="disclaimer">
+      <p><strong>Notă:</strong> Acest rezumat este generat automat de AI și nu constituie consultanță juridică profesională. 
+      Pentru interpretări legale oficiale, consultă un avocat calificat.</p>
+    </div>
+  <% } %>
+</section>
+
+<script>
+async function deleteDocument(id) {
+  if (!confirm('Ești sigur că vrei să ștergi acest document?')) return;
+  
+  try {
+    const response = await fetch(`/documents/${id}`, {
+      method: 'DELETE'
+    });
+    
+    if (response.ok) {
+      window.location.href = '/documents';
+    } else {
+      alert('Eroare la ștergerea documentului');
+    }
+  } catch (error) {
+    alert('Eroare la ștergerea documentului');
+  }
+}
+</script>

@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container">
+      <a href="/" class="logo">🎵 TikTok Trend Monitor</a>
+      <ul class="nav-links">
+        <li><a href="/">Acasă</a></li>
+        <li><a href="/dashboard">Dashboard</a></li>
+        <li><a href="/alerts">Alerte</a></li>
+        <li><a href="/history">Istoric</a></li>
+        <li><a href="/about">Despre</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <div class="container main-content">
+    <h1>📊 Dashboard Trend-uri</h1>
+
+    <!-- Statistici -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-value"><%= stats.totalTrends || 0 %></div>
+        <div class="stat-label">Total Trend-uri</div>
+      </div>
+      <div class="stat-card viral">
+        <div class="stat-value"><%= stats.viralTrends || 0 %></div>
+        <div class="stat-label">Trend-uri Virale</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value"><%= stats.todayRecords || 0 %></div>
+        <div class="stat-label">Actualizări Azi</div>
+      </div>
+    </div>
+
+    <!-- Filtre -->
+    <div class="filters-section">
+      <form id="filterForm" class="filters-form">
+        <div class="form-group">
+          <label for="type">Tip:</label>
+          <select id="type" name="type">
+            <option value="">Toate</option>
+            <option value="sound" <%= filters.type === 'sound' ? 'selected' : '' %>>Sunete</option>
+            <option value="hashtag" <%= filters.type === 'hashtag' ? 'selected' : '' %>>Hashtag-uri</option>
+            <option value="effect" <%= filters.type === 'effect' ? 'selected' : '' %>>Efecte</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="category">Categorie:</label>
+          <select id="category" name="category">
+            <option value="">Toate</option>
+            <% categories.forEach(cat => { %>
+              <option value="<%= cat %>" <%= filters.category === cat ? 'selected' : '' %>><%= cat.charAt(0).toUpperCase() + cat.slice(1) %></option>
+            <% }); %>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="country">Țară:</label>
+          <select id="country" name="country">
+            <% countries.forEach(c => { %>
+              <option value="<%= c.code %>" <%= filters.country === c.code ? 'selected' : '' %>><%= c.name %></option>
+            <% }); %>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-primary">Filtrează</button>
+        <button type="button" id="syncBtn" class="btn btn-secondary">🔄 Sincronizează</button>
+      </form>
+    </div>
+
+    <!-- Top Trend-uri -->
+    <section class="trends-section">
+      <h2>🔥 Top Trend-uri Virale</h2>
+      <div class="trends-grid">
+        <% if (topTrends && topTrends.length > 0) { %>
+          <% topTrends.forEach(trend => { %>
+            <div class="trend-card viral">
+              <span class="badge badge-<%= trend.type %>"><%= trend.type === 'sound' ? '🎵 Sunet' : trend.type === 'hashtag' ? '# Hashtag' : '✨ Efect' %></span>
+              <h3><%= trend.name %></h3>
+              <p class="trend-category"><strong>Categorie:</strong> <%= trend.category || 'General' %></p>
+              <p class="trend-country"><strong>Țară:</strong> <%= trend.country.toUpperCase() %></p>
+              <div class="trend-stats">
+                <div class="trend-stat">
+                  <span class="value"><%= (trend.views / 1000000).toFixed(1) %>M</span>
+                  <span class="label">Vizualizări</span>
+                </div>
+                <div class="trend-stat">
+                  <span class="value"><%= (trend.likes / 1000000).toFixed(1) %>M</span>
+                  <span class="label">Like-uri</span>
+                </div>
+                <div class="trend-stat">
+                  <span class="value"><%= (trend.video_count / 1000).toFixed(0) %>K</span>
+                  <span class="label">Video-uri</span>
+                </div>
+              </div>
+              <div class="trend-score">
+                <span>Scor: <strong><%= trend.trend_score %></strong>/100</span>
+              </div>
+              <a href="/history?trend_id=<%= trend.id %>" class="btn btn-small">Vezi Istoric</a>
+            </div>
+          <% }); %>
+        <% } else { %>
+          <p class="no-data">Nu există trend-uri virale momentan.</p>
+        <% } %>
+      </div>
+    </section>
+
+    <!-- Toate Trend-urile -->
+    <section class="trends-section">
+      <h2>📋 Toate Trend-urile</h2>
+      <div class="table-container">
+        <table class="trends-table">
+          <thead>
+            <tr>
+              <th>Tip</th>
+              <th>Nume</th>
+              <th>Categorie</th>
+              <th>Țară</th>
+              <th>Vizualizări</th>
+              <th>Like-uri</th>
+              <th>Video-uri</th>
+              <th>Scor</th>
+              <th>Status</th>
+              <th>Acțiuni</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (trends && trends.length > 0) { %>
+              <% trends.forEach(trend => { %>
+                <tr>
+                  <td><span class="badge badge-<%= trend.type %>"><%= trend.type === 'sound' ? '🎵' : trend.type === 'hashtag' ? '#' : '✨' %></span></td>
+                  <td><strong><%= trend.name %></strong></td>
+                  <td><%= trend.category || '-' %></td>
+                  <td><%= trend.country.toUpperCase() %></td>
+                  <td><%= (trend.views >= 1000000 ? (trend.views / 1000000).toFixed(1) + 'M' : trend.views >= 1000 ? (trend.views / 1000).toFixed(0) + 'K' : trend.views) %></td>
+                  <td><%= (trend.likes >= 1000000 ? (trend.likes / 1000000).toFixed(1) + 'M' : trend.likes >= 1000 ? (trend.likes / 1000).toFixed(0) + 'K' : trend.likes) %></td>
+                  <td><%= (trend.video_count >= 1000 ? (trend.video_count / 1000).toFixed(0) + 'K' : trend.video_count) %></td>
+                  <td><strong><%= trend.trend_score %></strong></td>
+                  <td><%= trend.is_viral ? '<span class="status viral">🔥 Viral</span>' : '<span class="status normal">Normal</span>' %></td>
+                  <td>
+                    <a href="/history?trend_id=<%= trend.id %>" class="btn-link">Istoric</a>
+                  </td>
+                </tr>
+              <% }); %>
+            <% } else { %>
+              <tr>
+                <td colspan="10" class="no-data">Nu există trend-uri disponibile.</td>
+              </tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <footer>
+    <div class="container">
+      <p>&copy; 2024 TikTok Trend Monitor. Toate drepturile rezervate.</p>
+    </div>
+  </footer>
+
+  <script src="/js/dashboard.js"></script>
+</body>
+</html>

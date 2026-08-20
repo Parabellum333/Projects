@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Install Dropshipping App</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="auth-page">
+  <div class="auth-container">
+    <div class="auth-card">
+      <div class="auth-header">
+        <h1>📦 Dropshipping App</h1>
+        <p>Import products from AliExpress and other suppliers directly to your Shopify store</p>
+      </div>
+
+      <% if (typeof error !== 'undefined' && error) { %>
+        <div class="alert alert-error">
+          <%= error %>
+        </div>
+      <% } %>
+
+      <form class="auth-form" action="/auth" method="GET">
+        <div class="form-group">
+          <label for="shop">Enter your Shopify store domain</label>
+          <div class="input-group">
+            <input 
+              type="text" 
+              id="shop" 
+              name="shop" 
+              placeholder="your-store" 
+              required
+              value="<%= typeof shop !== 'undefined' ? shop : '' %>"
+            >
+            <span class="input-suffix">.myshopify.com</span>
+          </div>
+          <small>Example: my-awesome-store.myshopify.com</small>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block">
+          Install App
+        </button>
+
+        <div class="auth-features">
+          <div class="feature">
+            <span class="feature-icon">🚀</span>
+            <span>Quick Import from AliExpress</span>
+          </div>
+          <div class="feature">
+            <span class="feature-icon">🔄</span>
+            <span>Auto Sync Inventory & Prices</span>
+          </div>
+          <div class="feature">
+            <span class="feature-icon">✏️</span>
+            <span>Edit Before Publishing</span>
+          </div>
+          <div class="feature">
+            <span class="feature-icon">📊</span>
+            <span>Multi-Supplier Support</span>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</body>
+</html>

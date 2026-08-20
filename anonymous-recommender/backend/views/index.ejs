@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: Arial, sans-serif; background: #f5f5f5; }
+    .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+    header { background: #ff0000; color: white; padding: 20px 0; }
+    header h1 { text-align: center; }
+    .nav { display: flex; justify-content: center; gap: 20px; margin-top: 20px; }
+    .nav a { color: white; text-decoration: none; padding: 10px 20px; background: rgba(255,255,255,0.2); border-radius: 5px; }
+    .nav a:hover { background: rgba(255,255,255,0.3); }
+    .section { background: white; padding: 30px; margin: 20px 0; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+    .recommendation-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; margin-top: 20px; }
+    .recommendation-card { background: #f9f9f9; padding: 15px; border-radius: 8px; border: 1px solid #ddd; }
+    .recommendation-card img { width: 100%; height: 180px; object-fit: cover; border-radius: 4px; }
+    .recommendation-card h3 { margin: 10px 0; font-size: 16px; }
+    .recommendation-card p { color: #666; font-size: 14px; margin-bottom: 10px; }
+    .vote-buttons { display: flex; gap: 10px; }
+    .vote-btn { padding: 8px 16px; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; }
+    .upvote { background: #4CAF50; color: white; }
+    .downvote { background: #f44336; color: white; }
+    .submit-form { max-width: 600px; margin: 0 auto; }
+    .form-group { margin-bottom: 20px; }
+    .form-group label { display: block; margin-bottom: 5px; font-weight: bold; }
+    .form-group input, .form-group textarea { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; }
+    .submit-btn { background: #ff0000; color: white; padding: 12px 30px; border: none; border-radius: 4px; cursor: pointer; font-size: 16px; width: 100%; }
+    .message { padding: 15px; margin: 20px 0; border-radius: 4px; }
+    .success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+    .error { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <h1>🎬 Anonymous Video Recommendations</h1>
+      <div class="nav">
+        <a href="/">Home</a>
+        <a href="/#random">Random Recommendations</a>
+        <a href="/#top">Top Rated</a>
+        <a href="/#submit">Submit Video</a>
+        <a href="/admin/login">Admin Dashboard</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <div id="message"></div>
+
+    <div class="section" id="random">
+      <h2>🎲 Random Recommendations</h2>
+      <div class="recommendation-grid" id="random-recommendations"></div>
+    </div>
+
+    <div class="section" id="top">
+      <h2>🏆 Top Rated Recommendations</h2>
+      <div class="recommendation-grid" id="top-recommendations"></div>
+    </div>
+
+    <div class="section" id="submit">
+      <h2>📤 Submit a Video Recommendation</h2>
+      <form class="submit-form" id="submit-form">
+        <div class="form-group">
+          <label for="videoUrl">Video URL *</label>
+          <input type="url" id="videoUrl" required placeholder="https://www.youtube.com/watch?v=...">
+        </div>
+        <div class="form-group">
+          <label for="videoId">Video ID *</label>
+          <input type="text" id="videoId" required placeholder="e.g., dQw4w9WgXcQ">
+        </div>
+        <div class="form-group">
+          <label for="videoTitle">Video Title *</label>
+          <input type="text" id="videoTitle" required placeholder="Enter video title">
+        </div>
+        <div class="form-group">
+          <label for="thumbnail">Thumbnail URL</label>
+          <input type="url" id="thumbnail" placeholder="https://img.youtube.com/vi/VIDEO_ID/maxresdefault.jpg">
+        </div>
+        <div class="form-group">
+          <label for="description">Description</label>
+          <textarea id="description" rows="4" placeholder="Why do you recommend this video?"></textarea>
+        </div>
+        <button type="submit" class="submit-btn">Submit Recommendation</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = '/api';
+
+    // Load random recommendations
+    async function loadRandomRecommendations() {
+      try {
+        const res = await fetch(`${API_BASE}/recommendations/random?limit=6`);
+        const data = await res.json();
+        renderRecommendations(data, 'random-recommendations');
+      } catch (error) {
+        console.error('Error loading random recommendations:', error);
+      }
+    }
+
+    // Load top recommendations
+    async function loadTopRecommendations() {
+      try {
+        const res = await fetch(`${API_BASE}/recommendations/top?limit=6`);
+        const data = await res.json();
+        renderRecommendations(data, 'top-recommendations');
+      } catch (error) {
+        console.error('Error loading top recommendations:', error);
+      }
+    }
+
+    // Render recommendations
+    function renderRecommendations(recommendations, containerId) {
+      const container = document.getElementById(containerId);
+      if (!recommendations || recommendations.length === 0) {
+        container.innerHTML = '<p>No recommendations yet. Be the first to submit one!</p>';
+        return;
+      }
+
+      container.innerHTML = recommendations.map(rec => `
+        <div class="recommendation-card">
+          <img src="${rec.thumbnail_url || 'https://via.placeholder.com/300x180'}" alt="${rec.video_title}">
+          <h3>${rec.video_title}</h3>
+          <p>${rec.description || 'No description'}</p>
+          <div class="vote-buttons">
+            <button class="vote-btn upvote" onclick="vote(${rec.id}, 1)">👍 ${rec.votes}</button>
+            <button class="vote-btn downvote" onclick="vote(${rec.id}, -1)">👎</button>
+          </div>
+          <p style="margin-top: 10px; font-size: 12px; color: #999;">
+            Submitted: ${new Date(rec.created_at).toLocaleDateString()}
+          </p>
+        </div>
+      `).join('');
+    }
+
+    // Vote on recommendation
+    async function vote(id, voteType) {
+      try {
+        const res = await fetch(`${API_BASE}/recommendations/${id}/vote`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ voteType })
+        });
+        
+        if (res.ok) {
+          showMessage('Vote recorded!', 'success');
+          loadRandomRecommendations();
+          loadTopRecommendations();
+        } else {
+          const data = await res.json();
+          showMessage(data.error || 'Failed to vote', 'error');
+        }
+      } catch (error) {
+        showMessage('Error voting', 'error');
+      }
+    }
+
+    // Submit recommendation
+    document.getElementById('submit-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const videoUrl = document.getElementById('videoUrl').value;
+      const videoId = document.getElementById('videoId').value;
+      const videoTitle = document.getElementById('videoTitle').value;
+      const thumbnail = document.getElementById('thumbnail').value;
+      const description = document.getElementById('description').value;
+
+      try {
+        const res = await fetch(`${API_BASE}/recommendations/submit`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ videoId, title: videoTitle, url: videoUrl, thumbnail, description })
+        });
+
+        if (res.ok) {
+          showMessage('Recommendation submitted successfully!', 'success');
+          document.getElementById('submit-form').reset();
+          loadRandomRecommendations();
+          loadTopRecommendations();
+        } else {
+          const data = await res.json();
+          showMessage(data.error || 'Failed to submit', 'error');
+        }
+      } catch (error) {
+        showMessage('Error submitting recommendation', 'error');
+      }
+    });
+
+    // Show message
+    function showMessage(text, type) {
+      const msgDiv = document.getElementById('message');
+      msgDiv.innerHTML = `<div class="message ${type}">${text}</div>`;
+      setTimeout(() => msgDiv.innerHTML = '', 5000);
+    }
+
+    // Extract video ID from URL
+    document.getElementById('videoUrl').addEventListener('blur', (e) => {
+      const url = e.target.value;
+      const videoIdMatch = url.match(/[?&]v=([^&]+)/);
+      if (videoIdMatch && !document.getElementById('videoId').value) {
+        document.getElementById('videoId').value = videoIdMatch[1];
+      }
+    });
+
+    // Initialize
+    loadRandomRecommendations();
+    loadTopRecommendations();
+  </script>
+</body>
+</html>

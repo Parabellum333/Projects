@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %> - Fast Shipping Supplier Finder</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-brand">
+      <h1>🚀 Fast Ship Suppliers</h1>
+    </div>
+    <% if (typeof shop !== 'undefined' && shop) { %>
+      <div class="nav-links">
+        <a href="/admin/dashboard">Dashboard</a>
+        <a href="/admin/searches">History</a>
+        <a href="/admin/favorites">Favorites</a>
+        <a href="/admin/imports">Imports</a>
+        <form action="/auth/logout" method="POST" style="display:inline;">
+          <button type="submit" class="btn-logout">Logout</button>
+        </form>
+      </div>
+    <% } %>
+  </nav>
+
+  <main class="container">
+    <div class="page-header">
+      <h1>⭐ Favorite Suppliers</h1>
+    </div>
+    
+    <% if (favorites && favorites.length > 0) { %>
+      <div class="favorites-grid">
+        <% favorites.forEach(fav => { %>
+          <div class="favorite-card" data-id="<%= fav.id %>">
+            <div class="favorite-header">
+              <h3><%= fav.supplier_name %></h3>
+              <span class="trust-score score-<%= Math.floor(fav.trust_score / 10) * 10 %>"><%= fav.trust_score %>/100</span>
+            </div>
+            
+            <% if (fav.supplier_url) { %>
+              <a href="<%= fav.supplier_url %>" target="_blank" class="supplier-link">
+                Visit Supplier →
+              </a>
+            <% } %>
+            
+            <div class="favorite-details">
+              <div class="detail">
+                <span class="label">Warehouse:</span>
+                <span class="value"><%= fav.warehouse_location || 'N/A' %></span>
+              </div>
+              
+              <% if (fav.notes) { %>
+                <div class="detail notes">
+                  <span class="label">Notes:</span>
+                  <span class="value"><%= fav.notes %></span>
+                </div>
+              <% } %>
+              
+              <div class="detail">
+                <span class="label">Added:</span>
+                <span class="value"><%= new Date(fav.created_at).toLocaleDateString() %></span>
+              </div>
+            </div>
+            
+            <button class="btn btn-small btn-danger delete-favorite" data-id="<%= fav.id %>">
+              Remove from Favorites
+            </button>
+          </div>
+        <% }); %>
+      </div>
+    <% } else { %>
+      <div class="empty-state">
+        <p>No favorite suppliers yet.</p>
+        <p>Mark suppliers as favorites when searching to quickly access them later.</p>
+        <a href="/" class="btn btn-primary">Start Searching</a>
+      </div>
+    <% } %>
+  </main>
+
+  <footer class="footer">
+    <p>&copy; 2024 Fast Shipping Supplier Finder. All rights reserved.</p>
+  </footer>
+
+  <script>
+    document.querySelectorAll('.delete-favorite').forEach(button => {
+      button.addEventListener('click', async (e) => {
+        const id = e.target.dataset.id;
+        if (!confirm('Remove this supplier from favorites?')) return;
+        
+        try {
+          const response = await fetch(`/admin/favorites/${id}`, {
+            method: 'DELETE'
+          });
+          
+          if (response.ok) {
+            e.target.closest('.favorite-card').remove();
+          } else {
+            alert('Failed to remove');
+          }
+        } catch (error) {
+          alert('Error: ' + error.message);
+        }
+      });
+    });
+  </script>
+</body>
+</html>

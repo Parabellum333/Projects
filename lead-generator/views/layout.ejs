@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= typeof title !== 'undefined' ? title + ' - ' : '' %>Lead Generator</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container">
+      <a href="/" class="logo">Lead Generator</a>
+      <ul class="nav-links">
+        <li><a href="/">Dashboard</a></li>
+        <li><a href="/leads">Leads</a></li>
+        <li class="dropdown">
+          <a href="#" class="dropbtn">Scanners ▾</a>
+          <div class="dropdown-content">
+            <a href="/scanners/linkedin">LinkedIn</a>
+            <a href="/scanners/twitter">X/Twitter</a>
+            <a href="/scanners/website">Website</a>
+          </div>
+        </li>
+        <li><a href="/leads/new">Add Lead</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="container">
+    <%- body %>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>&copy; 2024 Lead Generator. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="/js/main.js"></script>
+</body>
+</html>

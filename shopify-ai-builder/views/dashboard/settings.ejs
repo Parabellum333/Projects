@@ -1,0 +1,127 @@
+<div class="settings-page">
+  <div class="settings-grid">
+    <div class="settings-card">
+      <h3>Store Information</h3>
+      
+      <form id="storeSettingsForm" class="settings-form">
+        <div class="form-group">
+          <label for="store_name">Store Name</label>
+          <input type="text" id="store_name" name="store_name" value="<%= store.store_name || '' %>" class="form-control">
+        </div>
+
+        <div class="form-group">
+          <label for="store_slogan">Slogan</label>
+          <input type="text" id="store_slogan" name="store_slogan" value="<%= store.store_slogan || '' %>" class="form-control" placeholder="Your catchy slogan">
+        </div>
+
+        <div class="form-group">
+          <label for="store_description">Store Description</label>
+          <textarea id="store_description" name="store_description" rows="4" class="form-control" placeholder="Describe your store"><%= store.store_description || '' %></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Save Settings</button>
+      </form>
+    </div>
+
+    <div class="settings-card">
+      <h3>Build Logs</h3>
+      
+      <% if (logs.length === 0) { %>
+        <p class="text-muted">No build activity yet</p>
+      <% } else { %>
+        <ul class="log-list full-log-list">
+          <% logs.forEach(log => { %>
+            <li class="log-item log-<%= log.status %>">
+              <span class="log-time"><%= new Date(log.created_at).toLocaleString() %></span>
+              <span class="log-step"><%= log.step %></span>
+              <span class="log-message"><%= log.message || '' %></span>
+            </li>
+          <% }) %>
+        </ul>
+      <% } %>
+    </div>
+
+    <div class="settings-card">
+      <h3>Shopify Connection</h3>
+      
+      <dl class="info-list">
+        <dt>Connected Store</dt>
+        <dd><%= store.shopify_domain %></dd>
+
+        <dt>Status</dt>
+        <dd>
+          <% if (store.status === 'completed') { %>
+            <span class="badge badge-success">Active</span>
+          <% } else if (store.status === 'building') { %>
+            <span class="badge badge-warning">Building</span>
+          <% } else if (store.status === 'failed') { %>
+            <span class="badge badge-error">Failed</span>
+          <% } else { %>
+            <span class="badge badge-info">Pending</span>
+          <% } %>
+        </dd>
+
+        <dt>Progress</dt>
+        <dd><%= store.progress %>%</dd>
+
+        <dt>Niche</dt>
+        <dd><%= store.niche %></dd>
+      </dl>
+
+      <a href="https://<%= store.shopify_domain %>/admin" target="_blank" class="btn btn-outline btn-block">
+        Open Shopify Admin ↗
+      </a>
+    </div>
+
+    <div class="settings-card danger-zone">
+      <h3>Danger Zone</h3>
+      <p class="text-muted">Irreversible actions</p>
+      
+      <button id="resetStoreBtn" class="btn btn-danger">
+        Reset Store Data
+      </button>
+      
+      <p class="warning-text">This will delete all locally stored products and logs but won't affect your Shopify store.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.getElementById('storeSettingsForm')?.addEventListener('submit', async function(e) {
+    e.preventDefault();
+
+    const formData = new FormData(this);
+    const data = Object.fromEntries(formData.entries());
+
+    const submitBtn = this.querySelector('button[type="submit"]');
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Saving...';
+
+    try {
+      const response = await fetch('/dashboard/settings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
+
+      const result = await response.json();
+      
+      if (result.success) {
+        showToast('Settings saved successfully', 'success');
+        setTimeout(() => location.reload(), 1500);
+      } else {
+        throw new Error(result.error || 'Failed to save');
+      }
+    } catch (error) {
+      showToast(error.message, 'error');
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Save Settings';
+    }
+  });
+
+  document.getElementById('resetStoreBtn')?.addEventListener('click', function() {
+    if (confirm('Are you sure? This will delete all local data (products, logs). Your Shopify store will NOT be affected.')) {
+      showToast('Reset functionality coming soon', 'info');
+    }
+  });
+</script>

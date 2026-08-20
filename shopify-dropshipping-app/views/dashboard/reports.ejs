@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reports - Dropshipping App</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="dashboard-page">
+  <nav class="navbar">
+    <div class="nav-brand">📦 Dropshipping App</div>
+    <div class="nav-links">
+      <a href="/dashboard" class="nav-link">Dashboard</a>
+      <a href="/dashboard/orders" class="nav-link">Orders</a>
+      <a href="/dashboard/reports" class="nav-link active">Reports</a>
+      <a href="/dashboard/settings" class="nav-link">Settings</a>
+    </div>
+    <div class="nav-user">
+      <span class="shop-name"><%= shop.shop_domain %></span>
+      <a href="/auth/logout" class="btn btn-sm">Logout</a>
+    </div>
+  </nav>
+
+  <main class="dashboard-main">
+    <div class="dashboard-header">
+      <h1>Reports & Analytics</h1>
+      <button class="btn btn-primary" onclick="exportReport()">📥 Export CSV</button>
+    </div>
+
+    <!-- Date Range Filter -->
+    <div class="section">
+      <form method="GET" action="/dashboard/reports" class="form-inline">
+        <div class="form-group">
+          <label for="start_date">Start Date</label>
+          <input type="date" id="start_date" name="start_date" value="<%= startDate %>">
+        </div>
+        <div class="form-group">
+          <label for="end_date">End Date</label>
+          <input type="date" id="end_date" name="end_date" value="<%= endDate %>">
+        </div>
+        <button type="submit" class="btn btn-primary">Apply Filter</button>
+      </form>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-value"><%= report.totalOrders %></div>
+        <div class="stat-label">Total Orders</div>
+      </div>
+      <div class="stat-card stat-success">
+        <div class="stat-value">$<%= report.totalProfit.toFixed(2) %></div>
+        <div class="stat-label">Estimated Profit</div>
+      </div>
+      <div class="stat-card stat-info">
+        <div class="stat-value"><%= report.productsImported %></div>
+        <div class="stat-label">Products Imported</div>
+      </div>
+      <div class="stat-card stat-warning">
+        <div class="stat-value"><%= report.ordersFulfilled %></div>
+        <div class="stat-label">Orders Fulfilled</div>
+      </div>
+    </div>
+
+    <!-- Activity Breakdown -->
+    <div class="section">
+      <h2>Activity Breakdown</h2>
+      
+      <% if (report.activityBreakdown && report.activityBreakdown.length > 0) { %>
+        <div class="table-container">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Action</th>
+                <th>Status</th>
+                <th>Count</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% report.activityBreakdown.forEach(item => { %>
+                <tr>
+                  <td><strong><%= item.action.replace(/_/g, ' ').toUpperCase() %></strong></td>
+                  <td>
+                    <span class="badge badge-<%= item.status %>">
+                      <%= item.status %>
+                    </span>
+                  </td>
+                  <td><%= item.count %></td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      <% } else { %>
+        <p class="text-muted">No activity data available for this period.</p>
+      <% } %>
+    </div>
+
+    <!-- Monthly Summary Chart Placeholder -->
+    <div class="section">
+      <h2>Monthly Performance</h2>
+      <div id="monthlyChart" style="height: 300px; background: #f9f9f9; border-radius: 8px; display: flex; align-items: center; justify-content: center;">
+        <p class="text-muted">Monthly chart visualization (integrate with Chart.js for production)</p>
+      </div>
+    </div>
+
+    <!-- Key Metrics -->
+    <div class="section">
+      <h2>Key Metrics</h2>
+      <div class="info-grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px;">
+        <div class="info-item">
+          <label>Period Start</label>
+          <p><%= new Date(startDate).toLocaleDateString() %></p>
+        </div>
+        <div class="info-item">
+          <label>Period End</label>
+          <p><%= new Date(endDate).toLocaleDateString() %></p>
+        </div>
+        <div class="info-item">
+          <label>Total Imports</label>
+          <p><%= report.importsCount || 0 %></p>
+        </div>
+        <div class="info-item">
+          <label>Avg. Profit per Product</label>
+          <p>$<%= report.productsImported > 0 ? (report.totalProfit / report.productsImported).toFixed(2) : '0.00' %></p>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    function exportReport() {
+      const startDate = document.getElementById('start_date').value;
+      const endDate = document.getElementById('end_date').value;
+      window.location.href = `/dashboard/reports/export?start_date=${startDate}&end_date=${endDate}`;
+    }
+
+    // Load monthly data for chart (placeholder)
+    async function loadMonthlyData() {
+      try {
+        const response = await fetch('/dashboard/reports/monthly');
+        const result = await response.json();
+        
+        if (result.success) {
+          console.log('Monthly data:', result.data);
+          // Integrate with Chart.js here for production
+          // Example: createBarChart(result.data);
+        }
+      } catch (error) {
+        console.error('Error loading monthly data:', error);
+      }
+    }
+
+    // Load on page load
+    loadMonthlyData();
+  </script>
+</body>
+</html>

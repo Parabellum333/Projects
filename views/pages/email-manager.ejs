@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="dashboard">
+    <a href="/" class="back-link">← Înapoi la Dashboard</a>
+    <header><h1>📧 Email Inbox Manager</h1><p>Clasifică email-uri și generează răspunsuri automate</p></header>
+    <main class="form-container">
+      <div class="form-group">
+        <label for="subject">Subiect Email:</label>
+        <input type="text" id="subject" placeholder="Ex: Întrebare despre produs">
+      </div>
+      <div class="form-group">
+        <label for="content">Conținut Email:</label>
+        <textarea id="content" placeholder="Introdu conținutul emailului..."></textarea>
+      </div>
+      <button class="btn" onclick="classifyEmail()">Clasifică și Generează Răspuns</button>
+      <div id="result" class="result-container" style="display: none;">
+        <h3>Categorie: <span id="category"></span> | Prioritate: <span id="priority"></span></h3>
+        <h3 style="margin-top:20px;">Răspuns Generat:</h3>
+        <div id="responseContent" class="result-content"></div>
+      </div>
+      <div id="loading" class="loading" style="display: none;">Se analizează...</div>
+      <div id="error" class="error" style="display: none;"></div>
+    </main>
+  </div>
+  <script>
+    async function classifyEmail() {
+      const content = document.getElementById('content').value;
+      if (!content) { alert('Introdu conținutul emailului'); return; }
+      document.getElementById('loading').style.display = 'block';
+      try {
+        const res = await fetch('/api/email-manager/classify', {
+          method: 'POST', headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({subject: document.getElementById('subject').value, content})
+        });
+        const data = await res.json();
+        if (data.success) {
+          document.getElementById('category').textContent = data.category;
+          document.getElementById('priority').textContent = data.priority;
+          document.getElementById('responseContent').textContent = data.response;
+          document.getElementById('result').style.display = 'block';
+        } else {
+          document.getElementById('error').textContent = data.error;
+          document.getElementById('error').style.display = 'block';
+        }
+      } catch(e) { document.getElementById('error').textContent = e.message; document.getElementById('error').style.display = 'block'; }
+      document.getElementById('loading').style.display = 'none';
+    }
+  </script>
+</body>
+</html>

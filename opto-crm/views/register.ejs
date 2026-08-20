@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Înregistrare - OptoCRM</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="auth-page">
+  <div class="auth-container">
+    <div class="auth-card">
+      <h1>👁️ OptoCRM</h1>
+      <h2>Creare cont</h2>
+      
+      <% if (error) { %>
+        <div class="alert alert-error"><%= error %></div>
+      <% } %>
+      
+      <% if (success) { %>
+        <div class="alert alert-success"><%= success %></div>
+      <% } %>
+      
+      <form action="/auth/register" method="POST">
+        <div class="form-group">
+          <label for="clinicName">Nume clinică</label>
+          <input type="text" id="clinicName" name="clinicName" required>
+        </div>
+        
+        <div class="form-group">
+          <label for="email">Email</label>
+          <input type="email" id="email" name="email" required>
+        </div>
+        
+        <div class="form-group">
+          <label for="password">Parolă</label>
+          <input type="password" id="password" name="password" required minlength="6">
+        </div>
+        
+        <button type="submit" class="btn btn-primary">Crează cont</button>
+      </form>
+      
+      <p class="auth-link">
+        Ai deja cont? <a href="/auth/login">Autentifică-te</a>
+      </p>
+    </div>
+  </div>
+</body>
+</html>

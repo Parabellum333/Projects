@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %></title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <%- include('../partials/header', { activePage: '' }) %>
+    
+    <main class="main-content home-page">
+        <div class="hero-section">
+            <h1>TikTok Ads Monitor</h1>
+            <p class="hero-subtitle">Monitorizează și analizează reclamele TikTok pentru a-ți optimiza campaniile</p>
+            
+            <div class="hero-actions">
+                <a href="/dashboard" class="btn btn-primary btn-large">
+                    📊 Vezi Dashboard
+                </a>
+                <a href="/ads" class="btn btn-secondary btn-large">
+                    🔍 Explorează Reclame
+                </a>
+            </div>
+        </div>
+
+        <div class="features-section">
+            <h2>Funcționalități Principale</h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">🔄</div>
+                    <h3>Sincronizare API</h3>
+                    <p>Conectare directă la TikTok Ads Manager API pentru date în timp real</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📈</div>
+                    <h3>Dashboard Analytics</h3>
+                    <p>Vizualizează trend-uri și performanța campaniilor tale</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🏆</div>
+                    <h3>Top Performeri</h3>
+                    <p>Identifică cele mai bune reclame după CTR, conversii și altele</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🔍</div>
+                    <h3>Analiză Competitori</h3>
+                    <p>Monitorizează strategiile de advertising ale competitorilor</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🎯</div>
+                    <h3>Filtre Avansate</h3>
+                    <p>Filtrează după țară, industrie, buget și alte criterii</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📥</div>
+                    <h3>Export CSV</h3>
+                    <p>Descarcă datele pentru analiză în Excel sau Google Sheets</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="stats-preview">
+            <h2>Ce poți monitoriza</h2>
+            <div class="stats-preview-grid">
+                <div class="stat-preview-item">
+                    <span class="stat-number">Creative</span>
+                    <span class="stat-label">Imagini și video-uri din reclame</span>
+                </div>
+                <div class="stat-preview-item">
+                    <span class="stat-number">Headline</span>
+                    <span class="stat-label">Titlurile reclamelor</span>
+                </div>
+                <div class="stat-preview-item">
+                    <span class="stat-number">CTA</span>
+                    <span class="stat-label">Call-to-action buttons</span>
+                </div>
+                <div class="stat-preview-item">
+                    <span class="stat-number">Spend</span>
+                    <span class="stat-label">Buget estimat și cheltuieli reale</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="cta-section">
+            <h2>Începe să monitorizezi reclamele TikTok acum!</h2>
+            <a href="/dashboard" class="btn btn-primary btn-large">
+                🚀 Intră în Dashboard
+            </a>
+        </div>
+    </main>
+
+    <script src="/js/app.js"></script>
+</body>
+</html>

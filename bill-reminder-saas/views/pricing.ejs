@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Prețuri - Bill Reminder</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <%- include('../partials/header') %>
+
+  <main class="container">
+    <div class="pricing-page">
+      <h1 class="page-title">Alege Planul Tău</h1>
+      
+      <% if (error) { %>
+        <div class="alert alert-error"><%= error %></div>
+      <% } %>
+
+      <div class="pricing-card featured">
+        <div class="pricing-badge">Popular</div>
+        <div class="pricing-header">
+          <h3>Plan Standard</h3>
+          <div class="price">$10<span>/lună</span></div>
+        </div>
+        <ul class="pricing-features">
+          <li>✓ Facturi nelimitate</li>
+          <li>✓ Memento-uri automate la 3, 7, 14 zile</li>
+          <li>✓ Integrare Stripe</li>
+          <li>✓ Integrare PayPal</li>
+          <li>✓ Plăți manuale</li>
+          <li>✓ Export CSV</li>
+          <li>✓ Dashboard complet</li>
+          <li>✓ Suport prin email</li>
+        </ul>
+        <a href="/auth/subscribe" class="btn btn-primary btn-block btn-lg">Abonează-te Acum</a>
+      </div>
+
+      <div class="pricing-guarantee">
+        <p>🔒 Plată securizată prin Stripe. Poți anula oricând.</p>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container">
+      <a href="/" class="logo">🛍️ TikTok Shop Research</a>
+      <ul class="nav-links">
+        <li><a href="/dashboard" class="<%= typeof currentPage !== 'undefined' && currentPage === 'dashboard' ? 'active' : '' %>">Dashboard</a></li>
+        <li><a href="/search" class="<%= typeof currentPage !== 'undefined' && currentPage === 'search' ? 'active' : '' %>">Search</a></li>
+        <li><a href="/trending" class="<%= typeof currentPage !== 'undefined' && currentPage === 'trending' ? 'active' : '' %>">Trending</a></li>
+        <li><a href="/saved" class="<%= typeof currentPage !== 'undefined' && currentPage === 'saved' ? 'active' : '' %>">Saved</a></li>
+        <li><a href="/history" class="<%= typeof currentPage !== 'undefined' && currentPage === 'history' ? 'active' : '' %>">History</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="container">
+    <h1>📊 Competitor Analysis</h1>
+    <div id="competitorAnalysis" class="analysis-container">
+      <p>Loading competitor analysis...</p>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>&copy; 2024 TikTok Shop Research. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="/js/main.js"></script>
+  <script src="/js/competitors.js"></script>
+  <script>
+    const productId = '<%= productId %>';
+  </script>
+</body>
+</html>

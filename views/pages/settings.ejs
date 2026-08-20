@@ -1,0 +1,78 @@
+<div class="settings-page">
+  <h1>Setări Aplicație</h1>
+  
+  <div class="settings-sections">
+    <div class="settings-card">
+      <h2>🏪 Informații Magazin</h2>
+      <div class="setting-item">
+        <label>Domeniu Shopify</label>
+        <p class="value"><%= shop.shop_domain %></p>
+      </div>
+      <div class="setting-item">
+        <label>Data Instalării</label>
+        <p class="value"><%= new Date(shop.created_at).toLocaleDateString('ro-RO') %></p>
+      </div>
+    </div>
+    
+    <div class="settings-card">
+      <h2>📧 Configurare Email</h2>
+      <div class="setting-item">
+        <label>SMTP Host</label>
+        <p class="value"><%= process.env.SMTP_HOST || 'Neconfigurat' %></p>
+      </div>
+      <div class="setting-item">
+        <label>SMTP Port</label>
+        <p class="value"><%= process.env.SMTP_PORT || 'Neconfigurat' %></p>
+      </div>
+      <div class="setting-item">
+        <label>Email Expeditor</label>
+        <p class="value"><%= process.env.EMAIL_FROM || 'Neconfigurat' %></p>
+      </div>
+      <small>Pentru a modifica aceste setări, editează fișierul .env</small>
+    </div>
+    
+    <div class="settings-card">
+      <h2>📱 Configurare SMS (Twilio)</h2>
+      <div class="setting-item">
+        <label>Status Twilio</label>
+        <p class="value">
+          <% if (process.env.TWILIO_ACCOUNT_SID) { %>
+            <span class="status-badge success">Configurat</span>
+          <% } else { %>
+            <span class="status-badge neutral">Neconfigurat</span>
+          <% } %>
+        </p>
+      </div>
+      <div class="setting-item">
+        <label>Număr Twilio</label>
+        <p class="value"><%= process.env.TWILIO_PHONE_NUMBER || 'Neconfigurat' %></p>
+      </div>
+      <small>Pentru a activa SMS-urile, configurează credențialele Twilio în fișierul .env</small>
+    </div>
+    
+    <div class="settings-card">
+      <h2>🔗 Webhook-uri</h2>
+      <p>Aplicația folosește următoarele webhook-uri Shopify:</p>
+      <ul class="webhook-list">
+        <li><span class="webhook-topic">carts/update</span> - Monitorizare actualizări coș</li>
+        <li><span class="webhook-topic">checkouts/create</span> - Detectare checkout început</li>
+        <li><span class="webhook-topic">orders/create</span> - Confirmare comandă finalizată</li>
+      </ul>
+      <small>Webhook-urile sunt configurate automat la instalare</small>
+    </div>
+    
+    <div class="settings-card danger-zone">
+      <h2>⚠️ Zonă Periculoasă</h2>
+      <p>Aceste acțiuni sunt ireversibile!</p>
+      <button class="btn btn-danger" onclick="confirmReset()">Resetează Toate Datele</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  function confirmReset() {
+    if (confirm('Ești sigur că vrei să resetezi toate datele? Această acțiune nu poate fi anulată!')) {
+      alert('Funcționalitate de resetare va fi implementată.');
+    }
+  }
+</script>

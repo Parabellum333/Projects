@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= video.original_title %> - Titluri Alternative</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container">
+      <a href="/" class="logo">🎯 Clickbait Replacer</a>
+      <div class="nav-links">
+        <a href="/">Home</a>
+        <a href="/submit">Submit Titlu</a>
+        <a href="/login">Admin Login</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <a href="/" class="back-link">← Înapoi</a>
+    
+    <div class="video-detail">
+      <h1><%= video.original_title || 'Video ' + video.video_id %></h1>
+      <p class="video-id">ID: <%= video.video_id %></p>
+      
+      <% if (titles && titles.length > 0) { %>
+        <h2>💡 Titluri Alternative (<%= titles.length %>)</h2>
+        
+        <div class="titles-list">
+          <% titles.forEach((title, index) => { %>
+            <div class="title-card <%= index === 0 ? 'best' : '' %>">
+              <% if (index === 0) { %>
+                <span class="best-badge">🏆 Cel mai bun</span>
+              <% } %>
+              
+              <h3><%= title.title %></h3>
+              
+              <% if (title.thumbnail) { %>
+                <img src="<%= title.thumbnail %>" alt="Thumbnail alternativ" class="alt-thumbnail">
+              <% } %>
+              
+              <div class="title-meta">
+                <span class="votes">👍 <%= title.votes %> voturi</span>
+                <span class="author">de <%= title.submitted_by %></span>
+              </div>
+              
+              <div class="title-actions">
+                <button class="btn btn-vote" onclick="voteTitle(<%= title.id %>, '<%= video.video_id %>')">
+                  👍 Votează
+                </button>
+                <button class="btn btn-report" onclick="reportTitle(<%= title.id %>, '<%= video.video_id %>')">
+                  🚩 Raportează
+                </button>
+              </div>
+            </div>
+          <% }) %>
+        </div>
+      <% } else { %>
+        <p class="no-content">Nu există titluri alternative aprobate încă.</p>
+        <a href="/submit?videoId=<%= video.video_id %>" class="btn btn-primary">Fii primul care submită!</a>
+      <% } %>
+    </div>
+  </main>
+
+  <!-- Modal raportare -->
+  <div id="reportModal" class="modal" style="display: none;">
+    <div class="modal-content">
+      <h3>Raportează Titlu</h3>
+      <form id="reportForm">
+        <input type="hidden" id="reportTitleId">
+        <input type="hidden" id="reportVideoId">
+        
+        <div class="form-group">
+          <label for="reason">Motivul raportării *</label>
+          <select id="reason" required>
+            <option value="">Selectează motivul</option>
+            <option value="spam">Spam</option>
+            <option value="inappropriate">Conținut inadecvat</option>
+            <option value="misleading">Înșelător</option>
+            <option value="other">Alt motiv</option>
+          </select>
+        </div>
+        
+        <div class="form-group">
+          <label for="reportedBy">Numele Tău (opțional)</label>
+          <input type="text" id="reportedBy" placeholder="Anonymous">
+        </div>
+        
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" onclick="closeModal()">Anulează</button>
+          <button type="submit" class="btn btn-danger">Trimite Raport</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <footer>
+    <div class="container">
+      <p>&copy; 2024 Clickbait Replacer. Toate drepturile rezervate.</p>
+    </div>
+  </footer>
+
+  <script>
+    async function voteTitle(titleId, videoId) {
+      try {
+        const response = await fetch(`/api/videos/${videoId}/vote`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ titleId })
+        });
+        
+        const data = await response.json();
+        
+        if (response.ok) {
+          alert('Mulțumim pentru vot!');
+          location.reload();
+        } else {
+          alert(data.error || 'Eroare la votare');
+        }
+      } catch (error) {
+        alert('Eroare de conexiune');
+      }
+    }
+
+    function reportTitle(titleId, videoId) {
+      document.getElementById('reportTitleId').value = titleId;
+      document.getElementById('reportVideoId').value = videoId;
+      document.getElementById('reportModal').style.display = 'flex';
+    }
+
+    function closeModal() {
+      document.getElementById('reportModal').style.display = 'none';
+    }
+
+    document.getElementById('reportForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const titleId = document.getElementById('reportTitleId').value;
+      const videoId = document.getElementById('reportVideoId').value;
+      const reason = document.getElementById('reason').value;
+      const reportedBy = document.getElementById('reportedBy').value;
+      
+      try {
+        const response = await fetch(`/api/videos/${videoId}/report`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ titleId, reason, reportedBy })
+        });
+        
+        const data = await response.json();
+        
+        if (response.ok) {
+          alert('Raport trimis. Mulțumim!');
+          closeModal();
+        } else {
+          alert(data.error || 'Eroare la trimiterea raportului');
+        }
+      } catch (error) {
+        alert('Eroare de conexiune');
+      }
+    });
+
+    // Închide modal la click outside
+    window.onclick = function(event) {
+      const modal = document.getElementById('reportModal');
+      if (event.target === modal) {
+        closeModal();
+      }
+    }
+  </script>
+</body>
+</html>

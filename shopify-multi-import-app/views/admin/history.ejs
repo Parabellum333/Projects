@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <%- include('../partials/header') %>
+
+  <main class="admin-container">
+    <div class="admin-sidebar">
+      <nav class="admin-nav">
+        <a href="/admin/dashboard" class="admin-nav-link">📊 Dashboard</a>
+        <a href="/admin/products" class="admin-nav-link">📦 Products</a>
+        <a href="/admin/history" class="admin-nav-link active">📜 History</a>
+        <a href="/admin/settings" class="admin-nav-link">⚙️ Settings</a>
+      </nav>
+    </div>
+
+    <div class="admin-content">
+      <header class="admin-header">
+        <h1>Import History</h1>
+      </header>
+
+      <!-- Filters -->
+      <div class="filters">
+        <select id="statusFilter" onchange="filterLogs()" class="filter-select">
+          <option value="">All Status</option>
+          <option value="success">Success</option>
+          <option value="failed">Failed</option>
+        </select>
+        <select id="actionFilter" onchange="filterLogs()" class="filter-select">
+          <option value="">All Actions</option>
+          <option value="scrape">Scrape</option>
+          <option value="bulk_scrape">Bulk Scrape</option>
+          <option value="publish">Publish</option>
+        </select>
+      </div>
+
+      <!-- Logs Table -->
+      <div class="dashboard-section">
+        <% if (logs && logs.length > 0) { %>
+          <table style="width: 100%; border-collapse: collapse;">
+            <thead>
+              <tr style="background: #f5f7fa; text-align: left;">
+                <th style="padding: 1rem; border-bottom: 2px solid #e0e0e0;">Date</th>
+                <th style="padding: 1rem; border-bottom: 2px solid #e0e0e0;">Action</th>
+                <th style="padding: 1rem; border-bottom: 2px solid #e0e0e0;">Product</th>
+                <th style="padding: 1rem; border-bottom: 2px solid #e0e0e0;">Status</th>
+                <th style="padding: 1rem; border-bottom: 2px solid #e0e0e0;">Message</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% logs.forEach(log => { %>
+                <tr style="border-bottom: 1px solid #e0e0e0;" data-status="<%= log.status %>" data-action="<%= log.action %>">
+                  <td style="padding: 1rem;"><%= new Date(log.created_at).toLocaleString() %></td>
+                  <td style="padding: 1rem; text-transform: capitalize;"><%= log.action.replace('_', ' ') %></td>
+                  <td style="padding: 1rem;">
+                    <%= log.product_title || 'N/A' %>
+                    <% if (log.source_platform) { %>
+                      <span class="badge badge-<%= log.source_platform %>"><%= log.source_platform %></span>
+                    <% } %>
+                  </td>
+                  <td style="padding: 1rem;">
+                    <span class="badge badge-<%= log.status %>"><%= log.status %></span>
+                  </td>
+                  <td style="padding: 1rem; color: <%= log.status === 'success' ? '#28a745' : '#dc3545' %>;">
+                    <%= log.message %>
+                  </td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        <% } else { %>
+          <div class="empty-state">
+            <p>No import history yet.</p>
+          </div>
+        <% } %>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    function filterLogs() {
+      const status = document.getElementById('statusFilter').value;
+      const action = document.getElementById('actionFilter').value;
+      const rows = document.querySelectorAll('tbody tr');
+
+      rows.forEach(row => {
+        const rowStatus = row.dataset.status;
+        const rowAction = row.dataset.action;
+        
+        const showStatus = !status || rowStatus === status;
+        const showAction = !action || rowAction === action;
+        
+        row.style.display = (showStatus && showAction) ? '' : 'none';
+      });
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+# Chrome extension specific
+*.pem  # Private key for packing
+
+# IDE
+.vscode/
+.idea/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Build artifacts
+dist/
+build/

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Login</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container">
+      <a href="/" class="logo">🎯 Clickbait Replacer</a>
+      <div class="nav-links">
+        <a href="/">Home</a>
+        <a href="/submit">Submit Titlu</a>
+        <a href="/login">Admin Login</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <div class="login-container">
+      <h1>🔐 Admin Login</h1>
+      
+      <% if (typeof error !== 'undefined' && error) { %>
+        <div class="message error"><%= error %></div>
+      <% } %>
+      
+      <form method="POST" action="/login" class="login-form">
+        <div class="form-group">
+          <label for="email">Email</label>
+          <input type="email" id="email" name="email" required 
+                 placeholder="admin@clickbait-replacer.com">
+        </div>
+        
+        <div class="form-group">
+          <label for="password">Parolă</label>
+          <input type="password" id="password" name="password" required>
+        </div>
+        
+        <button type="submit" class="btn btn-primary btn-block">Login</button>
+      </form>
+      
+      <p class="login-note">
+        <small>Credențiale default: admin@clickbait-replacer.com / admin123</small>
+      </p>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>&copy; 2024 Clickbait Replacer. Toate drepturile rezervate.</p>
+    </div>
+  </footer>
+</body>
+</html>

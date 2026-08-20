@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-brand">
+      <h1>Omnichannel Chat</h1>
+    </div>
+    <ul class="nav-links">
+      <li><a href="/">Dashboard</a></li>
+      <li><a href="/chat">Chat</a></li>
+    </ul>
+  </nav>
+
+  <main class="container">
+    <div class="chat-container">
+      <div class="chat-messages" id="chatMessages">
+        <% messages.forEach(function(msg) { %>
+          <div class="message <%= msg.sender %>">
+            <div class="message-header">
+              <span class="sender-name"><%= msg.sender === 'user' ? 'Tu' : 'Asistent' %></span>
+              <span class="message-time"><%= new Date(msg.timestamp).toLocaleTimeString() %></span>
+            </div>
+            <div class="message-content">
+              <%= msg.message %>
+            </div>
+          </div>
+        <% }); %>
+      </div>
+
+      <div class="chat-input-container">
+        <form id="chatForm" class="chat-form">
+          <input 
+            type="text" 
+            id="messageInput" 
+            class="message-input" 
+            placeholder="Scrie un mesaj..." 
+            autocomplete="off"
+          >
+          <button type="submit" class="send-button">
+            <span>Trimite</span>
+          </button>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <script src="/js/chat.js"></script>
+</body>
+</html>

@@ -1,0 +1,34 @@
+<%- include('../layout.ejs', { body: `
+<div class="page-header">
+  <h1>Lista Consultații</h1>
+  <a href="/consultations/new" class="btn btn-primary">➕ Consultație Nouă</a>
+</div>
+
+${consultations && consultations.length > 0 ? `
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Data</th>
+        <th>Pacient</th>
+        <th>Acuitate OD/OS</th>
+        <th>Diagnostic</th>
+        <th>Acțiuni</th>
+      </tr>
+    </thead>
+    <tbody>
+      ${consultations.map(c => `
+        <tr>
+          <td>${new Date(c.consultation_date).toLocaleDateString('ro-RO')}</td>
+          <td>${c.first_name} ${c.last_name}</td>
+          <td>${c.visual_acuity_od || '-'} / ${c.visual_acuity_os || '-'}</td>
+          <td>${c.diagnosis || '-'}</td>
+          <td class="actions">
+            <a href="/consultations/${c.id}" class="btn btn-sm">Vezi</a>
+            <a href="/consultations/${c.id}/print" class="btn btn-sm btn-secondary" target="_blank">Printează</a>
+          </td>
+        </tr>
+      `).join('')}
+    </tbody>
+  </table>
+` : '<p class="empty-state">Nu există consultații înregistrate.</p>'}
+` }) %>

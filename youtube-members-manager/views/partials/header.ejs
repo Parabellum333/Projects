@@ -1,0 +1,18 @@
+<header class="header">
+  <nav class="navbar">
+    <div class="logo">
+      <a href="/">YouTube Members Manager</a>
+    </div>
+    <ul class="nav-links">
+      <% if (typeof user !== 'undefined' && user) { %>
+        <li><a href="/dashboard">Dashboard</a></li>
+        <li><a href="/members">Membri</a></li>
+        <li><a href="/messages/scheduled">Mesaje</a></li>
+        <li><a href="/reports">Rapoarte</a></li>
+        <li><a href="/auth/logout" class="btn btn-secondary">Deconectare</a></li>
+      <% } else { %>
+        <li><a href="/login" class="btn btn-primary">Login</a></li>
+      <% } %>
+    </ul>
+  </nav>
+</header>

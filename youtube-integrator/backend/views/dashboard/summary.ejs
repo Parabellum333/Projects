@@ -1,0 +1,51 @@
+<div class="card">
+  <h2>🤖 AI Video Summaries</h2>
+  <p>Generate quick summaries with 5 key points from any YouTube video.</p>
+</div>
+
+<div class="card">
+  <h3>Summarize Video</h3>
+  <form id="summaryForm" style="margin-top: 1rem;">
+    <input type="text" id="videoId" placeholder="Enter YouTube Video ID" style="width: 100%; padding: 0.75rem; margin-bottom: 1rem; border: 1px solid #ddd; border-radius: 4px;" required>
+    <button type="submit" class="btn">Generate Summary</button>
+  </form>
+  <div id="results" style="margin-top: 2rem;"></div>
+</div>
+
+<script>
+document.getElementById('summaryForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const videoId = document.getElementById('videoId').value;
+  const resultsDiv = document.getElementById('results');
+  
+  resultsDiv.innerHTML = '<p>Generating summary...</p>';
+  
+  try {
+    const response = await fetch('/api/summary/summarize', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify({ videoId })
+    });
+    
+    const data = await response.json();
+    
+    if (response.ok) {
+      resultsDiv.innerHTML = `
+        <h4>Summary for: ${data.title}</h4>
+        ${data.cached ? '<p style="color: green;">✓ From cache</p>' : ''}
+        <p><strong>Summary:</strong></p>
+        <p>${data.summary}</p>
+        <p><strong>Key Points:</strong></p>
+        <ol>
+          ${data.keyPoints.map((point, i) => `<li>${point}</li>`).join('')}
+        </ol>
+      `;
+    } else {
+      resultsDiv.innerHTML = `<p style="color: red;">Error: ${data.error}</p>`;
+    }
+  } catch (error) {
+    resultsDiv.innerHTML = `<p style="color: red;">Error: ${error.message}</p>`;
+  }
+});
+</script>

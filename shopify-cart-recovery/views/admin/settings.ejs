@@ -1,0 +1,102 @@
+<div class="page-header">
+  <h1><%= title %></h1>
+  <p class="subtitle">App settings for <%= shop.shop_domain %></p>
+</div>
+
+<div class="settings-grid">
+  <div class="settings-card">
+    <h2>📧 Email Configuration</h2>
+    <p>Configure SMTP settings for sending recovery emails.</p>
+    
+    <div class="info-box">
+      <p>Email settings are configured via environment variables. Contact the app administrator to update these settings.</p>
+    </div>
+    
+    <h3>Required Environment Variables:</h3>
+    <ul class="config-list">
+      <li><code>SMTP_HOST</code> - SMTP server host (e.g., smtp.gmail.com)</li>
+      <li><code>SMTP_PORT</code> - SMTP port (e.g., 587)</li>
+      <li><code>SMTP_USER</code> - SMTP username/email</li>
+      <li><code>SMTP_PASS</code> - SMTP password or app password</li>
+      <li><code>EMAIL_FROM</code> - Sender email address</li>
+    </ul>
+  </div>
+
+  <div class="settings-card">
+    <h2>📱 SMS Configuration (Twilio)</h2>
+    <p>Configure Twilio for sending SMS recovery messages.</p>
+    
+    <div class="info-box">
+      <p>SMS settings are configured via environment variables. Get your credentials from <a href="https://twilio.com" target="_blank">Twilio</a>.</p>
+    </div>
+    
+    <h3>Required Environment Variables:</h3>
+    <ul class="config-list">
+      <li><code>TWILIO_ACCOUNT_SID</code> - Twilio Account SID</li>
+      <li><code>TWILIO_AUTH_TOKEN</code> - Twilio Auth Token</li>
+      <li><code>TWILIO_PHONE_NUMBER</code> - Twilio phone number (e.g., +1234567890)</li>
+    </ul>
+  </div>
+
+  <div class="settings-card">
+    <h2>🔗 Webhook URLs</h2>
+    <p>Configure these webhooks in your Shopify admin panel.</p>
+    
+    <% const baseUrl = 'https://' + process.env.SHOPIFY_HOST_NAME || 'your-domain.com'; %>
+    
+    <div class="webhook-config">
+      <div class="webhook-item">
+        <label>Cart Update Webhook</label>
+        <code><%= baseUrl %>/webhooks/cart/update</code>
+        <small>Format: JSON</small>
+      </div>
+      
+      <div class="webhook-item">
+        <label>Order Created Webhook</label>
+        <code><%= baseUrl %>/webhooks/orders/create</code>
+        <small>Format: JSON</small>
+      </div>
+    </div>
+    
+    <div class="info-box">
+      <p>To configure webhooks in Shopify:</p>
+      <ol>
+        <li>Go to Settings → Notifications in your Shopify admin</li>
+        <li>Scroll to "Webhooks" section</li>
+        <li>Click "Create webhook"</li>
+        <li>Select event and paste the URL above</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="settings-card">
+    <h2>📊 Recovery Schedule</h2>
+    <p>The app automatically checks for abandoned carts every hour and sends reminders based on your template settings.</p>
+    
+    <h3>Default Email Schedule:</h3>
+    <ul class="schedule-list">
+      <li><strong>First Reminder:</strong> 1 hour after abandonment</li>
+      <li><strong>Second Reminder:</strong> 24 hours after abandonment</li>
+      <li><strong>Final Reminder:</strong> 72 hours after abandonment</li>
+    </ul>
+    
+    <p>You can customize these delays in the <a href="/admin/email-templates?shop=<%= shop.shop_domain %>">Email Templates</a> section.</p>
+  </div>
+</div>
+
+<div class="settings-card danger-zone">
+  <h2>⚠️ Danger Zone</h2>
+  <p>Irreversible actions for this store connection.</p>
+  
+  <button class="btn btn-danger" onclick="disconnectStore()">Disconnect Store</button>
+  <small>This will remove the store connection but keep historical data.</small>
+</div>
+
+<script>
+function disconnectStore() {
+  if (confirm('Are you sure you want to disconnect this store? You will stop receiving cart updates and sending recovery emails.')) {
+    // Implementation for disconnecting store
+    alert('Store disconnection feature coming soon. Please contact support.');
+  }
+}
+</script>

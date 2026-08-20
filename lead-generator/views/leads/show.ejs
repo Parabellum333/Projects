@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= lead.name %> - Lead Details</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container">
+      <a href="/" class="logo">Lead Generator</a>
+      <ul class="nav-links">
+        <li><a href="/">Dashboard</a></li>
+        <li><a href="/leads">Leads</a></li>
+        <li class="dropdown">
+          <a href="#" class="dropbtn">Scanners ▾</a>
+          <div class="dropdown-content">
+            <a href="/scanners/linkedin">LinkedIn</a>
+            <a href="/scanners/twitter">X/Twitter</a>
+            <a href="/scanners/website">Website</a>
+          </div>
+        </li>
+        <li><a href="/leads/new">Add Lead</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="container">
+    <div class="lead-header">
+      <a href="/leads" class="back-link">← Back to Leads</a>
+      <h1><%= lead.name %></h1>
+      <span class="badge badge-<%= lead.status %>"><%= lead.status %></span>
+    </div>
+
+    <% if (typeof error !== 'undefined' && error) { %>
+      <div class="alert alert-error"><%= error %></div>
+    <% } %>
+
+    <div class="lead-details-grid">
+      <div class="lead-info-card">
+        <h2>Contact Information</h2>
+        <dl class="info-list">
+          <dt>Company</dt>
+          <dd><%= lead.company || 'N/A' %></dd>
+
+          <dt>Position</dt>
+          <dd><%= lead.position || 'N/A' %></dd>
+
+          <dt>Email</dt>
+          <dd><%= lead.email ? `<a href="mailto:${lead.email}">${lead.email}</a>` : 'N/A' %></dd>
+
+          <dt>Phone</dt>
+          <dd><%= lead.phone || 'N/A' %></dd>
+
+          <dt>Website</dt>
+          <dd><%= lead.website ? `<a href="${lead.website}" target="_blank">${lead.website}</a>` : 'N/A' %></dd>
+        </dl>
+      </div>
+
+      <div class="lead-info-card">
+        <h2>Social Profiles</h2>
+        <dl class="info-list">
+          <dt>LinkedIn</dt>
+          <dd>
+            <% if (lead.linkedin_url) { %>
+              <a href="<%= lead.linkedin_url %>" target="_blank">View Profile</a>
+            <% } else { %>
+              N/A
+            <% } %>
+          </dd>
+
+          <dt>Twitter/X</dt>
+          <dd>
+            <% if (lead.twitter_handle) { %>
+              <a href="https://x.com/<%= lead.twitter_handle.replace('@', '') %>" target="_blank">
+                <%= lead.twitter_handle %>
+              </a>
+            <% } else { %>
+              N/A
+            <% } %>
+          </dd>
+
+          <dt>Source</dt>
+          <dd><span class="badge badge-<%= lead.source %>"><%= lead.source %></span></dd>
+
+          <dt>Created</dt>
+          <dd><%= new Date(lead.created_at).toLocaleString() %></dd>
+
+          <dt>Last Updated</dt>
+          <dd><%= new Date(lead.updated_at).toLocaleString() %></dd>
+        </dl>
+      </div>
+    </div>
+
+    <div class="message-section">
+      <div class="message-header">
+        <h2>Personalized Message</h2>
+        <button id="regenerateBtn" class="btn btn-secondary btn-sm">Regenerate with AI</button>
+      </div>
+      
+      <div id="messageContent" class="message-content">
+        <% if (lead.message) { %>
+          <pre><%= lead.message %></pre>
+        <% } else { %>
+          <p class="no-message">No message generated yet. Click "Generate Message" to create one.</p>
+        <% } %>
+      </div>
+
+      <div class="message-actions">
+        <button id="copyBtn" class="btn btn-primary" <%= !lead.message ? 'disabled' : '' %>>Copy Message</button>
+      </div>
+    </div>
+
+    <div class="lead-actions">
+      <a href="/leads/<%= lead.id %>/edit" class="btn btn-primary">Edit Lead</a>
+      <button class="btn btn-danger delete-lead" data-lead-id="<%= lead.id %>">Delete Lead</button>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>&copy; 2024 Lead Generator. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script>
+    // Regenerate message
+    document.getElementById('regenerateBtn').addEventListener('click', async function() {
+      const leadId = '<%= lead.id %>';
+      this.disabled = true;
+      this.textContent = 'Generating...';
+      
+      try {
+        const response = await fetch(`/leads/${leadId}/regenerate-message`, {
+          method: 'POST',
+        });
+        
+        const result = await response.json();
+        if (result.success) {
+          document.getElementById('messageContent').innerHTML = `<pre>${result.message}</pre>`;
+          document.getElementById('copyBtn').disabled = false;
+        } else {
+          alert('Failed to generate message: ' + result.error);
+        }
+      } catch (error) {
+        console.error('Error regenerating message:', error);
+        alert('Failed to generate message');
+      } finally {
+        this.disabled = false;
+        this.textContent = 'Regenerate with AI';
+      }
+    });
+
+    // Copy message
+    document.getElementById('copyBtn').addEventListener('click', function() {
+      const messageElement = document.querySelector('#messageContent pre');
+      if (messageElement) {
+        navigator.clipboard.writeText(messageElement.textContent)
+          .then(() => alert('Message copied to clipboard!'))
+          .catch(err => console.error('Failed to copy:', err));
+      }
+    });
+
+    // Delete lead
+    document.querySelector('.delete-lead').addEventListener('click', async function() {
+      if (!confirm('Are you sure you want to delete this lead?')) {
+        return;
+      }
+      
+      const leadId = this.getAttribute('data-lead-id');
+      
+      try {
+        const response = await fetch(`/leads/${leadId}`, {
+          method: 'DELETE',
+        });
+        
+        const result = await response.json();
+        if (result.success) {
+          window.location.href = '/leads';
+        } else {
+          alert('Failed to delete lead');
+        }
+      } catch (error) {
+        console.error('Error deleting lead:', error);
+        alert('Failed to delete lead');
+      }
+    });
+  </script>
+</body>
+</html>

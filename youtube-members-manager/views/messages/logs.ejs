@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Istoric Mesaje - YouTube Members Manager</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <%- include('../partials/header') %>
+  
+  <main class="container">
+    <div class="page-header">
+      <h1>Istoric Mesaje Trimise</h1>
+      <a href="/messages/scheduled" class="btn btn-secondary">Înapoi la Mesaje Programate</a>
+    </div>
+
+    <% if (typeof error !== 'undefined' && error) { %>
+      <div class="alert alert-error"><%= error %></div>
+    <% } %>
+
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Membru</th>
+          <th>Tip Mesaj</th>
+          <th>Conținut</th>
+          <th>Data Trimiterii</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (logs && logs.length > 0) { %>
+          <% logs.forEach(log => { %>
+            <tr>
+              <td><%= log.member_id || 'N/A' %></td>
+              <td><%= log.message_type %></td>
+              <td><%= log.message_content.substring(0, 50) %><%= log.message_content.length > 50 ? '...' : '' %></td>
+              <td><%= new Date(log.sent_at).toLocaleString('ro-RO') %></td>
+              <td><%= log.status %></td>
+            </tr>
+          <% }) %>
+        <% } else { %>
+          <tr>
+            <td colspan="5">Nu există mesaje trimise</td>
+          </tr>
+        <% } %>
+      </tbody>
+    </table>
+  </main>
+</body>
+</html>

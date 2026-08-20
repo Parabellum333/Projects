@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Toate Recenziile - Admin</title>
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+  <style>
+    .star-rating { color: #fbbf24; }
+    .status-pending { background: #fef3c7; color: #92400e; padding: 2px 8px; border-radius: 4px; }
+    .status-approved { background: #d1fae5; color: #065f46; padding: 2px 8px; border-radius: 4px; }
+    .status-rejected { background: #fee2e2; color: #991b1b; padding: 2px 8px; border-radius: 4px; }
+  </style>
+</head>
+<body class="bg-gray-100">
+  <div class="min-h-screen">
+    <!-- Sidebar -->
+    <div class="flex">
+      <aside class="w-64 bg-white shadow-lg min-h-screen">
+        <div class="p-6">
+          <h1 class="text-xl font-bold text-blue-600">📦 Reviews App</h1>
+          <p class="text-sm text-gray-500 mt-1"><%= shop.shop_domain %></p>
+        </div>
+        <nav class="mt-4">
+          <a href="/admin/dashboard" class="block px-6 py-3 text-gray-700 hover:bg-gray-50">Dashboard</a>
+          <a href="/admin/reviews" class="block px-6 py-3 bg-blue-50 text-blue-600 font-semibold">Recenzii</a>
+          <a href="/admin/products" class="block px-6 py-3 text-gray-700 hover:bg-gray-50">Produse</a>
+          <a href="/admin/settings" class="block px-6 py-3 text-gray-700 hover:bg-gray-50">Setări</a>
+          <a href="/auth/logout" class="block px-6 py-3 text-red-600 hover:bg-red-50 mt-8">Deconectare</a>
+        </nav>
+      </aside>
+
+      <!-- Main Content -->
+      <main class="flex-1 p-8">
+        <div class="flex justify-between items-center mb-8">
+          <h2 class="text-3xl font-bold text-gray-800">Toate Recenziile</h2>
+          <div class="flex gap-2">
+            <a href="/admin/reviews?status=all" class="px-4 py-2 rounded <%= currentFilter === 'all' ? 'bg-blue-600 text-white' : 'bg-white text-gray-700' %>">Toate</a>
+            <a href="/admin/reviews?status=pending" class="px-4 py-2 rounded <%= currentFilter === 'pending' ? 'bg-blue-600 text-white' : 'bg-white text-gray-700' %>">Pending</a>
+            <a href="/admin/reviews?status=approved" class="px-4 py-2 rounded <%= currentFilter === 'approved' ? 'bg-blue-600 text-white' : 'bg-white text-gray-700' %>">Aprobate</a>
+            <a href="/admin/reviews?status=rejected" class="px-4 py-2 rounded <%= currentFilter === 'rejected' ? 'bg-blue-600 text-white' : 'bg-white text-gray-700' %>">Respinse</a>
+          </div>
+        </div>
+
+        <% if (reviews.length === 0) { %>
+          <div class="bg-white rounded-lg shadow p-12 text-center">
+            <p class="text-gray-500 text-lg">Nu există recenzii pentru acest filtru.</p>
+          </div>
+        <% } else { %>
+          <div class="bg-white rounded-lg shadow overflow-hidden">
+            <table class="min-w-full divide-y divide-gray-200">
+              <thead class="bg-gray-50">
+                <tr>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Client</th>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Produs</th>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Rating</th>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Recenzie</th>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Media</th>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Data</th>
+                  <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Acțiuni</th>
+                </tr>
+              </thead>
+              <tbody class="bg-white divide-y divide-gray-200">
+                <% reviews.forEach(review => { %>
+                  <tr>
+                    <td class="px-6 py-4">
+                      <div>
+                        <div class="font-medium text-gray-900"><%= review.customer_name || 'Anonim' %></div>
+                        <div class="text-sm text-gray-500"><%= review.customer_email %></div>
+                      </div>
+                    </td>
+                    <td class="px-6 py-4">
+                      <div class="flex items-center gap-3">
+                        <% if (review.product_image) { %>
+                          <img src="<%= review.product_image %>" alt="" class="w-12 h-12 object-cover rounded">
+                        <% } %>
+                        <span class="text-sm text-gray-900"><%= review.product_title || 'Produs șters' %></span>
+                      </div>
+                    </td>
+                    <td class="px-6 py-4">
+                      <div class="star-rating text-lg">
+                        <%= '★'.repeat(review.rating) + '☆'.repeat(5 - review.rating) %>
+                      </div>
+                    </td>
+                    <td class="px-6 py-4 max-w-xs">
+                      <% if (review.title) { %>
+                        <div class="font-medium text-gray-900 truncate"><%= review.title %></div>
+                      <% } %>
+                      <div class="text-sm text-gray-600 truncate"><%= review.body %></div>
+                    </td>
+                    <td class="px-6 py-4">
+                      <% if (review.media_urls) { %>
+                        <span class="text-sm text-blue-600"><%= review.media_urls.split(',').length %> fișiere</span>
+                      <% } else { %>
+                        <span class="text-sm text-gray-400">-</span>
+                      <% } %>
+                    </td>
+                    <td class="px-6 py-4">
+                      <span class="status-<%= review.status %>"><%= review.status %></span>
+                    </td>
+                    <td class="px-6 py-4 text-sm text-gray-500">
+                      <%= new Date(review.created_at).toLocaleDateString('ro-RO') %>
+                    </td>
+                    <td class="px-6 py-4">
+                      <div class="flex gap-2">
+                        <% if (review.status !== 'approved') { %>
+                          <button onclick="approveReview(<%= review.id %>)" class="text-green-600 hover:text-green-800 text-sm">Aprobă</button>
+                        <% } %>
+                        <% if (review.status !== 'rejected') { %>
+                          <button onclick="rejectReview(<%= review.id %>)" class="text-red-600 hover:text-red-800 text-sm">Respinge</button>
+                        <% } %>
+                        <button onclick="deleteReview(<%= review.id %>)" class="text-gray-600 hover:text-gray-800 text-sm">Șterge</button>
+                      </div>
+                    </td>
+                  </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          </div>
+        <% } %>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    async function approveReview(id) {
+      if (!confirm('Aprobi această recenzie?')) return;
+      
+      const response = await fetch(`/admin/reviews/${id}/approve`, { method: 'POST' });
+      const result = await response.json();
+      
+      if (result.success) {
+        alert('Recenzie aprobată!');
+        location.reload();
+      } else {
+        alert('Eroare: ' + result.message);
+      }
+    }
+
+    async function rejectReview(id) {
+      if (!confirm('Respingi această recenzie?')) return;
+      
+      const response = await fetch(`/admin/reviews/${id}/reject`, { method: 'POST' });
+      const result = await response.json();
+      
+      if (result.success) {
+        alert('Recenzie respinsă!');
+        location.reload();
+      } else {
+        alert('Eroare: ' + result.message);
+      }
+    }
+
+    async function deleteReview(id) {
+      if (!confirm('Ștergi definitiv această recenzie?')) return;
+      
+      const response = await fetch(`/admin/reviews/${id}`, { method: 'DELETE' });
+      const result = await response.json();
+      
+      if (result.success) {
+        alert('Recenzie ștearsă!');
+        location.reload();
+      } else {
+        alert('Eroare: ' + result.message);
+      }
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Reels Editor</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <a href="/" class="logo">🎬 Reels Editor</a>
+            <ul class="nav-links">
+                <li><a href="/">Acasă</a></li>
+                <li><a href="/dashboard">Dashboard</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="container">
+        <h1>Dashboard</h1>
+
+        <section class="stats-grid">
+            <div class="stat-card">
+                <h3>Total Proiecte</h3>
+                <p id="totalProjects">0</p>
+            </div>
+            <div class="stat-card">
+                <h3>Finalizate</h3>
+                <p id="completedProjects">0</p>
+            </div>
+            <div class="stat-card">
+                <h3>În Așteptare</h3>
+                <p id="pendingProjects">0</p>
+            </div>
+            <div class="stat-card">
+                <h3>Eșuate</h3>
+                <p id="failedProjects">0</p>
+            </div>
+        </section>
+
+        <section class="projects-section">
+            <div class="projects-header">
+                <h2>Toate Proiectele</h2>
+                <button class="btn btn-primary" onclick="window.location.href='/'">
+                    + Proiect Nou
+                </button>
+            </div>
+            
+            <div class="filters">
+                <select id="statusFilter" onchange="loadProjects()">
+                    <option value="">Toate Statusurile</option>
+                    <option value="uploaded">Încărcate</option>
+                    <option value="trimmed">Tăiate</option>
+                    <option value="subtitled">Subtitrate</option>
+                    <option value="filtered">Filtrate</option>
+                    <option value="music_added">Cu Muzică</option>
+                    <option value="completed">Finalizate</option>
+                </select>
+            </div>
+
+            <table class="projects-table">
+                <thead>
+                    <tr>
+                        <th>Titlu</th>
+                        <th>Status</th>
+                        <th>Data Creării</th>
+                        <th>Acțiuni</th>
+                    </tr>
+                </thead>
+                <tbody id="projectsTableBody">
+                    <!-- Proiectele vor fi încărcate dinamic -->
+                </tbody>
+            </table>
+        </section>
+    </main>
+
+    <script src="/js/dashboard.js"></script>
+</body>
+</html>

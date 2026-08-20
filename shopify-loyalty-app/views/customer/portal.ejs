@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %> - Loyalty App</title>
+  <link rel="stylesheet" href="/public/css/style.css">
+</head>
+<body class="customer-page">
+  <div class="portal-container">
+    <header class="portal-header">
+      <h1>Welcome, <%= customer.first_name || 'Member' %>!</h1>
+      <p>Your Points Balance</p>
+      <div class="points-balance"><%= customer.total_points %> <%= settings.currency_name || 'points' %></div>
+      <span class="tier-badge tier-<%= customer.tier %>"><%= customer.tier.charAt(0).toUpperCase() + customer.tier.slice(1) %> Member</span>
+      <p style="margin-top:1rem; font-size:0.9rem;">Lifetime: <%= customer.lifetime_points %> points</p>
+    </header>
+
+    <nav class="portal-nav" style="display:flex; gap:1rem; margin-bottom:2rem; justify-content:center;">
+      <a href="#rewards" class="btn btn-primary">Redeem Rewards</a>
+      <a href="/customer/referrals" class="btn btn-secondary">Refer Friends</a>
+      <a href="/customer/logout" class="btn btn-secondary">Sign Out</a>
+    </nav>
+
+    <section id="rewards" class="rewards-section">
+      <h2 style="text-align:center; margin-bottom:1.5rem;">Available Rewards</h2>
+      
+      <% if (availableRewards.length === 0) { %>
+        <p style="text-align:center; color:#666;">No rewards available yet.</p>
+      <% } else { %>
+        <div class="rewards-grid">
+          <% availableRewards.forEach(reward => { %>
+            <div class="reward-card">
+              <h3><%= reward.name %></h3>
+              <p style="color:#666; font-size:0.9rem; margin:0.5rem 0;"><%= reward.description || '' %></p>
+              <div class="reward-points"><%= reward.points_required %> pts</div>
+              
+              <% if (customer.total_points >= reward.points_required) { %>
+                <button class="btn btn-primary" style="width:100%;" onclick="redeemReward(<%= reward.id %>)">Redeem Now</button>
+              <% } else { %>
+                <button class="btn btn-secondary" style="width:100%;" disabled>Need <%= reward.points_required - customer.total_points %> more pts</button>
+              <% } %>
+            </div>
+          <% }) %>
+        </div>
+      <% } %>
+    </section>
+
+    <section id="history" class="history-section" style="margin-top:3rem;">
+      <h2 style="text-align:center; margin-bottom:1.5rem;">Points History</h2>
+      
+      <% if (pointsHistory.length === 0) { %>
+        <p style="text-align:center; color:#666;">No transactions yet.</p>
+      <% } else { %>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Description</th>
+              <th>Source</th>
+              <th>Points</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% pointsHistory.forEach(tx => { %>
+              <tr>
+                <td><%= new Date(tx.created_at).toLocaleDateString() %></td>
+                <td><%= tx.description || '-' %></td>
+                <td><%= tx.source %></td>
+                <td style="color:<%= tx.type === 'earn' ? '#10b981' : '#ef4444' %>;">
+                  <%= tx.type === 'earn' ? '+' : '-' %><%= tx.points %>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      <% } %>
+    </section>
+
+    <section id="active-rewards" class="active-rewards-section" style="margin-top:3rem;">
+      <h2 style="text-align:center; margin-bottom:1.5rem;">Your Active Rewards</h2>
+      
+      <% if (redeemedRewards.length === 0) { %>
+        <p style="text-align:center; color:#666;">No active rewards. Redeem some points!</p>
+      <% } else { %>
+        <div class="rewards-grid">
+          <% redeemedRewards.forEach(reward => { %>
+            <div class="reward-card">
+              <h3><%= reward.reward_name %></h3>
+              <div style="background:#f0f0f0; padding:0.75rem; border-radius:6px; margin:0.5rem 0; text-align:center;">
+                <strong style="font-size:1.2rem; color:#3b82f6;"><%= reward.code %></strong>
+              </div>
+              <p style="font-size:0.85rem; color:#666;">Expires: <%= new Date(reward.expires_at).toLocaleDateString() %></p>
+            </div>
+          <% }) %>
+        </div>
+      <% } %>
+    </section>
+  </div>
+
+  <script>
+    function redeemReward(rewardId) {
+      if (!confirm('Are you sure you want to redeem this reward?')) return;
+      
+      fetch('/customer/redeem', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ rewardId })
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (data.success) {
+          alert('Reward redeemed! Your code: ' + data.code);
+          location.reload();
+        } else {
+          alert('Error: ' + data.error);
+        }
+      })
+      .catch(err => alert('Error redeeming reward'));
+    }
+  </script>
+</body>
+</html>

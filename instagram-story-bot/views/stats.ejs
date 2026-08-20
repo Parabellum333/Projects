@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Statistics - Instagram Story Bot</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="dashboard">
+    <nav class="navbar">
+      <div class="nav-brand">📸 Instagram Story Bot</div>
+      <ul class="nav-links">
+        <li><a href="/">Dashboard</a></li>
+        <li><a href="/interactions">Interactions</a></li>
+        <li><a href="/stats" class="active">Statistics</a></li>
+        <li><a href="/settings">Settings</a></li>
+      </ul>
+    </nav>
+
+    <main class="main-content">
+      <h1>Statistics</h1>
+
+      <div class="stats-overview">
+        <h2>Overall Statistics</h2>
+        <div class="stats-grid">
+          <div class="stat-card">
+            <h3>Total Interactions</h3>
+            <p class="stat-value"><%= overallStats.totalInteractions %></p>
+          </div>
+          <div class="stat-card">
+            <h3>Story Mentions</h3>
+            <p class="stat-value"><%= overallStats.mentions %></p>
+          </div>
+          <div class="stat-card">
+            <h3>Story Replies</h3>
+            <p class="stat-value"><%= overallStats.replies %></p>
+          </div>
+          <div class="stat-card">
+            <h3>Responses Sent</h3>
+            <p class="stat-value"><%= overallStats.responsesSent %></p>
+          </div>
+          <div class="stat-card">
+            <h3>Unique Users</h3>
+            <p class="stat-value"><%= overallStats.uniqueUsers %></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="daily-stats">
+        <h2>Daily Statistics (Last 30 Days)</h2>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Total Interactions</th>
+              <th>Mentions</th>
+              <th>Replies</th>
+              <th>Responses Sent</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% dailyStats.forEach(day => { %>
+              <tr>
+                <td><%= day.date %></td>
+                <td><%= day.total_interactions %></td>
+                <td><%= day.mentions %></td>
+                <td><%= day.replies %></td>
+                <td><%= day.responses_sent %></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

@@ -1,0 +1,27 @@
+<header class="main-header">
+    <div class="header-content">
+        <a href="/dashboard" class="logo">
+            <span class="logo-icon">🎵</span>
+            <span class="logo-text">TikTok Analytics</span>
+        </a>
+        
+        <nav class="main-nav">
+            <a href="/dashboard" class="nav-link <%= typeof activePage === 'undefined' || activePage === 'dashboard' ? 'active' : '' %>">Dashboard</a>
+            <a href="/competitors" class="nav-link <%= typeof activePage !== 'undefined' && activePage === 'competitors' ? 'active' : '' %>">Competitors</a>
+        </nav>
+        
+        <div class="user-menu">
+            <% if (typeof user !== 'undefined' && user) { %>
+                <div class="user-info">
+                    <% if (user.avatarUrl) { %>
+                        <img src="<%= user.avatarUrl %>" alt="Avatar" class="user-avatar">
+                    <% } else { %>
+                        <div class="user-avatar-placeholder"><%= user.username?.charAt(0).toUpperCase() || 'U' %></div>
+                    <% } %>
+                    <span class="user-name"><%= user.displayName || user.username %></span>
+                </div>
+                <a href="/auth/logout" class="btn btn-logout">Logout</a>
+            <% } %>
+        </div>
+    </div>
+</header>

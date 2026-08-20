@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>YouTube AI Summarizer</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { width: 350px; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; padding: 1rem; background: #fff; }
+    h1 { color: #ff0000; font-size: 1.2rem; margin-bottom: 1rem; text-align: center; }
+    .feature { background: #f9f9f9; padding: 0.75rem; margin-bottom: 0.5rem; border-radius: 4px; cursor: pointer; transition: background 0.2s; }
+    .feature:hover { background: #f0f0f0; }
+    .feature-header { display: flex; justify-content: space-between; align-items: center; }
+    .feature-title { font-weight: bold; font-size: 0.9rem; }
+    .toggle { position: relative; width: 40px; height: 20px; background: #ccc; border-radius: 10px; transition: background 0.3s; }
+    .toggle.active { background: #ff0000; }
+    .toggle::after { content: ''; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; background: white; border-radius: 50%; transition: transform 0.3s; }
+    .toggle.active::after { transform: translateX(20px); }
+    .section { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid #eee; }
+    .btn { width: 100%; padding: 0.5rem; background: #ff0000; color: white; border: none; border-radius: 4px; cursor: pointer; margin-top: 0.5rem; }
+    .btn:hover { background: #cc0000; }
+    .btn:disabled { background: #ccc; cursor: not-allowed; }
+    #summaryContent { display: none; background: #f9f9f9; padding: 0.5rem; margin-top: 0.5rem; border-radius: 4px; font-size: 0.85rem; max-height: 300px; overflow-y: auto; }
+    .history-item { background: #f5f5f5; padding: 0.5rem; margin-bottom: 0.5rem; border-radius: 4px; font-size: 0.8rem; }
+    .history-item strong { color: #ff0000; }
+  </style>
+</head>
+<body>
+  <h1>🤖 YouTube AI Summarizer</h1>
+  
+  <div class="feature" onclick="toggleFeature('sidebar')">
+    <div class="feature-header">
+      <span class="feature-title">📑 Sidebar</span>
+      <div class="toggle active" id="toggle-sidebar"></div>
+    </div>
+    <div class="status">Show summary sidebar on YouTube</div>
+  </div>
+  
+  <div class="feature" onclick="toggleFeature('autoSummarize')">
+    <div class="feature-header">
+      <span class="feature-title">⚡ Auto Summarize</span>
+      <div class="toggle" id="toggle-autoSummarize"></div>
+    </div>
+    <div class="status">Automatically generate summaries</div>
+  </div>
+  
+  <div class="section">
+    <button class="btn" id="summarizeBtn" onclick="showSummary()">📝 Generate Video Summary</button>
+    <div id="summaryContent"></div>
+  </div>
+  
+  <div class="section">
+    <button class="btn" onclick="showHistory()">📜 View History</button>
+    <div id="historyContent"></div>
+  </div>
+  
+  <div class="section">
+    <button class="btn" onclick="openDashboard()">🖥️ Open Dashboard</button>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

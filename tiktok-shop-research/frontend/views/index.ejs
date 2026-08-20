@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container">
+      <a href="/" class="logo">🛍️ TikTok Shop Research</a>
+      <ul class="nav-links">
+        <li><a href="/dashboard" class="<%= typeof currentPage !== 'undefined' && currentPage === 'dashboard' ? 'active' : '' %>">Dashboard</a></li>
+        <li><a href="/search" class="<%= typeof currentPage !== 'undefined' && currentPage === 'search' ? 'active' : '' %>">Search</a></li>
+        <li><a href="/trending" class="<%= typeof currentPage !== 'undefined' && currentPage === 'trending' ? 'active' : '' %>">Trending</a></li>
+        <li><a href="/saved" class="<%= typeof currentPage !== 'undefined' && currentPage === 'saved' ? 'active' : '' %>">Saved</a></li>
+        <li><a href="/history" class="<%= typeof currentPage !== 'undefined' && currentPage === 'history' ? 'active' : '' %>">History</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="container">
+    <div class="hero">
+      <h1>TikTok Shop Product Research</h1>
+      <p>Discover trending products, analyze competitors, and find winning products for your business</p>
+      <div class="hero-buttons">
+        <a href="/search" class="btn btn-primary">Start Searching</a>
+        <a href="/trending" class="btn btn-secondary">View Trending</a>
+      </div>
+    </div>
+
+    <div class="features">
+      <div class="feature-card">
+        <div class="feature-icon">🔍</div>
+        <h3>Advanced Search</h3>
+        <p>Search products by category, country, keywords with advanced filters</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📈</div>
+        <h3>Trending Products</h3>
+        <p>Get top 100 trending products with GMV, sales, and conversion rates</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🏆</div>
+        <h3>Competitor Analysis</h3>
+        <p>Analyze competitors and market positioning for any product</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">💾</div>
+        <h3>Export Data</h3>
+        <p>Export your research data to CSV for further analysis</p>
+      </div>
+    </div>
+
+    <div class="stats-preview">
+      <h2>Platform Statistics</h2>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <span class="stat-number" id="totalProducts">-</span>
+          <span class="stat-label">Products Analyzed</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-number" id="totalSearches">-</span>
+          <span class="stat-label">Searches Today</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-number" id="avgConversion">-</span>
+          <span class="stat-label">Avg Conversion Rate</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-number" id="totalGMV">-</span>
+          <span class="stat-label">Total GMV Tracked</span>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>&copy; 2024 TikTok Shop Research. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="/js/main.js"></script>
+  <script>
+    // Load stats
+    async function loadStats() {
+      try {
+        const response = await fetch('/api/products/trending?limit=100');
+        const data = await response.json();
+        if (data.success && data.data.products) {
+          const products = data.data.products;
+          document.getElementById('totalProducts').textContent = products.length.toLocaleString();
+          
+          const totalSales = products.reduce((sum, p) => sum + (parseInt(p.sales) || 0), 0);
+          document.getElementById('totalSearches').textContent = totalSales.toLocaleString();
+          
+          const avgConv = products.reduce((sum, p) => sum + (parseFloat(p.conversion_rate) || 0), 0) / products.length;
+          document.getElementById('avgConversion').textContent = avgConv.toFixed(2) + '%';
+          
+          const totalGMV = products.reduce((sum, p) => sum + (parseFloat(p.gmv) || 0), 0);
+          document.getElementById('totalGMV').textContent = '$' + (totalGMV / 1000000).toFixed(2) + 'M';
+        }
+      } catch (error) {
+        console.error('Error loading stats:', error);
+      }
+    }
+    
+    loadStats();
+  </script>
+</body>
+</html>

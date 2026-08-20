@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>YouTube Members Manager</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <%- include('partials/header') %>
+  
+  <main class="container">
+    <div class="hero">
+      <h1>YouTube Members Manager</h1>
+      <p>Gestionează membrii canalului tău YouTube cu ușurință</p>
+      
+      <div class="features">
+        <div class="feature-card">
+          <h3>📊 Dashboard Complet</h3>
+          <p>Vezi statistici detaliate despre membrii tăi</p>
+        </div>
+        <div class="feature-card">
+          <h3>📧 Mesaje Automate</h3>
+          <p>Trimite mesaje de bun venit și programate</p>
+        </div>
+        <div class="feature-card">
+          <h3>📈 Rapoarte PDF</h3>
+          <p>Generează rapoarte lunare automate</p>
+        </div>
+        <div class="feature-card">
+          <h3>📥 Export CSV</h3>
+          <p>Exportă lista de membri în format CSV</p>
+        </div>
+      </div>
+      
+      <a href="/auth/google" class="btn btn-primary btn-large">
+        Conectează-te cu Google
+      </a>
+    </div>
+  </main>
+  
+  <footer>
+    <p>&copy; 2024 YouTube Members Manager. Toate drepturile rezervate.</p>
+  </footer>
+</body>
+</html>

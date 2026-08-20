@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %> - YouTube Integrator</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f9f9f9; }
+    .navbar { background: #ff0000; color: white; padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; }
+    .navbar h1 { font-size: 1.5rem; }
+    .navbar nav a { color: white; text-decoration: none; margin-left: 1.5rem; }
+    .navbar nav a:hover { text-decoration: underline; }
+    .container { max-width: 1200px; margin: 2rem auto; padding: 0 1rem; }
+    .btn { background: #ff0000; color: white; padding: 0.75rem 1.5rem; border: none; border-radius: 4px; cursor: pointer; text-decoration: none; display: inline-block; }
+    .btn:hover { background: #cc0000; }
+    .card { background: white; border-radius: 8px; padding: 2rem; margin-bottom: 1.5rem; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+    .feature-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; margin-top: 2rem; }
+    .feature-card { background: white; border-radius: 8px; padding: 1.5rem; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+    .feature-card h3 { color: #ff0000; margin-bottom: 0.5rem; }
+    .feature-card p { color: #666; margin-bottom: 1rem; }
+  </style>
+</head>
+<body>
+  <div class="navbar">
+    <h1>🎬 YouTube Integrator</h1>
+    <nav>
+      <a href="/">Home</a>
+      <% if (authenticated) { %>
+        <a href="/dashboard">Dashboard</a>
+        <a href="/extension">Extension</a>
+        <a href="/auth/logout">Logout</a>
+      <% } else { %>
+        <a href="/login">Login</a>
+      <% } %>
+    </nav>
+  </div>
+
+  <div class="container">
+    <%- body %>
+  </div>
+</body>
+</html>

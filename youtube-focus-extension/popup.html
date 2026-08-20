@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>YouTube Focus Mode</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      width: 280px;
+      padding: 20px;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .header h1 {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+
+    .header p {
+      font-size: 12px;
+      opacity: 0.9;
+    }
+
+    .toggle-container {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 20px 0;
+    }
+
+    .toggle-label {
+      margin-right: 10px;
+      font-size: 14px;
+    }
+
+    /* Toggle Switch */
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 60px;
+      height: 34px;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: #ccc;
+      transition: 0.4s;
+      border-radius: 34px;
+    }
+
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 26px;
+      width: 26px;
+      left: 4px;
+      bottom: 4px;
+      background-color: white;
+      transition: 0.4s;
+      border-radius: 50%;
+    }
+
+    input:checked + .slider {
+      background-color: #4CAF50;
+    }
+
+    input:checked + .slider:before {
+      transform: translateX(26px);
+    }
+
+    .status {
+      text-align: center;
+      margin-top: 15px;
+      padding: 10px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 8px;
+      font-size: 13px;
+    }
+
+    .features {
+      margin-top: 20px;
+      padding: 15px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 8px;
+    }
+
+    .features h3 {
+      font-size: 14px;
+      margin-bottom: 10px;
+    }
+
+    .features ul {
+      list-style: none;
+      font-size: 12px;
+    }
+
+    .features li {
+      padding: 5px 0;
+      opacity: 0.9;
+    }
+
+    .features li::before {
+      content: "✓ ";
+      color: #4CAF50;
+      font-weight: bold;
+    }
+
+    .footer {
+      margin-top: 15px;
+      text-align: center;
+      font-size: 11px;
+      opacity: 0.8;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>🎯 YouTube Focus Mode</h1>
+    <p>Elimină distragerile</p>
+  </div>
+
+  <div class="toggle-container">
+    <span class="toggle-label">Focus Mode:</span>
+    <label class="switch">
+      <input type="checkbox" id="focusToggle">
+      <span class="slider"></span>
+    </label>
+  </div>
+
+  <div class="status" id="statusText">
+    Status: Activ
+  </div>
+
+  <div class="features">
+    <h3>Elemente ascunse:</h3>
+    <ul>
+      <li>Videoclipuri sugerate</li>
+      <li>Comentarii</li>
+      <li>Playlist-uri laterale</li>
+      <li>Shorts din feed</li>
+    </ul>
+  </div>
+
+  <div class="footer">
+    v1.0.0 - YouTube Focus Mode
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

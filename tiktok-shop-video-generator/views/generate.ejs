@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %></title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <a href="/" class="logo">🎬 TikTok Shop Video Generator</a>
+            <ul class="nav-links">
+                <li><a href="/">Dashboard</a></li>
+                <li><a href="/generate">Generează Nou</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="container">
+        <h1>✨ Generează Videoclip Nou</h1>
+
+        <div class="form-card">
+            <form id="generate-form">
+                <div class="form-group">
+                    <label for="productUrl">Link Produs TikTok Shop *</label>
+                    <input 
+                        type="url" 
+                        id="productUrl" 
+                        name="productUrl" 
+                        placeholder="https://www.tiktok.com/shop/product/..." 
+                        required
+                    >
+                    <small>Introdu link-ul complet al produsului din TikTok Shop</small>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-large">
+                    🚀 Generează Videoclip
+                </button>
+            </form>
+
+            <div id="progress-section" class="hidden">
+                <h3>⏳ Procesare în curs...</h3>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progress-fill"></div>
+                </div>
+                <p id="progress-text">Se extrag detaliile produsului...</p>
+                
+                <div class="steps">
+                    <div class="step" id="step-1">
+                        <span class="step-icon">📦</span>
+                        <span>Extragere detalii produs</span>
+                    </div>
+                    <div class="step" id="step-2">
+                        <span class="step-icon">📝</span>
+                        <span>Generare script AI</span>
+                    </div>
+                    <div class="step" id="step-3">
+                        <span class="step-icon">🎙️</span>
+                        <span>Generare audio TTS</span>
+                    </div>
+                    <div class="step" id="step-4">
+                        <span class="step-icon">🎬</span>
+                        <span>Creare videoclip</span>
+                    </div>
+                </div>
+            </div>
+
+            <div id="result-section" class="hidden">
+                <h3>✅ Videoclip Generat cu Succes!</h3>
+                <div class="result-info">
+                    <p><strong>ID Video:</strong> <span id="result-id"></span></p>
+                    <p><strong>Status:</strong> <span id="result-status"></span></p>
+                </div>
+                <div class="result-actions">
+                    <a id="view-video-btn" href="#" class="btn btn-primary">👁️ Vezi Videoclip</a>
+                    <a href="/dashboard" class="btn btn-secondary">📊 Înapoi la Dashboard</a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="/js/generate.js"></script>
+</body>
+</html>

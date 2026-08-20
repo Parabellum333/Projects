@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SEO Evaluator Pro</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      width: 350px;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 20px;
+    }
+    
+    .header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    
+    .header h1 {
+      font-size: 20px;
+      margin-bottom: 5px;
+    }
+    
+    .header p {
+      font-size: 12px;
+      opacity: 0.9;
+    }
+    
+    .icon-container {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 15px;
+    }
+    
+    .icon {
+      font-size: 48px;
+    }
+    
+    .features {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      padding: 15px;
+      margin-bottom: 20px;
+    }
+    
+    .feature-item {
+      display: flex;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 13px;
+    }
+    
+    .feature-item:last-child {
+      margin-bottom: 0;
+    }
+    
+    .feature-icon {
+      margin-right: 10px;
+      font-size: 16px;
+    }
+    
+    .status-section {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      padding: 15px;
+      margin-bottom: 20px;
+    }
+    
+    .status-item {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-size: 12px;
+    }
+    
+    .status-indicator {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    
+    .status-active {
+      background: #4CAF50;
+    }
+    
+    .status-inactive {
+      background: #f44336;
+    }
+    
+    .btn {
+      background: white;
+      color: #667eea;
+      border: none;
+      padding: 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      width: 100%;
+      margin-bottom: 10px;
+      transition: all 0.3s ease;
+    }
+    
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+    
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.2);
+      color: white;
+    }
+    
+    .footer {
+      text-align: center;
+      font-size: 11px;
+      opacity: 0.8;
+      margin-top: 15px;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="icon-container">
+      <span class="icon">🔍</span>
+    </div>
+    <h1>SEO Evaluator Pro</h1>
+    <p>Evaluare SEO în timp real</p>
+  </div>
+  
+  <div class="features">
+    <div class="feature-item">
+      <span class="feature-icon">✓</span>
+      <span>Analiză conținut în timp real</span>
+    </div>
+    <div class="feature-item">
+      <span class="feature-icon">✓</span>
+      <span>Densitate cuvinte cheie</span>
+    </div>
+    <div class="feature-item">
+      <span class="feature-icon">✓</span>
+      <span>Scor de readabilitate</span>
+    </div>
+    <div class="feature-item">
+      <span class="feature-icon">✓</span>
+      <span>Sugestii de îmbunătățire</span>
+    </div>
+    <div class="feature-item">
+      <span class="feature-icon">✓</span>
+      <span>Istoric evaluări</span>
+    </div>
+  </div>
+  
+  <div class="status-section">
+    <div class="status-item">
+      <span>Extensie activă</span>
+      <span class="status-indicator status-active"></span>
+    </div>
+    <div class="status-item">
+      <span>Backend</span>
+      <span id="backend-status">Se verifică...</span>
+    </div>
+  </div>
+  
+  <button id="open-sidebar" class="btn">Deschide Sidebar</button>
+  <button id="analyze-page" class="btn btn-secondary">Analizează Pagina</button>
+  
+  <div class="footer">
+    v1.0.0 | SEO Evaluator Pro
+  </div>
+  
+  <script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Plată Reușită - Bill Reminder</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="payment-container">
+    <div class="payment-card success">
+      <div class="payment-icon">✅</div>
+      <h1><%= message || 'Plată Reușită!' %></h1>
+      <p>Mulțumim pentru plată. Factura a fost marcată ca plătită.</p>
+      <a href="<%= redirectUrl || '/dashboard/bills' %>" class="btn btn-primary">Înapoi la Dashboard</a>
+    </div>
+  </div>
+</body>
+</html>

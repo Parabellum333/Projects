@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Toate Videoclipurile - Admin</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="navbar navbar-admin">
+    <div class="container">
+      <a href="/admin/dashboard" class="logo">🛡️ Admin Panel</a>
+      <div class="nav-links">
+        <a href="/admin/dashboard">Dashboard</a>
+        <a href="/admin/pending">Pending</a>
+        <a href="/admin/reports">Rapoarte</a>
+        <a href="/admin/all-videos">Videos</a>
+        <a href="/" target="_blank">Site</a>
+        <form method="POST" action="/logout" style="display: inline;">
+          <button type="submit" class="btn btn-logout">Logout</button>
+        </form>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <h1>📺 Toate Videoclipurile (<%= videos.length %>)</h1>
+    
+    <% if (videos && videos.length > 0) { %>
+      <table class="video-table">
+        <thead>
+          <tr>
+            <th>ID Video</th>
+            <th>Titlu Original</th>
+            <th>Vizualizări</th>
+            <th>Titluri Alt.</th>
+            <th>Data</th>
+            <th>Acțiuni</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% videos.forEach(video => { %>
+            <tr>
+              <td><code><%= video.video_id %></code></td>
+              <td><%= video.original_title || 'N/A' %></td>
+              <td><%= video.views_count %></td>
+              <td><%= video.alt_count %></td>
+              <td><%= new Date(video.created_at).toLocaleDateString('ro-RO') %></td>
+              <td>
+                <a href="/video/<%= video.video_id %>" class="btn btn-sm" target="_blank">Vezi</a>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    <% } else { %>
+      <p class="no-content">Nu există videoclipuri.</p>
+    <% } %>
+    
+    <a href="/admin/dashboard" class="btn btn-secondary">Înapoi la Dashboard</a>
+  </main>
+</body>
+</html>

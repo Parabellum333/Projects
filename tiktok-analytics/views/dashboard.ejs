@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - TikTok Analytics</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="dashboard-page">
+    <%- include('partials/header') %>
+
+    <div class="main-content">
+        <div class="page-header">
+            <h1>📊 Dashboard</h1>
+            <button id="refreshBtn" class="btn btn-secondary">🔄 Refresh Data</button>
+        </div>
+
+        <% if (typeof error !== 'undefined' && error) { %>
+            <div class="alert alert-error"><%= error %></div>
+        <% } %>
+
+        <!-- Stats Overview -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon">👥</div>
+                <div class="stat-info">
+                    <span class="stat-label">Followers</span>
+                    <span class="stat-value"><%= stats ? stats.follower_count.toLocaleString() : 'N/A' %></span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">➡️</div>
+                <div class="stat-info">
+                    <span class="stat-label">Following</span>
+                    <span class="stat-value"><%= stats ? stats.following_count?.toLocaleString() : 'N/A' %></span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">❤️</div>
+                <div class="stat-info">
+                    <span class="stat-label">Total Likes</span>
+                    <span class="stat-value"><%= stats ? stats.likes_count?.toLocaleString() : 'N/A' %></span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">🎬</div>
+                <div class="stat-info">
+                    <span class="stat-label">Videos</span>
+                    <span class="stat-value"><%= stats ? stats.video_count?.toLocaleString() : 'N/A' %></span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">💫</div>
+                <div class="stat-info">
+                    <span class="stat-label">Engagement Rate</span>
+                    <span class="stat-value"><%= engagementRate %>%</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Follower Growth Chart -->
+        <div class="chart-section">
+            <h2>📈 Follower Growth (Last 30 Days)</h2>
+            <canvas id="followerChart"></canvas>
+        </div>
+
+        <div class="dashboard-grid">
+            <!-- Demographics -->
+            <div class="demographics-section">
+                <h2>👥 Audience Demographics</h2>
+                
+                <div class="demo-chart">
+                    <h3>Age Distribution</h3>
+                    <canvas id="ageChart"></canvas>
+                </div>
+                
+                <div class="demo-chart">
+                    <h3>Gender Distribution</h3>
+                    <canvas id="genderChart"></canvas>
+                </div>
+                
+                <div class="demo-chart">
+                    <h3>Top Countries</h3>
+                    <canvas id="countryChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Top Videos -->
+            <div class="top-videos-section">
+                <h2>🎬 Top Performing Videos</h2>
+                <div class="videos-list">
+                    <% if (topVideos && topVideos.length > 0) { %>
+                        <% topVideos.slice(0, 10).forEach((video, index) => { %>
+                            <div class="video-card">
+                                <span class="video-rank">#<%= index + 1 %></span>
+                                <div class="video-info">
+                                    <p class="video-title"><%= video.description || 'Untitled' %></p>
+                                    <div class="video-stats">
+                                        <span>👁 <%= (video.view_count || video.statistics?.play_count || 0).toLocaleString() %></span>
+                                        <span>❤️ <%= (video.like_count || video.statistics?.like_count || 0).toLocaleString() %></span>
+                                        <span>💬 <%= (video.comment_count || video.statistics?.comment_count || 0).toLocaleString() %></span>
+                                    </div>
+                                </div>
+                            </div>
+                        <% }) %>
+                    <% } else { %>
+                        <p class="no-data">No video data available. Click "Refresh Data" to fetch from TikTok.</p>
+                    <% } %>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recommendations -->
+        <div class="recommendations-section">
+            <h2>💡 Growth Recommendations</h2>
+            <ul class="recommendations-list">
+                <li>🕐 Post consistently during peak engagement hours (6-9 PM)</li>
+                <li>🎵 Use trending sounds and hashtags in your niche</li>
+                <li>💬 Engage with your audience through comments and duets</li>
+                <li>🔄 Create content that encourages shares and saves</li>
+                <li>🤝 Collaborate with other creators in your field</li>
+                <li>📊 Analyze your top-performing videos and replicate successful elements</li>
+            </ul>
+        </div>
+
+        <!-- Actions -->
+        <div class="actions-section">
+            <a href="/dashboard/export-pdf" class="btn btn-primary">📄 Export PDF Report</a>
+            <a href="/competitors" class="btn btn-secondary">🏆 Compare with Competitors</a>
+        </div>
+    </div>
+
+    <script>
+        // Follower Growth Chart
+        const followerCtx = document.getElementById('followerChart').getContext('2d');
+        const followerData = <%- JSON.stringify(dailyStats || []) %>;
+        
+        new Chart(followerCtx, {
+            type: 'line',
+            data: {
+                labels: followerData.map(d => d.date),
+                datasets: [{
+                    label: 'Followers',
+                    data: followerData.map(d => d.follower_count),
+                    borderColor: '#fe2c55',
+                    backgroundColor: 'rgba(254, 44, 85, 0.1)',
+                    fill: true,
+                    tension: 0.4
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    y: { beginAtZero: false }
+                }
+            }
+        });
+
+        // Age Chart
+        const ageCtx = document.getElementById('ageChart').getContext('2d');
+        const ageData = <%- JSON.stringify(ageDistribution || []) %>;
+        
+        new Chart(ageCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ageData.map(d => d.age_group),
+                datasets: [{
+                    data: ageData.map(d => d.percentage),
+                    backgroundColor: ['#fe2c55', '#25f4ee', '#ff0050', '#00f2ea', '#6e4cff']
+                }]
+            },
+            options: { responsive: true }
+        });
+
+        // Gender Chart
+        const genderCtx = document.getElementById('genderChart').getContext('2d');
+        const genderData = <%- JSON.stringify(genderDistribution || []) %>;
+        
+        new Chart(genderCtx, {
+            type: 'pie',
+            data: {
+                labels: genderData.map(d => d.gender.charAt(0).toUpperCase() + d.gender.slice(1)),
+                datasets: [{
+                    data: genderData.map(d => d.percentage),
+                    backgroundColor: ['#fe2c55', '#25f4ee', '#6e4cff']
+                }]
+            },
+            options: { responsive: true }
+        });
+
+        // Country Chart
+        const countryCtx = document.getElementById('countryChart').getContext('2d');
+        const countryData = <%- JSON.stringify(countryDistribution || []) %>;
+        
+        new Chart(countryCtx, {
+            type: 'bar',
+            data: {
+                labels: countryData.map(d => d.country),
+                datasets: [{
+                    label: 'Percentage',
+                    data: countryData.map(d => d.percentage),
+                    backgroundColor: '#fe2c55'
+                }]
+            },
+            options: { 
+                responsive: true,
+                indexAxis: 'y',
+                plugins: { legend: { display: false } }
+            }
+        });
+
+        // Refresh button
+        document.getElementById('refreshBtn').addEventListener('click', async () => {
+            const btn = document.getElementById('refreshBtn');
+            btn.disabled = true;
+            btn.textContent = '⏳ Refreshing...';
+            
+            try {
+                const response = await fetch('/dashboard/refresh', { method: 'POST' });
+                const result = await response.json();
+                
+                if (result.success) {
+                    alert('✅ Data refreshed successfully!');
+                    location.reload();
+                } else {
+                    alert('❌ ' + result.message);
+                }
+            } catch (error) {
+                alert('❌ Failed to refresh data: ' + error.message);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '🔄 Refresh Data';
+            }
+        });
+    </script>
+</body>
+</html>

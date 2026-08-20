@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Eroare - CV Builder</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container">
+      <a href="/" class="logo">📄 CV Builder</a>
+      <ul class="nav-links">
+        <li><a href="/">Acasă</a></li>
+        <li><a href="/auth/login">Login</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <div class="error-container">
+    <h1>⚠️ Eroare</h1>
+    <p class="error-message"><%= message || 'A apărut o eroare neașteptată' %></p>
+    <a href="/" class="btn-primary">Înapoi la Acasă</a>
+  </div>
+</body>
+</html>

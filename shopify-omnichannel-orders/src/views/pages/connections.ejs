@@ -1,0 +1,102 @@
+<div class="connections-page">
+  <h2>Platform Connections</h2>
+  <p>Connect your sales channels to sync orders automatically.</p>
+
+  <div class="connections-grid">
+    <!-- Shopify -->
+    <div class="connection-card">
+      <div class="connection-header">
+        <h3>🛍️ Shopify</h3>
+        <% const shopifyConn = connections.find(c => c.platform === 'shopify'); %>
+        <span class="connection-status <%= shopifyConn ? 'connected' : 'disconnected' %>">
+          <%= shopifyConn ? 'Connected' : 'Not Connected' %>
+        </span>
+      </div>
+      <p>Main store platform</p>
+      <% if (!shopifyConn) { %>
+        <a href="<%= authUrls.shopify %>" class="btn btn-primary">Connect Shopify</a>
+      <% } else { %>
+        <p class="connected-info">Connected since: <%= new Date(shopifyConn.connected_at).toLocaleDateString() %></p>
+      <% } %>
+    </div>
+
+    <!-- TikTok Shop -->
+    <div class="connection-card">
+      <div class="connection-header">
+        <h3>🎵 TikTok Shop</h3>
+        <% const tiktokConn = connections.find(c => c.platform === 'tiktok'); %>
+        <span class="connection-status <%= tiktokConn ? 'connected' : 'disconnected' %>">
+          <%= tiktokConn ? 'Connected' : 'Not Connected' %>
+        </span>
+      </div>
+      <p>Social commerce platform</p>
+      <% if (!tiktokConn) { %>
+        <a href="/auth/tiktok" class="btn btn-primary">Connect TikTok</a>
+      <% } else { %>
+        <p class="connected-info">Connected since: <%= new Date(tiktokConn.connected_at).toLocaleDateString() %></p>
+      <% } %>
+    </div>
+
+    <!-- Amazon -->
+    <div class="connection-card">
+      <div class="connection-header">
+        <h3>📦 Amazon</h3>
+        <% const amazonConn = connections.find(c => c.platform === 'amazon'); %>
+        <span class="connection-status <%= amazonConn ? 'connected' : 'disconnected' %>">
+          <%= amazonConn ? 'Connected' : 'Not Connected' %>
+        </span>
+      </div>
+      <p>World's largest marketplace</p>
+      <% if (!amazonConn) { %>
+        <a href="/auth/amazon" class="btn btn-primary">Connect Amazon</a>
+      <% } else { %>
+        <p class="connected-info">Connected since: <%= new Date(amazonConn.connected_at).toLocaleDateString() %></p>
+      <% } %>
+    </div>
+
+    <!-- eBay -->
+    <div class="connection-card">
+      <div class="connection-header">
+        <h3>🏷️ eBay</h3>
+        <% const ebayConn = connections.find(c => c.platform === 'ebay'); %>
+        <span class="connection-status <%= ebayConn ? 'connected' : 'disconnected' %>">
+          <%= ebayConn ? 'Connected' : 'Not Connected' %>
+        </span>
+      </div>
+      <p>Online auction & shopping</p>
+      <% if (!ebayConn) { %>
+        <a href="/auth/ebay" class="btn btn-primary">Connect eBay</a>
+      <% } else { %>
+        <p class="connected-info">Connected since: <%= new Date(ebayConn.connected_at).toLocaleDateString() %></p>
+      <% } %>
+    </div>
+
+    <!-- Etsy -->
+    <div class="connection-card">
+      <div class="connection-header">
+        <h3>🎨 Etsy</h3>
+        <% const etsyConn = connections.find(c => c.platform === 'etsy'); %>
+        <span class="connection-status <%= etsyConn ? 'connected' : 'disconnected' %>">
+          <%= etsyConn ? 'Connected' : 'Not Connected' %>
+        </span>
+      </div>
+      <p>Handmade & vintage items</p>
+      <% if (!etsyConn) { %>
+        <a href="/auth/etsy" class="btn btn-primary">Connect Etsy</a>
+      <% } else { %>
+        <p class="connected-info">Connected since: <%= new Date(etsyConn.connected_at).toLocaleDateString() %></p>
+      <% } %>
+    </div>
+  </div>
+
+  <div class="info-box">
+    <h4>ℹ️ How to Connect</h4>
+    <ol>
+      <li>Click the "Connect" button for each platform you want to sync</li>
+      <li>You'll be redirected to the platform's authorization page</li>
+      <li>Grant permissions to allow order syncing</li>
+      <li>You'll be redirected back with a success message</li>
+      <li>Once connected, orders will automatically sync to the dashboard</li>
+    </ol>
+  </div>
+</div>

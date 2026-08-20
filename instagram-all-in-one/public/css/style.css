@@ -1,0 +1,102 @@
+/* Instagram All-in-One Custom Styles */
+:root {
+  --ig-gradient: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+  --ig-primary: #405DE6;
+}
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  background-color: #f8f9fa;
+}
+
+.sidebar {
+  min-height: calc(100vh - 56px);
+}
+
+.sidebar .nav-link {
+  color: #333;
+  padding: 0.75rem 1rem;
+  border-radius: 0.5rem;
+  margin: 0.25rem 0.5rem;
+}
+
+.sidebar .nav-link:hover {
+  background-color: #e9ecef;
+}
+
+.sidebar .nav-link.active {
+  background: var(--ig-gradient);
+  color: white;
+}
+
+.sidebar .nav-link i {
+  width: 20px;
+  margin-right: 8px;
+}
+
+.card {
+  border: none;
+  border-radius: 0.75rem;
+}
+
+.btn-primary {
+  background: var(--ig-gradient);
+  border: none;
+}
+
+.btn-primary:hover {
+  opacity: 0.9;
+}
+
+.grid-preview {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+}
+
+.grid-item {
+  aspect-ratio: 1;
+  border-radius: 0.5rem;
+  overflow: hidden;
+}
+
+.grid-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.stat-card {
+  transition: transform 0.2s;
+}
+
+.stat-card:hover {
+  transform: translateY(-2px);
+}
+
+.alert {
+  border-radius: 0.5rem;
+}
+
+.table {
+  background: white;
+  border-radius: 0.5rem;
+  overflow: hidden;
+}
+
+.form-control:focus {
+  border-color: var(--ig-primary);
+  box-shadow: 0 0 0 0.2rem rgba(64, 93, 230, 0.25);
+}
+
+.navbar-brand {
+  font-weight: 600;
+}
+
+@media (max-width: 768px) {
+  .sidebar {
+    position: fixed;
+    top: 56px;
+    z-index: 1000;
+  }
+}

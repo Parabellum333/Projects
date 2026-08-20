@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="dashboard">
+    <header>
+      <h1>🤖 AI All-in-One Platform</h1>
+      <p>Selectează o funcționalitate AI pentru a începe</p>
+    </header>
+
+    <main>
+      <div class="features-grid">
+        <% features.forEach(feature => { %>
+          <a href="<%= feature.path %>" class="feature-card">
+            <div class="feature-icon"><%= feature.icon %></div>
+            <h3><%= feature.name %></h3>
+            <p>Funcționalitate <%= feature.id %></p>
+          </a>
+        <% }) %>
+      </div>
+    </main>
+
+    <footer>
+      <p>&copy; 2024 AI All-in-One Platform. Toate drepturile rezervate.</p>
+    </footer>
+  </div>
+</body>
+</html>

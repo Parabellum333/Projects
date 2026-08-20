@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %></title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <%- include('../partials/header', { activePage: 'top-ads' }) %>
+    
+    <main class="main-content">
+        <div class="page-header">
+            <h1>Top Reclame după Performanță</h1>
+        </div>
+
+        <div class="sort-options">
+            <label for="sort-by">Sortează după:</label>
+            <select id="sort-by" onchange="loadTopAds()">
+                <option value="ctr">CTR (%)</option>
+                <option value="conversions">Conversii</option>
+                <option value="clicks">Click-uri</option>
+                <option value="impressions">Impresii</option>
+                <option value="estimated_spend">Buget Estimat</option>
+            </select>
+            <label for="limit">Număr:</label>
+            <select id="limit" onchange="loadTopAds()">
+                <option value="10">10</option>
+                <option value="20">20</option>
+                <option value="50">50</option>
+                <option value="100">100</option>
+            </select>
+        </div>
+
+        <div class="ads-table-container">
+            <table class="ads-table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Creative</th>
+                        <th>Headline</th>
+                        <th>CTA</th>
+                        <th>Țară</th>
+                        <th>Spend Estimat</th>
+                        <th>Impresii</th>
+                        <th>Click-uri</th>
+                        <th>CTR (%)</th>
+                        <th>Conversii</th>
+                    </tr>
+                </thead>
+                <tbody id="top-ads-body">
+                    <tr>
+                        <td colspan="9" class="loading">Se încarcă...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="export-section">
+            <button class="btn btn-primary" onclick="exportTopAds()">
+                📥 Exportă Top Reclame în CSV
+            </button>
+        </div>
+    </main>
+
+    <script src="/js/app.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            loadTopAds();
+        });
+
+        async function loadTopAds() {
+            const sortBy = document.getElementById('sort-by').value;
+            const limit = document.getElementById('limit').value;
+            
+            try {
+                const response = await fetch(`/api/ads/top?sortBy=${sortBy}&limit=${limit}`);
+                const result = await response.json();
+                
+                if (result.success) {
+                    renderTopAds(result.data, sortBy);
+                }
+            } catch (error) {
+                console.error('Error loading top ads:', error);
+            }
+        }
+
+        function renderTopAds(ads, sortBy) {
+            const tbody = document.getElementById('top-ads-body');
+            
+            if (ads.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="9">Nu există reclame disponibile</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = ads.map((ad, index) => `
+                <tr class="${index < 3 ? 'top-row' : ''}">
+                    <td class="rank">${index + 1}${index < 3 ? ' 🏆' : ''}</td>
+                    <td>
+                        ${ad.image_url ? `<img src="${escapeHtml(ad.image_url)}" alt="Creative" class="ad-thumbnail">` : 
+                          ad.video_url ? '<span class="video-badge">🎬 Video</span>' : 
+                          '<span class="no-media">Fără media</span>'}
+                    </td>
+                    <td>${escapeHtml(ad.headline || 'N/A')}</td>
+                    <td>${escapeHtml(ad.cta || 'N/A')}</td>
+                    <td>${escapeHtml(ad.country || 'N/A')}</td>
+                    <td>${formatCurrency(ad.estimated_spend)}</td>
+                    <td>${formatNumber(ad.impressions)}</td>
+                    <td>${formatNumber(ad.clicks)}</td>
+                    <td class="highlight">${(ad.ctr * 100).toFixed(2)}%</td>
+                    <td>${ad.conversions || 0}</td>
+                </tr>
+            `).join('');
+        }
+
+        function exportTopAds() {
+            const sortBy = document.getElementById('sort-by').value;
+            const limit = document.getElementById('limit').value;
+            window.location.href = `/api/export/top-ads?sortBy=${sortBy}&limit=${limit}`;
+        }
+    </script>
+</body>
+</html>

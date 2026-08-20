@@ -1,0 +1,41 @@
+<%- include('../layout.ejs', { body: `
+<div class="page-header">
+  <h1>Pacienți</h1>
+  <a href="/patients/new" class="btn btn-primary">➕ Pacient Nou</a>
+</div>
+
+<div class="search-box">
+  <form action="/patients/search" method="GET">
+    <input type="text" name="q" placeholder="Caută după nume, telefon sau email..." value="${typeof searchQuery !== 'undefined' ? searchQuery : ''}">
+    <button type="submit" class="btn">Caută</button>
+  </form>
+</div>
+
+${typeof patients !== 'undefined' && patients.length > 0 ? `
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Nume</th>
+        <th>Telefon</th>
+        <th>Email</th>
+        <th>Data Nașterii</th>
+        <th>Acțiuni</th>
+      </tr>
+    </thead>
+    <tbody>
+      ${patients.map(p => `
+        <tr>
+          <td>${p.first_name} ${p.last_name}</td>
+          <td>${p.phone || '-'}</td>
+          <td>${p.email || '-'}</td>
+          <td>${p.date_of_birth ? new Date(p.date_of_birth).toLocaleDateString('ro-RO') : '-'}</td>
+          <td class="actions">
+            <a href="/patients/${p.id}" class="btn btn-sm">Vezi</a>
+            <a href="/patients/${p.id}/edit" class="btn btn-sm btn-secondary">Editează</a>
+          </td>
+        </tr>
+      `).join('')}
+    </tbody>
+  </table>
+` : '<p class="empty-state">Nu există pacienți înregistrați.</p>'}
+` }) %>

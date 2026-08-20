@@ -1,0 +1,337 @@
+/* Sidebar CSS Styles */
+
+#seo-evaluator-sidebar {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+}
+
+#seo-evaluator-sidebar * {
+  box-sizing: border-box;
+}
+
+#seo-evaluator-sidebar .sidebar-header {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  padding: 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+#seo-evaluator-sidebar .sidebar-header h3 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+#seo-evaluator-sidebar .close-btn {
+  background: none;
+  border: none;
+  color: white;
+  font-size: 28px;
+  cursor: pointer;
+  padding: 0;
+  line-height: 1;
+  transition: transform 0.2s ease;
+}
+
+#seo-evaluator-sidebar .close-btn:hover {
+  transform: scale(1.1);
+}
+
+#seo-evaluator-sidebar .sidebar-content {
+  padding: 20px;
+  overflow-y: auto;
+  max-height: calc(100vh - 80px);
+}
+
+#seo-evaluator-sidebar .input-section {
+  margin-bottom: 20px;
+}
+
+#seo-evaluator-sidebar .input-section label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 600;
+  color: #333;
+  font-size: 14px;
+}
+
+#seo-evaluator-sidebar .input-section input {
+  width: 100%;
+  padding: 12px;
+  border: 2px solid #e0e0e0;
+  border-radius: 8px;
+  font-size: 14px;
+  transition: border-color 0.3s ease;
+}
+
+#seo-evaluator-sidebar .input-section input:focus {
+  outline: none;
+  border-color: #667eea;
+}
+
+#seo-evaluator-sidebar .metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 15px;
+  margin-bottom: 25px;
+}
+
+#seo-evaluator-sidebar .metric-card {
+  background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+  padding: 20px 15px;
+  border-radius: 12px;
+  text-align: center;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+#seo-evaluator-sidebar .metric-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+#seo-evaluator-sidebar .metric-value {
+  font-size: 32px;
+  font-weight: bold;
+  color: #667eea;
+  line-height: 1;
+}
+
+#seo-evaluator-sidebar .metric-label {
+  font-size: 12px;
+  color: #666;
+  margin-top: 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+#seo-evaluator-sidebar h4 {
+  color: #333;
+  margin: 25px 0 15px 0;
+  font-size: 16px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+#seo-evaluator-sidebar h4::before {
+  content: '';
+  display: inline-block;
+  width: 4px;
+  height: 18px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-radius: 2px;
+}
+
+#seo-evaluator-sidebar .keyword-density-section,
+#seo-evaluator-sidebar .suggestions-section {
+  background: #f9f9f9;
+  padding: 15px;
+  border-radius: 10px;
+  margin-bottom: 15px;
+}
+
+#seo-evaluator-sidebar .suggestion-item {
+  padding: 12px;
+  margin-bottom: 10px;
+  border-radius: 8px;
+  font-size: 13px;
+  border-left: 4px solid;
+  line-height: 1.5;
+  transition: transform 0.2s ease;
+}
+
+#seo-evaluator-sidebar .suggestion-item:hover {
+  transform: translateX(4px);
+}
+
+#seo-evaluator-sidebar .suggestion-item:last-child {
+  margin-bottom: 0;
+}
+
+#seo-evaluator-sidebar .suggestion-item.warning {
+  background: #fff3cd;
+  border-color: #ffc107;
+  color: #856404;
+}
+
+#seo-evaluator-sidebar .suggestion-item.info {
+  background: #d1ecf1;
+  border-color: #17a2b8;
+  color: #0c5460;
+}
+
+#seo-evaluator-sidebar .suggestion-item.success {
+  background: #d4edda;
+  border-color: #28a745;
+  color: #155724;
+}
+
+#seo-evaluator-sidebar .btn-primary {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  border: none;
+  padding: 14px 20px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  width: 100%;
+  margin-bottom: 10px;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+}
+
+#seo-evaluator-sidebar .btn-primary:hover {
+  opacity: 0.9;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(102, 126, 234, 0.4);
+}
+
+#seo-evaluator-sidebar .btn-primary:active {
+  transform: translateY(0);
+}
+
+#seo-evaluator-sidebar .btn-secondary {
+  background: white;
+  color: #667eea;
+  border: 2px solid #667eea;
+  padding: 14px 20px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  width: 100%;
+  transition: all 0.3s ease;
+}
+
+#seo-evaluator-sidebar .btn-secondary:hover {
+  background: #667eea;
+  color: white;
+}
+
+#seo-evaluator-sidebar .btn-link {
+  background: none;
+  border: none;
+  color: #667eea;
+  cursor: pointer;
+  font-size: 14px;
+  text-decoration: underline;
+  padding: 0;
+}
+
+#seo-evaluator-sidebar .btn-link:hover {
+  color: #764ba2;
+}
+
+#seo-evaluator-sidebar .keyword-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px;
+  background: white;
+  border-radius: 6px;
+  margin-bottom: 6px;
+  font-size: 13px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+  transition: transform 0.2s ease;
+}
+
+#seo-evaluator-sidebar .keyword-item:hover {
+  transform: translateX(4px);
+}
+
+#seo-evaluator-sidebar .keyword-item:last-child {
+  margin-bottom: 0;
+}
+
+#seo-evaluator-sidebar .keyword-count {
+  font-weight: 600;
+  color: #667eea;
+}
+
+#seo-evaluator-sidebar .loading {
+  text-align: center;
+  padding: 30px 20px;
+  color: #666;
+  font-size: 14px;
+}
+
+#seo-evaluator-sidebar .loading::after {
+  content: '';
+  animation: dots 1.5s infinite;
+}
+
+@keyframes dots {
+  0%, 20% { content: '.'; }
+  40% { content: '..'; }
+  60%, 100% { content: '...'; }
+}
+
+#seo-evaluator-sidebar .empty-state {
+  text-align: center;
+  padding: 30px 20px;
+  color: #999;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+#seo-evaluator-sidebar .score-indicator {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  margin-left: 8px;
+}
+
+#seo-evaluator-sidebar .score-good {
+  background: #d4edda;
+  color: #155724;
+}
+
+#seo-evaluator-sidebar .score-medium {
+  background: #fff3cd;
+  color: #856404;
+}
+
+#seo-evaluator-sidebar .score-bad {
+  background: #f8d7da;
+  color: #721c24;
+}
+
+#seo-toggle-btn {
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    box-shadow: 0 2px 10px rgba(76, 175, 80, 0.3);
+  }
+  50% {
+    box-shadow: 0 2px 20px rgba(76, 175, 80, 0.6);
+  }
+}
+
+/* Scrollbar styling */
+#seo-evaluator-sidebar::-webkit-scrollbar {
+  width: 6px;
+}
+
+#seo-evaluator-sidebar::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 3px;
+}
+
+#seo-evaluator-sidebar::-webkit-scrollbar-thumb {
+  background: #c3cfe2;
+  border-radius: 3px;
+}
+
+#seo-evaluator-sidebar::-webkit-scrollbar-thumb:hover {
+  background: #667eea;
+}

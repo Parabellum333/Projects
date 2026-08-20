@@ -1,0 +1,39 @@
+<header class="app-header">
+  <div class="header-container">
+    <div class="logo">
+      <i class="fas fa-rocket"></i>
+      <span>Winning Products AI</span>
+    </div>
+    
+    <nav class="main-nav">
+      <a href="/dashboard" class="nav-link <%= activePage === 'dashboard' ? 'active' : '' %>">
+        <i class="fas fa-chart-line"></i> Dashboard
+      </a>
+      <a href="/products" class="nav-link <%= activePage === 'products' ? 'active' : '' %>">
+        <i class="fas fa-box"></i> Produse
+      </a>
+      <a href="/watchlist" class="nav-link <%= activePage === 'watchlist' ? 'active' : '' %>">
+        <i class="fas fa-heart"></i> Watchlist
+        <% if (typeof watchlistCount !== 'undefined' && watchlistCount > 0) { %>
+          <span class="badge"><%= watchlistCount %></span>
+        <% } %>
+      </a>
+      <a href="/trending" class="nav-link <%= activePage === 'trending' ? 'active' : '' %>">
+        <i class="fas fa-fire"></i> Trending
+      </a>
+    </nav>
+    
+    <div class="header-actions">
+      <button class="btn btn-primary" onclick="triggerAnalysis()">
+        <i class="fas fa-magic"></i> Analizează Produse
+      </button>
+      
+      <% if (typeof shop !== 'undefined' && shop) { %>
+        <div class="shop-info">
+          <i class="fas fa-store"></i>
+          <span><%= shop %></span>
+        </div>
+      <% } %>
+    </div>
+  </div>
+</header>

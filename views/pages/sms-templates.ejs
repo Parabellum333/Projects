@@ -1,0 +1,77 @@
+<div class="sms-templates-page">
+  <h1>Template-uri SMS</h1>
+  <p class="page-description">Personalizează mesajele SMS pentru recuperarea coșurilor abandonate</p>
+  
+  <% if (templates && templates.length > 0) { %>
+    <div class="templates-list">
+      <% templates.forEach(template => { %>
+        <div class="template-card">
+          <div class="template-header">
+            <h3><%= template.template_name %></h3>
+            <span class="status-badge <%= template.enabled ? 'success' : 'disabled' %>">
+              <%= template.enabled ? 'Activ' : 'Dezactivat' %>
+            </span>
+          </div>
+          
+          <div class="template-info">
+            <p><strong>Întârziere:</strong> <%= template.delay_hours %> ore</p>
+          </div>
+          
+          <div class="template-preview">
+            <h4>Preview Mesaj:</h4>
+            <div class="sms-preview">
+              <p><%- template.body %></p>
+            </div>
+            <small class="char-count">Lungime: <%= template.body.length %> caractere</small>
+          </div>
+          
+          <div class="template-actions">
+            <a href="/admin/sms-templates/<%= template.id %>/edit" class="btn btn-primary">Editează</a>
+          </div>
+        </div>
+      <% }) %>
+    </div>
+  <% } else { %>
+    <div class="empty-state">
+      <div class="empty-icon">📱</div>
+      <h3>Nu există template-uri SMS</h3>
+      <p>Template-ul implicit va fi creat automat la instalarea aplicației.</p>
+    </div>
+  <% } %>
+  
+  <div class="template-variables-info">
+    <h2>Variabile Disponibile</h2>
+    <div class="variables-grid">
+      <div class="variable-item">
+        <code>{{customer_name}}</code>
+        <p>Numele clientului</p>
+      </div>
+      <div class="variable-item">
+        <code>{{total_price}}</code>
+        <p>Prețul total al coșului</p>
+      </div>
+      <div class="variable-item">
+        <code>{{currency}}</code>
+        <p>Moneda (RON, USD, EUR, etc.)</p>
+      </div>
+      <div class="variable-item">
+        <code>{{recovery_url}}</code>
+        <p>Link direct către coșul clientului</p>
+      </div>
+      <div class="variable-item">
+        <code>{{shop_name}}</code>
+        <p>Numele magazinului</p>
+      </div>
+    </div>
+  </div>
+  
+  <div class="sms-tips">
+    <h2>Sfaturi pentru SMS</h2>
+    <ul>
+      <li>📝 Păstrează mesajul scurt și la obiect (maxim 160 de caractere pentru un SMS)</li>
+      <li>🔗 Include întotdeauna link-ul de recuperare</li>
+      <li>⏰ Trimite SMS-ul la momentul potrivit (nu prea devreme, nu prea târziu)</li>
+      <li>🎯 Folosește un ton prietenos și personalizat</li>
+    </ul>
+  </div>
+</div>

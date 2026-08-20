@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Competitors - TikTok Analytics</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="dashboard-page">
+    <%- include('partials/header') %>
+
+    <div class="main-content">
+        <div class="page-header">
+            <h1>🏆 Competitor Analysis</h1>
+        </div>
+
+        <% if (typeof error !== 'undefined' && error) { %>
+            <div class="alert alert-error"><%= error %></div>
+        <% } %>
+
+        <!-- Add Competitor Form -->
+        <div class="add-competitor-section">
+            <h2>Add Competitor to Track</h2>
+            <form id="addCompetitorForm" class="add-form">
+                <input type="text" id="competitorUsername" placeholder="Enter TikTok username (without @)" required>
+                <button type="submit" class="btn btn-primary">Add Competitor</button>
+            </form>
+        </div>
+
+        <!-- Competitors List -->
+        <div class="competitors-list">
+            <h2>Your Tracked Competitors</h2>
+            <% if (competitors && competitors.length > 0) { %>
+                <div class="competitor-grid">
+                    <% competitors.forEach(comp => { %>
+                        <div class="competitor-card" data-id="<%= comp.id %>">
+                            <div class="competitor-info">
+                                <span class="competitor-username">@<%= comp.competitor_username %></span>
+                                <span class="competitor-since">Tracking since: <%= new Date(comp.tracked_since).toLocaleDateString() %></span>
+                            </div>
+                            <button class="btn btn-danger btn-remove" data-id="<%= comp.id %>">Remove</button>
+                        </div>
+                    <% }) %>
+                </div>
+                
+                <div class="actions-section">
+                    <a href="/competitors/compare" class="btn btn-primary">📊 Compare Performance</a>
+                    <a href="/competitors/export-pdf" class="btn btn-secondary">📄 Export Comparison PDF</a>
+                </div>
+            <% } else { %>
+                <p class="no-data">No competitors tracked yet. Add a competitor above to start tracking.</p>
+            <% } %>
+        </div>
+    </div>
+
+    <script>
+        // Add competitor form
+        document.getElementById('addCompetitorForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const username = document.getElementById('competitorUsername').value.trim();
+            if (!username) return;
+            
+            try {
+                const response = await fetch('/competitors/add', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    alert('✅ Competitor added successfully!');
+                    location.reload();
+                } else {
+                    alert('❌ ' + result.message);
+                }
+            } catch (error) {
+                alert('❌ Failed to add competitor: ' + error.message);
+            }
+        });
+
+        // Remove competitor buttons
+        document.querySelectorAll('.btn-remove').forEach(btn => {
+            btn.addEventListener('click', async () => {
+                const competitorId = btn.dataset.id;
+                
+                if (!confirm('Are you sure you want to remove this competitor?')) return;
+                
+                try {
+                    const response = await fetch(`/competitors/${competitorId}`, {
+                        method: 'DELETE'
+                    });
+                    
+                    const result = await response.json();
+                    
+                    if (result.success) {
+                        alert('✅ Competitor removed successfully!');
+                        location.reload();
+                    } else {
+                        alert('❌ ' + result.message);
+                    }
+                } catch (error) {
+                    alert('❌ Failed to remove competitor: ' + error.message);
+                }
+            });
+        });
+    </script>
+</body>
+</html>

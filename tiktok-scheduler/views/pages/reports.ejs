@@ -1,0 +1,176 @@
+<h1>📄 Rapoarte</h1>
+
+<div class="reports-container">
+  <div class="report-generation-card">
+    <h2>Generează Raport Nou</h2>
+    
+    <div class="report-tabs">
+      <button class="tab-btn active" onclick="showTab('weekly')">Săptămânal</button>
+      <button class="tab-btn" onclick="showTab('monthly')">Lunar</button>
+    </div>
+    
+    <form id="weeklyForm" class="report-form">
+      <div class="form-group">
+        <label for="weeklyStart">Data de început</label>
+        <input type="date" id="weeklyStart" name="startDate" required>
+      </div>
+      
+      <div class="form-group">
+        <label for="weeklyEnd">Data de sfârșit</label>
+        <input type="date" id="weeklyEnd" name="endDate" required>
+      </div>
+      
+      <div class="form-actions">
+        <button type="button" class="btn-primary" onclick="generateReport('weekly')">Generează PDF</button>
+        <button type="button" class="btn-secondary" onclick="sendReportEmail('weekly')">Trimite pe Email</button>
+      </div>
+    </form>
+    
+    <form id="monthlyForm" class="report-form" style="display: none;">
+      <div class="form-group">
+        <label for="monthlyStart">Data de început</label>
+        <input type="date" id="monthlyStart" name="startDate" required>
+      </div>
+      
+      <div class="form-group">
+        <label for="monthlyEnd">Data de sfârșit</label>
+        <input type="date" id="monthlyEnd" name="endDate" required>
+      </div>
+      
+      <div class="form-actions">
+        <button type="button" class="btn-primary" onclick="generateReport('monthly')">Generează PDF</button>
+        <button type="button" class="btn-secondary" onclick="sendReportEmail('monthly')">Trimite pe Email</button>
+      </div>
+    </form>
+  </div>
+  
+  <div class="reports-history-card">
+    <h2>Rapoarte Generate Anterior</h2>
+    
+    <% if (reports && reports.length > 0) { %>
+      <table class="reports-table">
+        <thead>
+          <tr>
+            <th>Tip</th>
+            <th>Perioadă</th>
+            <th>Data Generării</th>
+            <th>Acțiuni</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% reports.forEach(report => { %>
+            <tr>
+              <td>
+                <span class="report-type-badge <%= report.report_type %>">
+                  <%= report.report_type === 'weekly' ? '📊 Săptămânal' : '📈 Lunar' %>
+                </span>
+              </td>
+              <td><%= new Date(report.period_start).toLocaleDateString('ro-RO') %> - <%= new Date(report.period_end).toLocaleDateString('ro-RO') %></td>
+              <td><%= new Date(report.generated_at).toLocaleString('ro-RO') %></td>
+              <td>
+                <a href="/reports/download/<%= report.id %>" class="btn-small btn-download">Descarcă PDF</a>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    <% } else { %>
+      <p class="no-data">Nu ai rapoarte generate încă.</p>
+    <% } %>
+  </div>
+</div>
+
+<script>
+function showTab(tabName) {
+  const weeklyForm = document.getElementById('weeklyForm');
+  const monthlyForm = document.getElementById('monthlyForm');
+  const tabs = document.querySelectorAll('.tab-btn');
+  
+  tabs.forEach(tab => tab.classList.remove('active'));
+  
+  if (tabName === 'weekly') {
+    weeklyForm.style.display = 'block';
+    monthlyForm.style.display = 'none';
+    tabs[0].classList.add('active');
+  } else {
+    weeklyForm.style.display = 'none';
+    monthlyForm.style.display = 'block';
+    tabs[1].classList.add('active');
+  }
+}
+
+async function generateReport(type) {
+  const formId = type === 'weekly' ? 'weeklyForm' : 'monthlyForm';
+  const form = document.getElementById(formId);
+  const startDate = form.querySelector('[name="startDate"]').value;
+  const endDate = form.querySelector('[name="endDate"]').value;
+  
+  if (!startDate || !endDate) {
+    alert('Te rog selectează ambele date');
+    return;
+  }
+  
+  try {
+    const response = await fetch(`/reports/${type}`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ startDate, endDate })
+    });
+    
+    const result = await response.json();
+    
+    if (result.success) {
+      alert('Raportul a fost generat cu succes! Poți să-l descarci din lista de mai jos.');
+      setTimeout(() => location.reload(), 1000);
+    } else {
+      alert('Eroare: ' + result.error);
+    }
+  } catch (error) {
+    alert('Eroare: ' + error.message);
+  }
+}
+
+async function sendReportEmail(type) {
+  const formId = type === 'weekly' ? 'weeklyForm' : 'monthlyForm';
+  const form = document.getElementById(formId);
+  const startDate = form.querySelector('[name="startDate"]').value;
+  const endDate = form.querySelector('[name="endDate"]').value;
+  
+  if (!startDate || !endDate) {
+    alert('Te rog selectează ambele date');
+    return;
+  }
+  
+  try {
+    const response = await fetch(`/reports/email/${type}`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ startDate, endDate })
+    });
+    
+    const result = await response.json();
+    
+    if (result.success) {
+      alert(result.message);
+    } else {
+      alert('Eroare: ' + result.error);
+    }
+  } catch (error) {
+    alert('Eroare: ' + error.message);
+  }
+}
+
+// Set default dates
+const today = new Date();
+const lastWeek = new Date(today.getTime() - 7 * 24 * 60 * 60 * 1000);
+const lastMonth = new Date(today.getTime() - 30 * 24 * 60 * 60 * 1000);
+
+document.getElementById('weeklyStart').value = lastWeek.toISOString().split('T')[0];
+document.getElementById('weeklyEnd').value = today.toISOString().split('T')[0];
+document.getElementById('monthlyStart').value = lastMonth.toISOString().split('T')[0];
+document.getElementById('monthlyEnd').value = today.toISOString().split('T')[0];
+</script>

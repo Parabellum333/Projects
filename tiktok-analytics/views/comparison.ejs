@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Competitor Comparison - TikTok Analytics</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="dashboard-page">
+    <%- include('partials/header') %>
+
+    <div class="main-content">
+        <div class="page-header">
+            <h1>📊 Competitor Comparison</h1>
+            <a href="/competitors/export-pdf" class="btn btn-primary">📄 Export PDF</a>
+        </div>
+
+        <% if (typeof error !== 'undefined' && error) { %>
+            <div class="alert alert-error"><%= error %></div>
+        <% } %>
+
+        <!-- Comparison Stats -->
+        <div class="comparison-section">
+            <h2>Metrics Overview</h2>
+            
+            <% if (userStats) { %>
+                <div class="comparison-table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Metric</th>
+                                <th>Your Account</th>
+                                <% competitorStats.forEach(comp => { %>
+                                    <th>@<%= comp.username %></th>
+                                <% }) %>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Followers</td>
+                                <td><%= userStats.follower_count?.toLocaleString() || 'N/A' %></td>
+                                <% competitorStats.forEach(comp => { %>
+                                    <td><%= comp.stats?.follower_count?.toLocaleString() || 'N/A' %></td>
+                                <% }) %>
+                            </tr>
+                            <tr>
+                                <td>Following</td>
+                                <td><%= userStats.following_count?.toLocaleString() || 'N/A' %></td>
+                                <% competitorStats.forEach(comp => { %>
+                                    <td><%= comp.stats?.following_count?.toLocaleString() || 'N/A' %></td>
+                                <% }) %>
+                            </tr>
+                            <tr>
+                                <td>Total Likes</td>
+                                <td><%= userStats.likes_count?.toLocaleString() || 'N/A' %></td>
+                                <% competitorStats.forEach(comp => { %>
+                                    <td><%= comp.stats?.likes_count?.toLocaleString() || 'N/A' %></td>
+                                <% }) %>
+                            </tr>
+                            <tr>
+                                <td>Videos</td>
+                                <td><%= userStats.video_count?.toLocaleString() || 'N/A' %></td>
+                                <% competitorStats.forEach(comp => { %>
+                                    <td><%= comp.stats?.video_count?.toLocaleString() || 'N/A' %></td>
+                                <% }) %>
+                            </tr>
+                            <tr>
+                                <td>Avg. Likes per Video</td>
+                                <td><%= Math.round((userStats.likes_count || 0) / Math.max(userStats.video_count || 1, 1)).toLocaleString() %></td>
+                                <% competitorStats.forEach(comp => { %>
+                                    <td><%= Math.round((comp.stats?.likes_count || 0) / Math.max(comp.stats?.video_count || 1, 1)).toLocaleString() %></td>
+                                <% }) %>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            <% } else { %>
+                <p class="no-data">No data available for comparison.</p>
+            <% } %>
+        </div>
+
+        <!-- Follower Comparison Chart -->
+        <div class="chart-section">
+            <h2>Follower Comparison</h2>
+            <canvas id="comparisonChart"></canvas>
+        </div>
+
+        <!-- Insights -->
+        <div class="insights-section">
+            <h2>💡 Key Insights</h2>
+            <ul class="insights-list">
+                <li>Compare your engagement rates with competitors to identify areas for improvement</li>
+                <li>Analyze top-performing content from competitors for inspiration</li>
+                <li>Identify content gaps and opportunities in your niche</li>
+                <li>Track your progress relative to industry benchmarks</li>
+                <li>Learn from competitors' successful posting strategies</li>
+            </ul>
+        </div>
+
+        <div class="actions-section">
+            <a href="/competitors" class="btn btn-secondary">← Back to Competitors</a>
+        </div>
+    </div>
+
+    <script>
+        // Comparison Chart
+        const ctx = document.getElementById('comparisonChart').getContext('2d');
+        
+        const labels = ['Your Account', <% competitorStats.forEach((comp, i) => { %>'@<%= comp.username %>'<%= i < competitorStats.length - 1 ? ',' : '' %><% }) %>];
+        const followersData = [<%= userStats?.follower_count || 0 %>, <% competitorStats.forEach((comp, i) => { %><%= comp.stats?.follower_count || 0 %><%= i < competitorStats.length - 1 ? ',' : '' %><% }) %>];
+        const likesData = [<%= userStats?.likes_count || 0 %>, <% competitorStats.forEach((comp, i) => { %><%= comp.stats?.likes_count || 0 %><%= i < competitorStats.length - 1 ? ',' : '' %><% }) %>];
+        
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [
+                    {
+                        label: 'Followers',
+                        data: followersData,
+                        backgroundColor: '#fe2c55'
+                    },
+                    {
+                        label: 'Total Likes',
+                        data: likesData,
+                        backgroundColor: '#25f4ee'
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: { beginAtZero: true }
+                }
+            }
+        });
+    </script>
+</body>
+</html>

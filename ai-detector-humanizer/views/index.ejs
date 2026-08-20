@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container">
+      <h1 class="logo">🔍 AI Detector & Humanizer</h1>
+      <ul class="nav-links">
+        <li><a href="/" class="<%= activeTab === 'detector' ? 'active' : '' %>">Detector</a></li>
+        <li><a href="/dashboard" class="<%= activeTab === 'dashboard' ? 'active' : '' %>">Dashboard</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main class="container">
+    <div class="card">
+      <h2>Detectează și Umanizează Text AI</h2>
+      <p class="subtitle">Introduceți textul pentru a analiza probabilitatea ca acesta să fie generat de AI</p>
+      
+      <textarea id="textInput" placeholder="Introduceți textul aici..." rows="10"></textarea>
+      
+      <div class="button-group">
+        <button id="analyzeBtn" class="btn btn-primary">🔍 Analizează Text</button>
+        <button id="humanizeBtn" class="btn btn-secondary">✨ Umanizează Text</button>
+        <button id="clearBtn" class="btn btn-outline">🗑️ Șterge</button>
+      </div>
+      
+      <div id="loading" class="hidden">
+        <div class="spinner"></div>
+        <p>Se procesează...</p>
+      </div>
+      
+      <div id="results" class="hidden">
+        <div class="score-container">
+          <div class="score-circle" id="scoreCircle">
+            <span id="scoreValue">0</span>%
+          </div>
+          <div class="score-info">
+            <h3>Scor AI-Slop</h3>
+            <p id="scoreDescription">-</p>
+          </div>
+        </div>
+        
+        <div class="details-grid">
+          <div class="detail-card">
+            <h4>📋 Clicșee Detectate</h4>
+            <ul id="clichesList"></ul>
+          </div>
+          <div class="detail-card">
+            <h4>🔄 Repetiții Găsite</h4>
+            <ul id="repetitionsList"></ul>
+          </div>
+        </div>
+        
+        <div id="humanizedSection" class="hidden">
+          <h3>✨ Versiune Umanizată</h3>
+          <div class="text-comparison">
+            <div class="text-box">
+              <h4>Original</h4>
+              <p id="originalText"></p>
+            </div>
+            <div class="text-box">
+              <h4>Umanizat</h4>
+              <p id="humanizedText"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div id="error" class="error-message hidden"></div>
+    </div>
+  </main>
+
+  <script>
+    const textInput = document.getElementById('textInput');
+    const analyzeBtn = document.getElementById('analyzeBtn');
+    const humanizeBtn = document.getElementById('humanizeBtn');
+    const clearBtn = document.getElementById('clearBtn');
+    const loading = document.getElementById('loading');
+    const results = document.getElementById('results');
+    const errorDiv = document.getElementById('error');
+    const scoreCircle = document.getElementById('scoreCircle');
+    const scoreValue = document.getElementById('scoreValue');
+    const scoreDescription = document.getElementById('scoreDescription');
+    const clichesList = document.getElementById('clichesList');
+    const repetitionsList = document.getElementById('repetitionsList');
+    const humanizedSection = document.getElementById('humanizedSection');
+    const originalText = document.getElementById('originalText');
+    const humanizedText = document.getElementById('humanizedText');
+
+    function showLoading() {
+      loading.classList.remove('hidden');
+      results.classList.add('hidden');
+      errorDiv.classList.add('hidden');
+    }
+
+    function hideLoading() {
+      loading.classList.add('hidden');
+    }
+
+    function showError(message) {
+      errorDiv.textContent = message;
+      errorDiv.classList.remove('hidden');
+      hideLoading();
+    }
+
+    function getScoreColor(score) {
+      if (score < 30) return '#4CAF50'; // Green - Low AI
+      if (score < 60) return '#FFC107'; // Yellow - Medium
+      return '#F44336'; // Red - High AI
+    }
+
+    function getScoreDescription(score) {
+      if (score < 30) return 'Probabilitate mică de a fi generat de AI';
+      if (score < 60) return 'Probabilitate medie - conține unele caracteristici AI';
+      return 'Probabilitate mare de a fi generat de AI';
+    }
+
+    async function analyzeText() {
+      const text = textInput.value.trim();
+      if (!text) {
+        showError('Vă rugăm să introduceți un text');
+        return;
+      }
+
+      showLoading();
+
+      try {
+        const response = await fetch('/api/analyze', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.error || 'Eroare la analiză');
+        }
+
+        // Update score
+        scoreValue.textContent = data.score;
+        scoreCircle.style.borderColor = getScoreColor(data.score);
+        scoreCircle.style.color = getScoreColor(data.score);
+        scoreDescription.textContent = getScoreDescription(data.score);
+
+        // Update cliches
+        clichesList.innerHTML = data.cliches.length > 0
+          ? data.cliches.map(c => `<li>${c}</li>`).join('')
+          : '<li>Nu s-au găsit clicșee</li>';
+
+        // Update repetitions
+        repetitionsList.innerHTML = data.repetitions.length > 0
+          ? data.repetitions.map(r => `<li>${r}</li>`).join('')
+          : '<li>Nu s-au găsit repetiții</li>';
+
+        // Hide humanized section for simple analysis
+        humanizedSection.classList.add('hidden');
+
+        results.classList.remove('hidden');
+      } catch (error) {
+        showError(error.message);
+      } finally {
+        hideLoading();
+      }
+    }
+
+    async function humanizeText() {
+      const text = textInput.value.trim();
+      if (!text) {
+        showError('Vă rugăm să introduceți un text');
+        return;
+      }
+
+      showLoading();
+
+      try {
+        const response = await fetch('/api/analyze-and-humanize', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.error || 'Eroare la procesare');
+        }
+
+        // Update score
+        scoreValue.textContent = data.score;
+        scoreCircle.style.borderColor = getScoreColor(data.score);
+        scoreCircle.style.color = getScoreColor(data.score);
+        scoreDescription.textContent = getScoreDescription(data.score);
+
+        // Update cliches
+        clichesList.innerHTML = data.cliches.length > 0
+          ? data.cliches.map(c => `<li>${c}</li>`).join('')
+          : '<li>Nu s-au găsit clicșee</li>';
+
+        // Update repetitions
+        repetitionsList.innerHTML = data.repetitions.length > 0
+          ? data.repetitions.map(r => `<li>${r}</li>`).join('')
+          : '<li>Nu s-au găsit repetiții</li>';
+
+        // Update humanized text
+        originalText.textContent = text;
+        humanizedText.textContent = data.humanized;
+        humanizedSection.classList.remove('hidden');
+
+        results.classList.remove('hidden');
+      } catch (error) {
+        showError(error.message);
+      } finally {
+        hideLoading();
+      }
+    }
+
+    analyzeBtn.addEventListener('click', analyzeText);
+    humanizeBtn.addEventListener('click', humanizeText);
+    
+    clearBtn.addEventListener('click', () => {
+      textInput.value = '';
+      results.classList.add('hidden');
+      errorDiv.classList.add('hidden');
+    });
+
+    // Keyboard shortcut (Ctrl+Enter to analyze)
+    textInput.addEventListener('keydown', (e) => {
+      if (e.ctrlKey && e.key === 'Enter') {
+        analyzeText();
+      }
+    });
+  </script>
+</body>
+</html>

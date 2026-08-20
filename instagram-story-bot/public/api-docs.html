@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Instagram Story Bot - API Documentation</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    .api-docs {
+      background: white;
+      padding: 2rem;
+      border-radius: 10px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+      max-width: 900px;
+      margin: 2rem auto;
+    }
+    .endpoint {
+      background: #f8f9fa;
+      padding: 1rem;
+      border-radius: 5px;
+      margin: 1rem 0;
+      border-left: 4px solid #667eea;
+    }
+    .method {
+      display: inline-block;
+      padding: 0.25rem 0.75rem;
+      border-radius: 3px;
+      font-weight: bold;
+      margin-right: 0.5rem;
+    }
+    .method-get { background: #48bb78; color: white; }
+    .method-post { background: #667eea; color: white; }
+    .method-put { background: #ed8936; color: white; }
+    code {
+      background: #f8f9fa;
+      padding: 0.2rem 0.5rem;
+      border-radius: 3px;
+      font-family: 'Courier New', monospace;
+    }
+    pre {
+      background: #2d3748;
+      color: #e2e8f0;
+      padding: 1rem;
+      border-radius: 5px;
+      overflow-x: auto;
+    }
+  </style>
+</head>
+<body>
+  <div class="dashboard">
+    <nav class="navbar">
+      <div class="nav-brand">📸 Instagram Story Bot</div>
+      <ul class="nav-links">
+        <li><a href="/">Dashboard</a></li>
+        <li><a href="/interactions">Interactions</a></li>
+        <li><a href="/stats">Statistics</a></li>
+        <li><a href="/settings">Settings</a></li>
+      </ul>
+    </nav>
+
+    <main class="main-content">
+      <h1>API Documentation</h1>
+      
+      <div class="api-docs">
+        <h2>Statistics Endpoints</h2>
+        
+        <div class="endpoint">
+          <span class="method method-get">GET</span>
+          <code>/api/stats</code>
+          <p>Get overall statistics</p>
+          <pre>{
+  "success": true,
+  "data": {
+    "totalInteractions": 150,
+    "mentions": 100,
+    "replies": 50,
+    "responsesSent": 120,
+    "uniqueUsers": 85
+  }
+}</pre>
+        </div>
+
+        <div class="endpoint">
+          <span class="method method-get">GET</span>
+          <code>/api/stats/daily?days=7</code>
+          <p>Get daily statistics for the last N days</p>
+        </div>
+
+        <h2>Interactions Endpoints</h2>
+
+        <div class="endpoint">
+          <span class="method method-get">GET</span>
+          <code>/api/interactions?limit=50&offset=0</code>
+          <p>Get recent interactions with pagination</p>
+        </div>
+
+        <h2>Settings Endpoints</h2>
+
+        <div class="endpoint">
+          <span class="method method-get">GET</span>
+          <code>/api/settings</code>
+          <p>Get all bot settings</p>
+        </div>
+
+        <div class="endpoint">
+          <span class="method method-put">PUT</span>
+          <code>/api/settings/:key</code>
+          <p>Update a setting</p>
+          <pre>Body: { "value": "new_value" }</pre>
+        </div>
+
+        <h2>Bot Control Endpoints</h2>
+
+        <div class="endpoint">
+          <span class="method method-post">POST</span>
+          <code>/api/bot/check</code>
+          <p>Manually trigger a check for new interactions</p>
+        </div>
+
+        <div class="endpoint">
+          <span class="method method-post">POST</span>
+          <code>/api/bot/start?interval=60000</code>
+          <p>Start auto-response polling (interval in milliseconds)</p>
+        </div>
+
+        <div class="endpoint">
+          <span class="method method-post">POST</span>
+          <code>/api/bot/stop</code>
+          <p>Stop auto-response polling</p>
+        </div>
+
+        <h2>Webhook Endpoint</h2>
+
+        <div class="endpoint">
+          <span class="method method-get">GET</span>
+          <code>/webhook?hub.mode=subscribe&hub.verify_token=TOKEN&hub.challenge=CHALLENGE</code>
+          <p>Verify webhook subscription (Facebook/Instagram)</p>
+        </div>
+
+        <div class="endpoint">
+          <span class="method method-post">POST</span>
+          <code>/webhook</code>
+          <p>Receive webhook notifications from Instagram</p>
+          <p>Subscribe to fields: <code>stories</code>, <code>messages</code></p>
+        </div>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

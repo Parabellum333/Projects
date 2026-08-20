@@ -1,0 +1,71 @@
+<div class="email-templates-page">
+  <h1>Template-uri Email</h1>
+  <p class="page-description">Personalizează cele 3 emailuri din seria de recuperare a coșurilor abandonate</p>
+  
+  <% if (templates && templates.length > 0) { %>
+    <div class="templates-list">
+      <% templates.forEach(template => { %>
+        <div class="template-card">
+          <div class="template-header">
+            <h3><%= template.template_name %></h3>
+            <span class="status-badge <%= template.enabled ? 'success' : 'disabled' %>">
+              <%= template.enabled ? 'Activ' : 'Dezactivat' %>
+            </span>
+          </div>
+          
+          <div class="template-info">
+            <p><strong>Întârziere:</strong> <%= template.delay_hours %> ore</p>
+            <p><strong>Subiect:</strong> <%= template.subject %></p>
+          </div>
+          
+          <div class="template-preview">
+            <h4>Preview Conținut:</h4>
+            <div class="template-body-preview">
+              <%- template.body.substring(0, 300) %>...
+            </div>
+          </div>
+          
+          <div class="template-actions">
+            <a href="/admin/email-templates/<%= template.id %>/edit" class="btn btn-primary">Editează</a>
+          </div>
+        </div>
+      <% }) %>
+    </div>
+  <% } else { %>
+    <div class="empty-state">
+      <div class="empty-icon">📧</div>
+      <h3>Nu există template-uri</h3>
+      <p>Template-urile implicite vor fi create automat la instalarea aplicației.</p>
+    </div>
+  <% } %>
+  
+  <div class="template-variables-info">
+    <h2>Variabile Disponibile</h2>
+    <div class="variables-grid">
+      <div class="variable-item">
+        <code>{{customer_name}}</code>
+        <p>Numele clientului</p>
+      </div>
+      <div class="variable-item">
+        <code>{{cart_items}}</code>
+        <p>Lista produselor din coș (HTML)</p>
+      </div>
+      <div class="variable-item">
+        <code>{{total_price}}</code>
+        <p>Prețul total al coșului</p>
+      </div>
+      <div class="variable-item">
+        <code>{{currency}}</code>
+        <p>Moneda (RON, USD, EUR, etc.)</p>
+      </div>
+      <div class="variable-item">
+        <code>{{recovery_url}}</code>
+        <p>Link direct către coșul clientului</p>
+      </div>
+      <div class="variable-item">
+        <code>{{shop_name}}</code>
+        <p>Numele magazinului</p>
+      </div>
+    </div>
+  </div>
+</div>

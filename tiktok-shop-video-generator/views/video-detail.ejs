@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %></title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <a href="/" class="logo">🎬 TikTok Shop Video Generator</a>
+            <ul class="nav-links">
+                <li><a href="/">Dashboard</a></li>
+                <li><a href="/generate">Generează Nou</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="container">
+        <a href="/" class="btn btn-secondary">← Înapoi la Dashboard</a>
+        
+        <h1>📹 Detalii Videoclip #<%= videoId %></h1>
+
+        <div class="video-detail-grid">
+            <div class="video-preview">
+                <video id="video-player" controls width="100%">
+                    <source src="" type="video/mp4">
+                    Browserul tău nu suportă elementul video.
+                </video>
+            </div>
+
+            <div class="video-info">
+                <div class="info-card">
+                    <h3>📦 Informații Produs</h3>
+                    <p><strong>Nume:</strong> <span id="product-name">-</span></p>
+                    <p><strong>Preț:</strong> <span id="product-price">-</span></p>
+                    <p><strong>Descriere:</strong> <span id="product-description">-</span></p>
+                    <p><strong>URL:</strong> <a id="product-url" href="#" target="_blank">Vezi produs</a></p>
+                </div>
+
+                <div class="info-card">
+                    <h3>📝 Script Generat</h3>
+                    <div id="script-content" class="script-box">
+                        <!-- Script will be loaded here -->
+                    </div>
+                </div>
+
+                <div class="info-card">
+                    <h3>ℹ️ Status</h3>
+                    <p><strong>Status:</strong> <span id="video-status" class="status-badge">-</span></p>
+                    <p><strong>Data Creării:</strong> <span id="created-at">-</span></p>
+                    <p><strong>Data Actualizării:</strong> <span id="updated-at">-</span></p>
+                </div>
+
+                <div class="action-buttons">
+                    <button onclick="downloadVideo()" class="btn btn-primary">⬇️ Descarcă MP4</button>
+                    <button onclick="deleteVideo()" class="btn btn-danger">🗑️ Șterge</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="images-section">
+            <h3>🖼️ Imagini Folosite</h3>
+            <div id="images-gallery" class="images-gallery">
+                <!-- Images will be loaded here -->
+            </div>
+        </div>
+    </main>
+
+    <script src="/js/video-detail.js"></script>
+</body>
+</html>

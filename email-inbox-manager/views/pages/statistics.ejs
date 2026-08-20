@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <%- include('../partials/header') %>
+
+  <main class="main-content">
+    <div class="container">
+      <div class="page-header">
+        <h1><%= title %></h1>
+        <p class="page-subtitle">Email analytics for the last 30 days</p>
+      </div>
+
+      <!-- Overview Stats -->
+      <div class="stats-overview">
+        <div class="stat-card stat-primary">
+          <div class="stat-value"><%= stats.total_emails || 0 %></div>
+          <div class="stat-label">Total Emails</div>
+        </div>
+        <div class="stat-card stat-urgent">
+          <div class="stat-value"><%= stats.urgent_count || 0 %></div>
+          <div class="stat-label">Urgent</div>
+        </div>
+        <div class="stat-card stat-social">
+          <div class="stat-value"><%= stats.social_count || 0 %></div>
+          <div class="stat-label">Social</div>
+        </div>
+        <div class="stat-card stat-promotions">
+          <div class="stat-value"><%= stats.promotions_count || 0 %></div>
+          <div class="stat-label">Promotions</div>
+        </div>
+        <div class="stat-card stat-spam">
+          <div class="stat-value"><%= stats.spam_count || 0 %></div>
+          <div class="stat-label">Spam</div>
+        </div>
+      </div>
+
+      <!-- Charts Grid -->
+      <div class="charts-grid">
+        <!-- Category Distribution -->
+        <div class="chart-card">
+          <h3>Email Categories</h3>
+          <canvas id="categoryChart"></canvas>
+        </div>
+
+        <!-- Urgency Distribution -->
+        <div class="chart-card">
+          <h3>Urgency Levels</h3>
+          <canvas id="urgencyChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Daily Activity Chart -->
+      <div class="chart-card full-width">
+        <h3>Daily Email Activity (Last 7 Days)</h3>
+        <canvas id="dailyChart"></canvas>
+      </div>
+
+      <!-- Insights -->
+      <div class="insights-section">
+        <h3>📊 Key Insights</h3>
+        <div class="insights-grid">
+          <% 
+            const totalEmails = stats.total_emails || 0;
+            const urgentCount = stats.urgent_count || 0;
+            const spamCount = stats.spam_count || 0;
+            
+            const urgentPercentage = totalEmails > 0 ? Math.round((urgentCount / totalEmails) * 100) : 0;
+            const spamPercentage = totalEmails > 0 ? Math.round((spamCount / totalEmails) * 100) : 0;
+          %>
+          
+          <div class="insight-card">
+            <div class="insight-icon">📈</div>
+            <div class="insight-content">
+              <h4>Email Volume</h4>
+              <p>Total of <%= totalEmails %> emails received in the last 30 days.</p>
+            </div>
+          </div>
+
+          <div class="insight-card">
+            <div class="insight-icon">⚡</div>
+            <div class="insight-content">
+              <h4>Urgent Rate</h4>
+              <p><%= urgentPercentage %>% of your emails are classified as urgent (<%= urgentCount %> emails).</p>
+            </div>
+          </div>
+
+          <div class="insight-card">
+            <div class="insight-icon">🛡️</div>
+            <div class="insight-content">
+              <h4>Spam Filtered</h4>
+              <p><%= spamPercentage %>% of emails were identified as spam (<%= spamCount %> emails).</p>
+            </div>
+          </div>
+
+          <div class="insight-card">
+            <div class="insight-icon">📱</div>
+            <div class="insight-content">
+              <h4>Social Engagement</h4>
+              <p><%= stats.social_count || 0 %> social emails requiring attention.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <%- include('../partials/footer') %>
+
+  <script>
+    // Category Chart
+    const categoryCtx = document.getElementById('categoryChart').getContext('2d');
+    new Chart(categoryCtx, {
+      type: 'doughnut',
+      data: {
+        labels: ['Urgent', 'Social', 'Promotions', 'Spam'],
+        datasets: [{
+          data: [<%= categoryData.urgent %>, <%= categoryData.social %>, <%= categoryData.promotions %>, <%= categoryData.spam %>],
+          backgroundColor: ['#ef4444', '#3b82f6', '#f59e0b', '#6b7280']
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: {
+            position: 'bottom'
+          }
+        }
+      }
+    });
+
+    // Urgency Chart
+    const urgencyCtx = document.getElementById('urgencyChart').getContext('2d');
+    new Chart(urgencyCtx, {
+      type: 'pie',
+      data: {
+        labels: ['High', 'Medium', 'Low'],
+        datasets: [{
+          data: [<%= urgencyData.high %>, <%= urgencyData.medium %>, <%= urgencyData.low %>],
+          backgroundColor: ['#dc2626', '#f59e0b', '#10b981']
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: {
+            position: 'bottom'
+          }
+        }
+      }
+    });
+
+    // Daily Chart
+    const dailyCtx = document.getElementById('dailyChart').getContext('2d');
+    new Chart(dailyCtx, {
+      type: 'bar',
+      data: {
+        labels: [<% dailyStats.forEach((stat, i) => { %>'<%= stat.date %>'<%= i < dailyStats.length - 1 ? ',' : '' %><% }) %>],
+        datasets: [
+          {
+            label: 'Total Emails',
+            data: [<% dailyStats.forEach((stat, i) => { %><%= stat.total %><%= i < dailyStats.length - 1 ? ',' : '' %><% }) %>],
+            backgroundColor: '#3b82f6'
+          },
+          {
+            label: 'Urgent',
+            data: [<% dailyStats.forEach((stat, i) => { %><%= stat.urgent %><%= i < dailyStats.length - 1 ? ',' : '' %><% }) %>],
+            backgroundColor: '#ef4444'
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        scales: {
+          y: {
+            beginAtZero: true,
+            ticks: {
+              stepSize: 1
+            }
+          }
+        },
+        plugins: {
+          legend: {
+            position: 'top'
+          }
+        }
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %></title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <%- include('../partials/header', { activePage: activePage || '' }) %>
+    
+    <main class="main-content">
+        <div class="page-header">
+            <h1><%= title %></h1>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon">📊</div>
+                <div class="stat-info">
+                    <h3>Total Reclame</h3>
+                    <p class="stat-value" id="total-ads">-</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">✅</div>
+                <div class="stat-info">
+                    <h3>Reclame Active</h3>
+                    <p class="stat-value" id="active-ads">-</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">💰</div>
+                <div class="stat-info">
+                    <h3>Buget Total</h3>
+                    <p class="stat-value" id="total-spend">-</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">👁️</div>
+                <div class="stat-info">
+                    <h3>Impresii Totale</h3>
+                    <p class="stat-value" id="total-impressions">-</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">🖱️</div>
+                <div class="stat-info">
+                    <h3>Click-uri Totale</h3>
+                    <p class="stat-value" id="total-clicks">-</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">🎯</div>
+                <div class="stat-info">
+                    <h3>Conversii Totale</h3>
+                    <p class="stat-value" id="total-conversions">-</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="dashboard-section">
+            <h2>Trend-uri Performanță (30 zile)</h2>
+            <div class="chart-container">
+                <canvas id="performance-chart"></canvas>
+            </div>
+        </div>
+
+        <div class="dashboard-section">
+            <h2>Top 5 Reclame după CTR</h2>
+            <div class="ads-table-container">
+                <table class="ads-table">
+                    <thead>
+                        <tr>
+                            <th>Headline</th>
+                            <th>CTA</th>
+                            <th>Țară</th>
+                            <th>CTR (%)</th>
+                            <th>Conversii</th>
+                            <th>Buget Estimat</th>
+                        </tr>
+                    </thead>
+                    <tbody id="top-ads-body">
+                        <tr>
+                            <td colspan="6" class="loading">Se încarcă...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="quick-actions">
+            <h2>Acțiuni Rapide</h2>
+            <div class="action-buttons">
+                <button class="btn btn-primary" onclick="syncAds()">
+                    🔄 Sincronizează Reclame
+                </button>
+                <a href="/export" class="btn btn-secondary">
+                    📥 Exportă Date
+                </a>
+                <a href="/competitors" class="btn btn-secondary">
+                    🔍 Analiză Competitori
+                </a>
+            </div>
+        </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="/js/app.js"></script>
+    <script>
+        // Load dashboard data on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            loadDashboardStats();
+            loadPerformanceTrends();
+            loadTopAds();
+        });
+
+        async function loadDashboardStats() {
+            try {
+                const response = await fetch('/api/dashboard/stats');
+                const result = await response.json();
+                
+                if (result.success) {
+                    const stats = result.data;
+                    document.getElementById('total-ads').textContent = stats.total_ads || 0;
+                    document.getElementById('active-ads').textContent = stats.active_ads || 0;
+                    document.getElementById('total-spend').textContent = formatCurrency(stats.total_spend);
+                    document.getElementById('total-impressions').textContent = formatNumber(stats.total_impressions);
+                    document.getElementById('total-clicks').textContent = formatNumber(stats.total_clicks);
+                    document.getElementById('total-conversions').textContent = stats.total_conversions || 0;
+                }
+            } catch (error) {
+                console.error('Error loading dashboard stats:', error);
+            }
+        }
+
+        async function loadPerformanceTrends() {
+            try {
+                const response = await fetch('/api/dashboard/trends?days=30');
+                const result = await response.json();
+                
+                if (result.success && result.data.length > 0) {
+                    renderPerformanceChart(result.data);
+                }
+            } catch (error) {
+                console.error('Error loading trends:', error);
+            }
+        }
+
+        async function loadTopAds() {
+            try {
+                const response = await fetch('/api/ads/top?limit=5&sortBy=ctr');
+                const result = await response.json();
+                
+                if (result.success) {
+                    renderTopAds(result.data);
+                }
+            } catch (error) {
+                console.error('Error loading top ads:', error);
+            }
+        }
+
+        function renderPerformanceChart(data) {
+            const ctx = document.getElementById('performance-chart').getContext('2d');
+            
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: data.map(d => d.date),
+                    datasets: [
+                        {
+                            label: 'Impresii',
+                            data: data.map(d => d.total_impressions),
+                            borderColor: '#00f2ea',
+                            tension: 0.4
+                        },
+                        {
+                            label: 'Click-uri',
+                            data: data.map(d => d.total_clicks),
+                            borderColor: '#ff0050',
+                            tension: 0.4
+                        },
+                        {
+                            label: 'Conversii',
+                            data: data.map(d => d.total_conversions),
+                            borderColor: '#00d084',
+                            tension: 0.4
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'top'
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+        }
+
+        function renderTopAds(ads) {
+            const tbody = document.getElementById('top-ads-body');
+            
+            if (ads.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6">Nu există reclame disponibile</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = ads.map(ad => `
+                <tr>
+                    <td>${escapeHtml(ad.headline || 'N/A')}</td>
+                    <td>${escapeHtml(ad.cta || 'N/A')}</td>
+                    <td>${escapeHtml(ad.country || 'N/A')}</td>
+                    <td>${(ad.ctr * 100).toFixed(2)}%</td>
+                    <td>${ad.conversions || 0}</td>
+                    <td>${formatCurrency(ad.estimated_spend)}</td>
+                </tr>
+            `).join('');
+        }
+
+        async function syncAds() {
+            const adAccountId = prompt('Introduceți Ad Account ID pentru sincronizare:');
+            
+            if (!adAccountId) return;
+
+            try {
+                const response = await fetch('/api/ads/sync', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ adAccountId })
+                });
+
+                const result = await response.json();
+                
+                if (result.success) {
+                    alert(`Sincronizare completă! ${result.count} reclame actualizate.`);
+                    loadDashboardStats();
+                } else {
+                    alert('Eroare la sincronizare: ' + result.error);
+                }
+            } catch (error) {
+                alert('Eroare la sincronizare: ' + error.message);
+            }
+        }
+    </script>
+</body>
+</html>

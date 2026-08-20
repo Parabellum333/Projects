@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="navbar navbar-admin">
+    <div class="container">
+      <a href="/admin/dashboard" class="logo">🛡️ Admin Panel</a>
+      <div class="nav-links">
+        <a href="/admin/dashboard">Dashboard</a>
+        <a href="/admin/pending">Pending</a>
+        <a href="/admin/reports">Rapoarte</a>
+        <a href="/admin/all-videos">Videos</a>
+        <a href="/" target="_blank">Site</a>
+        <form method="POST" action="/logout" style="display: inline;">
+          <button type="submit" class="btn btn-logout">Logout</button>
+        </form>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <h1>📊 Dashboard</h1>
+    
+    <div class="stats-grid">
+      <div class="stat-card">
+        <h3>📺 Total Videos</h3>
+        <p class="stat-number"><%= stats.totalVideos %></p>
+      </div>
+      
+      <div class="stat-card highlight">
+        <h3>⏳ Pending Titles</h3>
+        <p class="stat-number"><%= stats.pendingTitles %></p>
+        <a href="/admin/pending" class="btn btn-sm">Vezi</a>
+      </div>
+      
+      <div class="stat-card warning">
+        <h3>🚩 Rapoarte</h3>
+        <p class="stat-number"><%= stats.reports %></p>
+        <a href="/admin/reports" class="btn btn-sm">Vezi</a>
+      </div>
+    </div>
+    
+    <div class="quick-actions">
+      <h2>Acțiuni Rapide</h2>
+      <div class="action-buttons">
+        <a href="/admin/pending" class="btn btn-primary">Aprobă Titluri</a>
+        <a href="/admin/reports" class="btn btn-danger">Gestionează Rapoarte</a>
+        <a href="/admin/all-videos" class="btn btn-secondary">Toate Videoclipurile</a>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

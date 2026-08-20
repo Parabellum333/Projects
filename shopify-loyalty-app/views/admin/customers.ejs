@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %> - Loyalty App</title>
+  <link rel="stylesheet" href="/public/css/style.css">
+</head>
+<body class="admin-page">
+  <div class="admin-layout">
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <h2>🎁 Loyalty App</h2>
+        <p class="shop-name"><%= shop.shop_domain %></p>
+      </div>
+      <nav class="sidebar-nav">
+        <a href="/admin/dashboard" class="nav-item">📊 Dashboard</a>
+        <a href="/admin/settings" class="nav-item">⚙️ Settings</a>
+        <a href="/admin/widget" class="nav-item">🎨 Widget</a>
+        <a href="/admin/customers" class="nav-item active">👥 Customers</a>
+        <a href="/admin/rewards" class="nav-item">🎁 Rewards</a>
+        <a href="/auth/logout" class="nav-item logout">🚪 Logout</a>
+      </nav>
+    </aside>
+
+    <main class="admin-content">
+      <header class="content-header">
+        <h1><%= title %> (<%= totalCustomers || customers.length %>)</h1>
+      </header>
+
+      <form action="/admin/customers/search" method="GET" style="margin-bottom:1.5rem;">
+        <div style="display:flex; gap:0.5rem;">
+          <input type="text" name="q" placeholder="Search by email or name..." value="<%= searchQuery || '' %>" style="flex:1; padding:0.75rem; border:2px solid #e5e7eb; border-radius:8px;">
+          <button type="submit" class="btn btn-primary">Search</button>
+          <% if (searchQuery) { %>
+            <a href="/admin/customers" class="btn btn-secondary">Clear</a>
+          <% } %>
+        </div>
+      </form>
+
+      <% if (customers.length === 0) { %>
+        <p>No customers found.</p>
+      <% } else { %>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Customer</th>
+              <th>Email</th>
+              <th>Tier</th>
+              <th>Total Points</th>
+              <th>Lifetime Points</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% customers.forEach(customer => { %>
+              <tr>
+                <td><%= customer.first_name || '' %> <%= customer.last_name || '' %></td>
+                <td><%= customer.email %></td>
+                <td><span class="tier-badge tier-<%= customer.tier %>"><%= customer.tier %></span></td>
+                <td><strong><%= customer.total_points %></strong></td>
+                <td><%= customer.lifetime_points %></td>
+                <td>
+                  <a href="/admin/customers/<%= customer.id %>" class="btn btn-secondary" style="padding:0.25rem 0.75rem; font-size:0.85rem;">View Details</a>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+
+        <% if (totalPages > 1) { %>
+          <div style="display:flex; justify-content:center; gap:0.5rem; margin-top:1.5rem;">
+            <% for (let i = 1; i <= totalPages; i++) { %>
+              <a href="/admin/customers?page=<%= i %><%= searchQuery ? '&q='+searchQuery : '' %>" 
+                 class="btn <%= currentPage === i ? 'btn-primary' : 'btn-secondary' %>" 
+                 style="padding:0.5rem 1rem;"><%= i %></a>
+            <% } %>
+          </div>
+        <% } %>
+      <% } %>
+    </main>
+  </div>
+</body>
+</html>

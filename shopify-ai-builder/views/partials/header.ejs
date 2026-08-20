@@ -1,0 +1,17 @@
+<header class="header">
+  <div class="container header-content">
+    <a href="/" class="logo">
+      <span class="logo-icon">🚀</span>
+      <span class="logo-text">AI Store Builder</span>
+    </a>
+    
+    <nav class="nav">
+      <% if (typeof isAuthenticated !== 'undefined' && isAuthenticated) { %>
+        <a href="/dashboard" class="nav-link">Dashboard</a>
+        <a href="/dashboard/products" class="nav-link">Products</a>
+        <a href="/dashboard/settings" class="nav-link">Settings</a>
+        <a href="/auth/logout" class="btn btn-outline">Logout</a>
+      <% } %>
+    </nav>
+  </div>
+</header>

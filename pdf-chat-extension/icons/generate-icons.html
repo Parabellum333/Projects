@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Generate Icons</title>
+</head>
+<body>
+    <h1>Generare iconițe PNG</h1>
+    <p>Deschide consola (F12) pentru a vedea statusul...</p>
+    <script>
+        function createIcon(size, fontSize) {
+            const canvas = document.createElement('canvas');
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext('2d');
+            
+            // Background gradient
+            const gradient = ctx.createLinearGradient(0, 0, size, size);
+            gradient.addColorStop(0, '#667eea');
+            gradient.addColorStop(1, '#764ba2');
+            ctx.fillStyle = gradient;
+            
+            // Rounded rectangle
+            const radius = size * 0.1875;
+            ctx.beginPath();
+            ctx.roundRect(0, 0, size, size, radius);
+            ctx.fill();
+            
+            // Text
+            ctx.fillStyle = 'white';
+            ctx.font = `bold ${fontSize}px Arial`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('PDF', size/2, size/2 + fontSize*0.1);
+            
+            return canvas.toDataURL('image/png');
+        }
+        
+        function download(dataUrl, filename) {
+            const a = document.createElement('a');
+            a.href = dataUrl;
+            a.download = filename;
+            a.click();
+        }
+        
+        // Generate and download icons
+        const sizes = [
+            { size: 16, font: 10 },
+            { size: 48, font: 24 },
+            { size: 128, font: 56 }
+        ];
+        
+        sizes.forEach(({ size, font }) => {
+            const dataUrl = createIcon(size, font);
+            download(dataUrl, `icon${size}.png`);
+            console.log(`Generated icon${size}.png`);
+        });
+        
+        console.log('Toate iconițele au fost generate!');
+    </script>
+</body>
+</html>

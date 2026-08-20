@@ -1,0 +1,42 @@
+<div class="hero">
+  <h1>🎵 TikTok Scheduler</h1>
+  <p class="hero-subtitle">Programează postările TikTok și analizează performanța lor</p>
+  
+  <div class="features">
+    <div class="feature-card">
+      <div class="feature-icon">📅</div>
+      <h3>Programare Postări</h3>
+      <p>Programează postările video în avans pentru a fi publicate automat</p>
+    </div>
+    
+    <div class="feature-card">
+      <div class="feature-icon">📊</div>
+      <h3>Analytics Dashboard</h3>
+      <p>Urmărește vizualizările, engagement-ul și creșterea followerilor</p>
+    </div>
+    
+    <div class="feature-card">
+      <div class="feature-icon">📧</div>
+      <h3>Rapoarte Automate</h3>
+      <p>Primește rapoarte săptămânale și lunare direct pe email</p>
+    </div>
+    
+    <div class="feature-card">
+      <div class="feature-icon">📁</div>
+      <h3>Export Date</h3>
+      <p>Exportă datele tale în format CSV pentru analiză detaliată</p>
+    </div>
+  </div>
+  
+  <div class="cta-section">
+    <% if (typeof user === 'undefined' || !user) { %>
+      <a href="/auth/tiktok" class="btn-primary btn-large">
+        Conectează-te cu TikTok
+      </a>
+    <% } else { %>
+      <a href="/dashboard" class="btn-primary btn-large">
+        Mergi la Dashboard
+      </a>
+    <% } %>
+  </div>
+</div>

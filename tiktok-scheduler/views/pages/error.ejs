@@ -1,0 +1,15 @@
+<div class="error-page">
+  <h1>⚠️ <%= error.message || 'A apărut o eroare' %></h1>
+  <p>Ne pare rău, dar a apărut o problemă neașteptată.</p>
+  
+  <% if (typeof error.stack !== 'undefined' && error.stack) { %>
+    <div class="error-details">
+      <pre><%= error.stack %></pre>
+    </div>
+  <% } %>
+  
+  <div class="error-actions">
+    <a href="/" class="btn-primary">Pagina Principală</a>
+    <a href="/dashboard" class="btn-secondary">Dashboard</a>
+  </div>
+</div>

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Eroare - Meeting Summarizer AI</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <%- include('partials/header') %>
+
+  <main class="error-container">
+    <div class="container">
+      <div class="error-content">
+        <h1>⚠️ <%= typeof message !== 'undefined' ? message : 'A apărut o eroare' %></h1>
+        
+        <% if (typeof error !== 'undefined' && error) { %>
+          <div class="error-details">
+            <p><%= error.message %></p>
+          </div>
+        <% } %>
+
+        <div class="error-actions">
+          <a href="/" class="btn btn-primary">Acasă</a>
+          <a href="javascript:history.back()" class="btn btn-outline">Înapoi</a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>&copy; 2024 Meeting Summarizer AI. Toate drepturile rezervate.</p>
+    </div>
+  </footer>
+</body>
+</html>

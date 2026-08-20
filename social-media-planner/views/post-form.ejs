@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= post && post.id ? 'Editează Postare' : 'Postare Nouă' %> - Social Media Planner</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="navbar navbar-dashboard">
+    <div class="container">
+      <div class="navbar-brand">
+        <h2>📱 Social Media Planner</h2>
+      </div>
+      <div class="navbar-menu">
+        <a href="/dashboard">Dashboard</a>
+        <a href="/dashboard/calendar">Calendar</a>
+        <a href="/dashboard/posts/new">Postare Nouă</a>
+        <a href="/dashboard/integrations">Integrări</a>
+        <a href="/auth/logout" class="btn btn-outline">Logout</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="form-page">
+    <div class="container">
+      <h1><%= post && post.id ? 'Editează Postare' : 'Creează Postare Nouă' %></h1>
+
+      <% if (error) { %>
+        <div class="alert alert-error"><%= error %></div>
+      <% } %>
+
+      <% if (success) { %>
+        <div class="alert alert-success"><%= success %></div>
+      <% } %>
+
+      <form action="<%= post && post.id ? '/dashboard/posts/' + post.id : '/dashboard/posts' %>" method="POST" class="post-form">
+        <div class="form-group">
+          <label for="content">Conținut Postare *</label>
+          <textarea id="content" name="content" rows="6" required placeholder="Scrie conținutul postării tale..."><%= post && post.content ? post.content : '' %></textarea>
+          <button type="button" id="aiGenerateBtn" class="btn btn-secondary btn-sm">🤖 Generează cu AI</button>
+        </div>
+
+        <div class="form-group">
+          <label>Platforme *</label>
+          <div class="checkbox-group">
+            <label class="checkbox-label">
+              <input type="checkbox" name="platforms" value="instagram" <%= post && post.platforms && post.platforms.includes('instagram') ? 'checked' : '' %>>
+              <span class="platform-tag platform-instagram">Instagram</span>
+            </label>
+            <label class="checkbox-label">
+              <input type="checkbox" name="platforms" value="facebook" <%= post && post.platforms && post.platforms.includes('facebook') ? 'checked' : '' %>>
+              <span class="platform-tag platform-facebook">Facebook</span>
+            </label>
+            <label class="checkbox-label">
+              <input type="checkbox" name="platforms" value="linkedin" <%= post && post.platforms && post.platforms.includes('linkedin') ? 'checked' : '' %>>
+              <span class="platform-tag platform-linkedin">LinkedIn</span>
+            </label>
+            <label class="checkbox-label">
+              <input type="checkbox" name="platforms" value="tiktok" <%= post && post.platforms && post.platforms.includes('tiktok') ? 'checked' : '' %>>
+              <span class="platform-tag platform-tiktok">TikTok</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="scheduled_at">Data și Ora Programării *</label>
+          <input type="datetime-local" id="scheduled_at" name="scheduled_at" required value="<%= post && post.scheduled_at ? new Date(post.scheduled_at).toISOString().slice(0, 16) : '' %>">
+        </div>
+
+        <div class="form-group">
+          <label for="status">Status</label>
+          <select id="status" name="status">
+            <option value="draft" <%= !post || (post.status === 'draft') ? 'selected' : '' %>>Draft</option>
+            <option value="scheduled" <%= post && post.status === 'scheduled' ? 'selected' : '' %>>Programat</option>
+            <option value="published" <%= post && post.status === 'published' ? 'selected' : '' %>>Publicat</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="image_url">URL Imagine (opțional)</label>
+          <input type="url" id="image_url" name="image_url" placeholder="https://exemplu.com/imagine.jpg" value="<%= post && post.image_url ? post.image_url : '' %>">
+        </div>
+
+        <div class="form-group">
+          <label class="checkbox-label">
+            <input type="checkbox" name="sync_google" value="1" <%= post && post.google_calendar_event_id ? 'checked disabled' : '' %>>
+            Sincronizează cu Google Calendar <%= post && post.google_calendar_event_id ? '(deja sincronizat)' : '' %>
+          </label>
+        </div>
+
+        <div class="form-group">
+          <label class="checkbox-label">
+            <input type="checkbox" name="sync_notion" value="1" <%= post && post.notion_page_id ? 'checked disabled' : '' %>>
+            Salvează în Notion <%= post && post.notion_page_id ? '(deja salvat)' : '' %>
+          </label>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary"><%= post && post.id ? 'Actualizează Postarea' : 'Creează Postarea' %></button>
+          <% if (post && post.id) { %>
+            <a href="/dashboard/posts/<%= post.id %>/delete" class="btn btn-danger" onclick="return confirm('Ești sigur că vrei să ștergi această postare?')">Șterge Postarea</a>
+          <% } %>
+          <a href="/dashboard/calendar" class="btn btn-outline">Anulează</a>
+        </div>
+      </form>
+    </div>
+  </main>
+
+  <!-- AI Generate Modal -->
+  <div id="aiModal" class="modal" style="display: none;">
+    <div class="modal-content">
+      <h3>Generează Conținut cu AI</h3>
+      <div class="form-group">
+        <label for="aiTopic">Subiect/Topic</label>
+        <input type="text" id="aiTopic" placeholder="Despre ce vrei să scrii?">
+      </div>
+      <div class="form-group">
+        <label for="aiPlatform">Platformă</label>
+        <select id="aiPlatform">
+          <option value="instagram">Instagram</option>
+          <option value="facebook">Facebook</option>
+          <option value="linkedin">LinkedIn</option>
+          <option value="tiktok">TikTok</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="aiTone">Ton</label>
+        <select id="aiTone">
+          <option value="professional">Professional</option>
+          <option value="casual">Casual</option>
+          <option value="enthusiastic">Entuziast</option>
+          <option value="informative">Informativ</option>
+        </select>
+      </div>
+      <div class="modal-actions">
+        <button id="confirmAiGenerate" class="btn btn-primary">Generează</button>
+        <button onclick="document.getElementById('aiModal').style.display='none'" class="btn btn-outline">Anulează</button>
+      </div>
+      <div id="aiResult" class="ai-result"></div>
+    </div>
+  </div>
+
+  <script>
+    document.getElementById('aiGenerateBtn').addEventListener('click', function() {
+      document.getElementById('aiModal').style.display = 'block';
+    });
+
+    document.getElementById('confirmAiGenerate').addEventListener('click', async function() {
+      const topic = document.getElementById('aiTopic').value;
+      const platform = document.getElementById('aiPlatform').value;
+      const tone = document.getElementById('aiTone').value;
+      const resultDiv = document.getElementById('aiResult');
+
+      if (!topic) {
+        alert('Te rog introdu un subiect!');
+        return;
+      }
+
+      resultDiv.innerHTML = '<p>Se generează conținutul...</p>';
+
+      try {
+        const response = await fetch('/dashboard/ai/generate', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ topic, platform, tone, language: 'ro' })
+        });
+
+        const data = await response.json();
+
+        if (data.success) {
+          resultDiv.innerHTML = '<div class="ai-generated-content"><h4>Conținut Generat:</h4><p>' + data.content.replace(/\n/g, '<br>') + '</p></div>';
+          // Optionally auto-fill the content
+          document.getElementById('content').value = data.content;
+          document.getElementById('aiModal').style.display = 'none';
+        } else {
+          resultDiv.innerHTML = '<p class="error">Eroare: ' + data.error + '</p>';
+        }
+      } catch (error) {
+        resultDiv.innerHTML = '<p class="error">Eroare la generare: ' + error.message + '</p>';
+      }
+    });
+  </script>
+</body>
+</html>
