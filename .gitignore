@@ -1,23 +1,22 @@
 ```
+# Compiled and build artifacts
+*.pyc
+__pycache__/
+
 # Dependencies
-node_modules/
+vendor/
+composer.lock
 
-# Database files
-database.sqlite
-sessions.db
+# Logs and temp files
+*.log
+*.tmp
 
-# Environment variables
+# Environment
 .env
 .env.local
 *.env.*
 
-# Logs
-*.log
-
-# Temporary files
-*.tmp
-
-# IDE files
+# Editors
 .vscode/
 .idea/
 
